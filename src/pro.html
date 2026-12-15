@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commandes · Pizzeria della Esma’Ma</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="__FAV__">
+<style>
+@font-face{font-family:"Hand";src:url(__FONT_HAND__) format("woff2");font-display:swap}
+@font-face{font-family:"Fredoka";src:url(__FONT_UI__) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light;--ink:#241A12;--muted:#6B5542;--red:#D7311F;--yel:#FFD23F;--yel2:#FFF3B8;--ok:#1C6630;--green:#2FA84F;--line:#EADFC8;--hand:"Hand","Patrick Hand SC","Comic Sans MS",cursive;--ui:"Fredoka","Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 var(--ui);overflow-x:clip}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img,svg{max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+h1,h2,h3{font-family:var(--hand);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+
+/* en-tête : le logo, puis la barre de service */
+.hd{display:grid;justify-items:center;gap:8px;padding:16px max(16px,3vw) 0}
+.hd .logo{height:clamp(70px,13vh,140px);width:auto}
+.bar{width:100%;max-width:1600px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:10px 0 14px;border-bottom:3px solid var(--ink)}
+.live{display:flex;align-items:center;gap:8px;font-weight:600;min-width:170px}
+.dot{width:14px;height:14px;flex:none;border-radius:50%;background:#E0A400;border:2px solid var(--ink)}
+.live.ok .dot{background:var(--green);animation:blink 2s ease-in-out infinite}
+.live.off .dot{background:var(--red)}
+@keyframes blink{50%{opacity:.35}}
+.stats{font-size:18px;text-align:center}
+.stats b{font-family:var(--hand);font-weight:400;font-size:32px;line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-weight:600;font-size:15px;line-height:1.1}
+.b:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.b.red{background:var(--red);color:#fff}
+.b.yel{background:var(--yel)}
+.b.warn{background:var(--ink);color:#fff}
+.b[aria-pressed=false]{background:#EFEAE2;color:var(--muted)}
+
+/* les commandes */
+main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:24px 20px;margin:0;padding:0;list-style:none}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%;padding:18px 12px 14px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);text-align:center;transition:transform .12s}
+.card:hover{transform:translate(-2px,-2px)}
+.card .pic{display:block;width:112px;height:112px;margin-bottom:6px}
+.card .pic svg{display:block;width:100%;height:100%}
+.who{font-family:var(--hand);font-size:46px;line-height:1;overflow-wrap:anywhere}
+.meta{font-weight:600}
+.meta2{color:var(--muted);font-size:15px}
+.tot{margin-top:auto;padding-top:6px;font-family:var(--hand);font-size:30px;line-height:1;color:var(--red)}
+.card.new{background:var(--yel2)}
+.card.ready{opacity:.5}
+.tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;border:2.5px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;color:#fff}
+.tag.n{background:var(--red)}
+.tag.r{background:var(--green)}
+.card.pulse{animation:pulse .9s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:9px 9px 0 var(--ink)}}
+
+/* écran vide : le QR code pour commander */
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:4px 0 24px}
+.empty h2{font-size:clamp(36px,5vw,56px)}
+.qr{display:grid;place-items:center;width:min(44vh,74vw);aspect-ratio:1;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:10px;box-shadow:5px 5px 0 var(--ink)}
+.qr svg{display:block;width:100%;height:100%}
+.qr p{color:var(--muted);font-weight:600;padding:12px}
+.url{font-weight:700;font-size:clamp(17px,2vw,22px);overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+/* grand écran avec des commandes : le QR code reste à gauche pour ceux qui scannent en retard */
+.side{display:none}
+@media (min-width:1000px){
+ main.has{display:grid;grid-template-columns:minmax(250px,27%) minmax(0,1fr);gap:30px;align-items:start}
+ main.has .side{display:grid;justify-items:center;gap:10px;position:sticky;top:16px;padding:18px 16px 16px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);text-align:center}
+ .side h2{font-size:clamp(30px,2.6vw,42px)}
+ .side .qr{width:100%;max-width:min(380px,calc(100vh - 170px));border:0;box-shadow:none;padding:0}
+ .side .url{font-size:16px}
+}
+/* téléphone : deux commandes par ligne */
+@media (max-width:520px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+ .card{padding:16px 8px 12px;border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+ .card .pic{width:76px;height:76px}
+ .who{font-size:32px}
+ .meta{font-size:14px}
+ .meta2{font-size:13px}
+ .tot{font-size:24px}
+ .tag{font-size:12px;padding:1px 9px;top:-12px}
+}
+
+/* bandeau « nouvelle commande » */
+.banner{position:fixed;top:16px;left:50%;z-index:50;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:12px 24px 12px 18px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);font-weight:600;animation:drop .5s cubic-bezier(.3,1.5,.6,1)}
+.banner svg{width:44px;height:44px;flex:none}
+.banner b{display:block;font-family:var(--hand);font-weight:400;font-size:42px;line-height:1;overflow-wrap:anywhere}
+@keyframes drop{from{transform:translate(-50%,-150%)}}
+
+/* fenêtres : détail d’une commande, QR code */
+.ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(36,26,18,.55)}
+.pn{position:relative;width:min(1000px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:22px clamp(16px,3vw,34px) 24px}
+.x{position:absolute;top:12px;right:12px;width:48px;height:48px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:22px;line-height:1}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-right:60px}
+.dh h2{font-size:clamp(46px,6vw,68px);overflow-wrap:anywhere}
+.num{background:var(--yel);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:19px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
+.chips li{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.chips .okc{background:var(--green);color:#fff}
+.dp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;padding:18px 0;border-bottom:2px dashed var(--line)}
+.dp svg{display:block;width:100%;height:auto}
+.dp h3{font-family:var(--ui);font-weight:700;font-size:20px;line-height:1.25;margin-bottom:8px}
+.ln{margin:0;padding:0;list-style:none;columns:2 230px;column-gap:30px}
+.ln li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.ln li span+span{white-space:nowrap;font-weight:600}
+.ln em{font-style:normal;color:var(--muted);font-weight:500}
+.pzt{margin-top:10px;font-weight:700}
+.ex{margin:0;padding:12px 0;list-style:none;border-bottom:2px dashed var(--line)}
+.ex li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 0;font-size:18px}
+.ex svg{display:block;width:54px;height:54px}
+.fee{display:flex;justify-content:space-between;padding:12px 0 0;font-size:18px}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 4px;font-family:var(--hand);font-size:40px;line-height:1}
+.ft{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.ft .b{font-size:17px;min-height:50px;padding:10px 18px}
+.lnk{border:0;background:none;color:var(--red);text-decoration:underline;font-weight:600;padding:12px 6px;min-height:44px}
+.qrbox{display:grid;justify-items:center;gap:14px;width:min(760px,100%);text-align:center}
+.qrbox .qr{width:min(60vh,76vw);box-shadow:none}
+.qrbox h2{font-size:clamp(40px,6vw,66px)}
+@media (max-width:640px){.dp{grid-template-columns:minmax(0,1fr)}.dp>div:first-child{width:min(240px,72%);margin:0 auto}}
+
+/* écran de départ */
+.start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#fff;text-align:center}
+.start .in{display:grid;justify-items:center;gap:16px;max-width:560px}
+.start img{height:clamp(120px,28vh,250px);width:auto}
+.start h1{font-size:clamp(42px,6vw,62px)}
+.start .b{font-size:20px;min-height:58px;padding:12px 28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="idefs"></defs></svg>
+
+<header class="hd">
+ <img class="logo" id="logo" src="__LOGO__" alt="Pizzeria della Esma’Ma" width="760" height="731">
+ <div class="bar">
+  <p class="live" id="live"><span class="dot"></span><span id="st">Connexion…</span></p>
+  <p class="stats"><b id="nb">0</b> <span id="nbl">commande</span> · <b id="ca">0,00 €</b> de chiffre d’affaires</p>
+  <div class="acts">
+   <button class="b yel" type="button" id="qrBtn">QR code</button>
+   <button class="b" type="button" id="snd" aria-pressed="true">Son activé</button>
+   <button class="b" type="button" id="fs">Plein écran</button>
+   <button class="b" type="button" id="clr">Vider l’écran</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+ <aside class="side" aria-label="QR code pour commander">
+  <h2>Scanne pour commander</h2>
+  <div class="qr" id="qrM"></div>
+  <p class="url" id="urlM"></p>
+ </aside>
+ <div>
+  <section class="empty" id="empty">
+   <h2>Scanne pour commander</h2>
+   <div class="qr" id="qrS"></div>
+   <p class="url" id="urlS"></p>
+   <p class="muted">Les commandes passées sur le site arrivent ici en direct, avec le prénom de chacun.</p>
+  </section>
+  <ul class="grid" id="list" aria-label="Commandes, de la plus récente à la plus ancienne"></ul>
+ </div>
+</main>
+
+<div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+<div class="ov" id="det" hidden><div class="pn" id="detP" role="dialog" aria-modal="true" aria-labelledby="dT"></div></div>
+<div class="ov" id="qrOv" hidden><div class="pn qrbox" role="dialog" aria-modal="true" aria-labelledby="qT">
+ <button class="x" type="button" data-x aria-label="Fermer">✕</button>
+ <h2 id="qT">Scanne pour commander</h2>
+ <div class="qr" id="qrB"></div>
+ <p class="url" id="urlB"></p>
+</div></div>
+<div class="start" id="start"><div class="in">
+ <img id="logo2" alt="" width="760" height="731">
+ <h1>Écran des commandes</h1>
+ <p>Les commandes passées sur le site s’affichent ici en direct. Tu cliques sur un prénom pour voir la commande en détail.</p>
+ <button class="b red" type="button" id="go">Lancer le service</button>
+ <p class="muted">Le bouton active aussi le son des nouvelles commandes.</p>
+</div></div>
+
+<script>
+/*@@QRLIB@@*/
+</script>
+<script>
+{
+/*@@SHARED@@*/
+
+/* ---------- écran pro : état ---------- */
+const LSK = 'esmama-pro:' + TOPIC;
+const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), clear: 0, sound: true, max: 0};
+try {
+ const j = JSON.parse(localStorage.getItem(LSK) || '{}');
+ for (const k of ['seen', 'ready', 'hidden']) S[k] = new Set(Array.isArray(j[k]) ? j[k].map(String) : []);
+ S.clear = +j.clear || 0;
+ S.sound = j.sound !== false;
+} catch (_) {}
+const save = () => { try { localStorage.setItem(LSK, JSON.stringify({seen: [...S.seen], ready: [...S.ready], hidden: [...S.hidden], clear: S.clear, sound: S.sound})); } catch (_) {} };
+const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
+const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+/* ---------- lire une commande reçue ---------- */
+function parse(ev) {
+ let o;
+ try { o = JSON.parse(ev.message); } catch (_) { return null; }
+ if (!o || o.v !== 1 || typeof o.p !== 'string') return null;
+ const id = String(ev.id), num = clampI(o.n, 0, 9999), mode = o.m === 'l' ? 'livraison' : 'emporter';
+ const pizzas = (Array.isArray(o.z) ? o.z.slice(0, 30) : []).map((z, i) => {
+  const cfg = unpackPizza(z, num * 31 + i + 1);
+  return cfg && {cfg, c: calc(cfg, cfg.ks)};
+ }).filter(Boolean);
+ const extras = (Array.isArray(o.x) ? o.x.slice(0, 40) : []).map(a => {
+  const tb = Array.isArray(a) ? (a[0] === 'b' ? DR : a[0] === 'd' ? DS : null) : null, p = tb && typeof a[1] === 'string' ? tb[a[1]] : null;
+  return p && {t: a[0], p, q: clampI(a[2], 1, 99)};
+ }).filter(Boolean);
+ if (!pizzas.length && !extras.length) return null;
+ const fee = mode === 'livraison' ? FEE : 0;
+ return {
+  id, num, mode, fee, pizzas, extras,
+  key: typeof o.k === 'string' && /^[0-9A-Za-z]{4,16}$/.test(o.k) ? o.k : '',
+  time: +ev.time || 0,
+  prenom: o.p.trim().slice(0, 24) || 'Sans prénom',
+  quartier: QUARTIERS.includes(o.q) ? o.q : 'quartier inconnu',
+  h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : '',
+  pay: o.y === 'l' ? 'ligne' : 'place',
+  total: pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee
+ };
+}
+
+/* ---------- affichage ---------- */
+const visible = () => [...S.orders.values()].filter(o => o.time > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
+const items = o => o.pizzas.length + o.extras.reduce((s, e) => s + e.q, 0);
+function card(o) {
+ const st = S.ready.has(o.id) ? 'ready' : S.seen.has(o.id) ? '' : 'new', n = items(o);
+ const pic = o.pizzas.length ? pizzaSVG(o.pizzas[0].cfg) : prodPic(o.extras[0].t, o.extras[0].p);
+ return `<li><button type="button" class="card ${st}" data-id="${esc(o.id)}" aria-label="Commande de ${esc(o.prenom)}, numéro ${o.num}${st === 'new' ? ', nouvelle' : st === 'ready' ? ', prête' : ''}">${st === 'new' ? '<span class="tag n">Nouvelle</span>' : st === 'ready' ? '<span class="tag r">Prête</span>' : ''}<span class="pic">${pic}</span><span class="who">${esc(o.prenom)}</span><span class="meta">n° ${o.num} · ${hm(o.time)}</span><span class="meta2">${o.mode === 'livraison' ? 'Livraison · ' + esc(o.quartier) : 'À emporter'} · ${n} article${n > 1 ? 's' : ''}</span><span class="tot">${eur(o.total)}</span></button></li>`;
+}
+function draw() {
+ const list = visible(), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
+ $('#empty').hidden = list.length > 0;
+ $('#main').classList.toggle('has', list.length > 0);
+ $('#list').innerHTML = list.map(card).join('');
+ $('#nb').textContent = list.length;
+ $('#nbl').textContent = list.length > 1 ? 'commandes' : 'commande';
+ $('#ca').textContent = eur(list.reduce((s, o) => s + o.total, 0));
+ const fresh = list.filter(o => !S.seen.has(o.id)).length;
+ document.title = `${fresh ? `(${fresh}) ` : ''}Commandes · Pizzeria della Esma’Ma`;
+ if (had) { const c = $(`.card[data-id="${CSS.escape(had)}"]`); if (c) c.focus({preventScroll: true}); }
+ if (curId && !$('#det').hidden) { const o = S.orders.get(curId); if (o) $('#detP').innerHTML = detail(o); }
+}
+const lineV = l => l.off ? '<em>offert</em>' : l.inc ? '<em>inclus</em>' : '+' + eur(l.p);
+function detail(o) {
+ const rd = S.ready.has(o.id);
+ const when = o.h ? ` · ${o.mode === 'livraison' ? 'livrée' : 'prête'} vers ${o.h}` : '';
+ return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
+<div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
+<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.quartier)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
+${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div><h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
+${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
+${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
+<p class="ttl"><span>Total</span><span>${eur(o.total)}</span></p>
+<div class="ft"><button class="b ${rd ? '' : 'red'}" type="button" data-ready>${rd ? 'Remettre en préparation' : 'Marquer comme prête'}</button><button class="lnk" type="button" data-hide>Retirer de l’écran</button></div>`;
+}
+
+/* ---------- nouvelle commande : bandeau + son ---------- */
+let ac = null, bt = 0;
+function unlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (_) {} }
+function ding() {
+ if (!S.sound || !ac) return;
+ try {
+  const t = ac.currentTime + 0.02;
+  [[880, 0], [1318.5, 0.17]].forEach(([f, d]) => {
+   const o = ac.createOscillator(), g = ac.createGain();
+   o.type = 'sine';
+   o.frequency.value = f;
+   g.gain.setValueAtTime(0.0001, t + d);
+   g.gain.exponentialRampToValueAtTime(0.4, t + d + 0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.7);
+   o.connect(g).connect(ac.destination);
+   o.start(t + d);
+   o.stop(t + d + 0.75);
+  });
+ } catch (_) {}
+}
+function notify(arr) {
+ const o = arr[arr.length - 1], b = $('#banner');
+ b.innerHTML = `${BELL}<span>${arr.length > 1 ? `${arr.length} nouvelles commandes` : 'Nouvelle commande'}<b>${esc(o.prenom)} · n° ${o.num}</b></span>`;
+ b.hidden = false;
+ b.style.animation = 'none';
+ void b.offsetWidth;
+ b.style.animation = '';
+ clearTimeout(bt);
+ bt = setTimeout(() => { b.hidden = true; }, 6000);
+ for (const x of arr) { const c = $(`.card[data-id="${CSS.escape(x.id)}"]`); if (c) c.classList.add('pulse'); }
+ ding();
+}
+
+/* ---------- réception : flux en direct de ntfy.sh, avec un relevé de secours ---------- */
+let base = null, news = [], ft = 0;
+const keys = new Set(), skip = new Set();
+function handle(ev) {
+ if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
+ const id = String(ev.id);
+ if (S.orders.has(id) || skip.has(id)) return;
+ const o = parse(ev);
+ if (!o) { skip.add(id); return; }
+ // une commande renvoyée par un téléphone (réseau capricieux) garde la même clé : on ne l’affiche qu’une fois
+ if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.add(o.key); }
+ S.orders.set(id, o);
+ const live = base != null && o.time >= base && o.time > S.clear && !S.hidden.has(id);
+ if (o.time > S.max) S.max = o.time;
+ if (live) news.push(o);
+ clearTimeout(ft);
+ ft = setTimeout(() => { draw(); if (news.length) { notify(news); news = []; } }, 40);
+}
+let es = null, tries = 0, rt = 0, pt = 0, lastSSE = 0, lastPoll = 0, pollOK = false, failed = false;
+// le flux est « vivant » s’il a parlé depuis moins d’une minute (ntfy.sh envoie un keepalive toutes les 45 s)
+const sseOK = () => es && es.readyState === 1 && Date.now() - lastSSE < 60000;
+function setSt() {
+ const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait';
+ $('#live').className = 'live ' + k;
+ $('#st').textContent = k === 'ok' ? 'En direct' : k === 'off' ? 'Hors ligne, nouvel essai…' : 'Connexion…';
+}
+function connect() {
+ clearTimeout(rt);
+ if (es) es.close();
+ lastSSE = 0;
+ es = new EventSource(`${NTFY}/${TOPIC}/sse?since=all`);
+ setSt();
+ es.onopen = () => {
+  tries = 0;
+  setSt();
+  setTimeout(() => { if (base == null) base = S.max + 1; }, 3000);
+ };
+ // à la connexion, ntfy.sh envoie « open » avec son heure : tout ce qui arrive après est une nouvelle commande
+ es.addEventListener('open', e => { if (!e.data) return; lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (base == null && d.time) base = d.time; } catch (_) {} });
+ es.addEventListener('keepalive', () => { lastSSE = Date.now(); });
+ es.onmessage = e => { lastSSE = Date.now(); try { handle(JSON.parse(e.data)); } catch (_) {} };
+ es.onerror = () => {
+  if (es.readyState === 2) { failed = true; rt = setTimeout(connect, Math.min(30000, 2000 * 2 ** tries++)); }
+  setSt();
+  if (Date.now() - lastPoll > 5000) poll();
+ };
+}
+// relevé de secours : toutes les 30 s si le flux en direct marche, toutes les 8 s sinon (certains réseaux bloquent le direct)
+let polling = false;
+async function poll() {
+ if (polling) return;
+ polling = true;
+ clearTimeout(pt);
+ lastPoll = Date.now();
+ let wait = 8000;
+ try {
+  const r = await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=${S.max ? S.max - 120 : 'all'}`, {cache: 'no-store'});
+  pollOK = r.ok || r.status === 429;
+  if (r.ok) {
+   for (const line of (await r.text()).split('\n')) if (line.trim()) { try { handle(JSON.parse(line)); } catch (_) {} }
+   if (base == null) base = S.max + 1;
+  } else if (r.status === 429) wait = 20000;
+ } catch (_) { pollOK = false; }
+ if (!pollOK) failed = true;
+ polling = false;
+ setSt();
+ clearTimeout(pt);
+ pt = setTimeout(poll, sseOK() ? 30000 : wait);
+}
+// flux ouvert mais muet depuis 100 s (PC sorti de veille, Wi-Fi changé) : on se reconnecte
+setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); }, 15000);
+addEventListener('online', () => { tries = 0; connect(); poll(); });
+addEventListener('offline', () => { pollOK = false; failed = true; setSt(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !sseOK()) { tries = 0; connect(); poll(); } });
+
+/* ---------- QR code vers le site ---------- */
+const siteURL = new URL('./', location.href).href;
+function qrSVG(text) {
+ const q = qrcode(0, 'M');
+ q.addData(text);
+ q.make();
+ const n = q.getModuleCount(), m = 2;
+ let d = '';
+ for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+ return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="QR code vers le site de la pizzeria"><path d="${d}" fill="${K}"/></svg>`;
+}
+function fillQR(box, urlEl) {
+ const online = /^https?:$/.test(location.protocol);
+ box.innerHTML = online ? qrSVG(siteURL) : '<p>Le QR code s’affichera quand le site sera en ligne, sur GitHub Pages.</p>';
+ urlEl.textContent = online ? siteURL.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+}
+
+/* ---------- boutons ---------- */
+let curId = null, backId = null, armT = 0;
+function openDet(id) {
+ const o = S.orders.get(id);
+ if (!o) return;
+ curId = id;
+ backId = id;
+ if (!S.seen.has(id)) { S.seen.add(id); save(); }
+ $('#detP').innerHTML = detail(o);
+ $('#det').hidden = false;
+ document.body.classList.add('lock');
+ draw();
+ $('#detP .x').focus();
+}
+function closeOv() {
+ const wasQR = !$('#qrOv').hidden;
+ for (const el of $$('.ov')) el.hidden = true;
+ document.body.classList.remove('lock');
+ curId = null;
+ const c = !wasQR && backId ? $(`.card[data-id="${CSS.escape(backId)}"]`) : $('#qrBtn');
+ if (c) c.focus({preventScroll: true});
+}
+function arm(btn, label, done) {
+ if (btn.dataset.armed) { clearTimeout(armT); delete btn.dataset.armed; btn.classList.remove('warn'); btn.textContent = btn.dataset.lbl; done(); return; }
+ btn.dataset.lbl = btn.textContent;
+ btn.dataset.armed = '1';
+ btn.classList.add('warn');
+ btn.textContent = label;
+ clearTimeout(armT);
+ armT = setTimeout(() => { delete btn.dataset.armed; btn.classList.remove('warn'); btn.textContent = btn.dataset.lbl; }, 4000);
+}
+function setSnd() { const b = $('#snd'); b.setAttribute('aria-pressed', S.sound); b.textContent = S.sound ? 'Son activé' : 'Son coupé'; }
+document.addEventListener('click', e => {
+ const t = e.target.closest('button,.ov');
+ if (!t) return;
+ if (t.classList.contains('ov')) { if (e.target === t) closeOv(); return; }
+ unlock();
+ if (t.classList.contains('card')) openDet(t.dataset.id);
+ else if (t.hasAttribute('data-x')) closeOv();
+ else if (t.hasAttribute('data-ready') && curId) {
+  if (S.ready.has(curId)) S.ready.delete(curId); else S.ready.add(curId);
+  save();
+  draw();
+  $('#detP [data-ready]').focus();
+ }
+ else if (t.hasAttribute('data-hide') && curId) arm(t, 'Confirmer : retirer de l’écran', () => { S.hidden.add(curId); save(); closeOv(); draw(); });
+ else if (t.id === 'go') { $('#start').hidden = true; ding(); t.blur(); }
+ else if (t.id === 'qrBtn') { $('#qrOv').hidden = false; document.body.classList.add('lock'); $('#qrOv .x').focus(); }
+ else if (t.id === 'snd') { S.sound = !S.sound; save(); setSnd(); if (S.sound) ding(); }
+ else if (t.id === 'fs') {
+  try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (_) {}
+ }
+ else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => { S.clear = Math.max(S.clear, S.max); save(); draw(); });
+});
+document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.ov').some(el => !el.hidden)) closeOv(); });
+
+/* ---------- démarrage ---------- */
+$('#idefs').innerHTML = iconDefs();
+$('#logo2').src = $('#logo').src;
+fillQR($('#qrS'), $('#urlS'));
+fillQR($('#qrM'), $('#urlM'));
+fillQR($('#qrB'), $('#urlB'));
+setSnd();
+draw();
+$('#go').focus();
+connect();
+poll();
+}
+</script>
+</body>
+</html>
