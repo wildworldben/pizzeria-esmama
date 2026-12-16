@@ -762,7 +762,7 @@ const ACHAT = {
  boisson: {coca: .6, cocazero: .6, cocacherry: .6, fuze: .55, sprite: .55, oasis: .55, fanta: .55, orangina: .55, perrier: .5, eau: .2},
  // un dessert : ce qu’il coûte à Esma, pot ou carton compris
  dessert: {tcafe: 1.4, tkinder: 1.7, toreo: 1.6, tspec: 1.6, pnut: 1.5},
- // par pizza : le carton et le bois du four ; par livraison : l’essence du scooter
+ // par pizza : le carton et l’énergie du four ; par livraison : l’essence du scooter
  carton: .25, cuisson: .15, essence: .4
 };
 
@@ -1314,7 +1314,7 @@ function coutPizza(cfg) {
  const base = cfg.base === 'mix' ? Math.round(halvesOf(cfg).reduce((s, b) => s + cts(ACHAT.base[b]), 0) / 2) : cts(ACHAT.base[cfg.base]);
  return (cts(ACHAT.pate[cfg.pate === 'sg' ? 'sg' : 'cl']) + base + (cfg.ks || types(cfg)).reduce((s, k) => s + cts(ACHAT.ing[k]), 0)) / 100;
 }
-// les achats d’une commande, en centimes : ingrédients des pizzas, boissons et desserts, cartons, bois du four, essence, tiramisu offert au ticket à gratter
+// les achats d’une commande, en centimes : ingrédients des pizzas, boissons et desserts, cartons, énergie du four, essence, tiramisu offert au ticket à gratter
 function achats(o) {
  const a = {ing: 0, revente: 0, divers: 0, offerts: 0};
  for (const p of o.pizzas) { a.ing += cts(coutPizza(p.cfg)); a.divers += cts(ACHAT.carton) + cts(ACHAT.cuisson); }
@@ -1354,7 +1354,17 @@ function comptes(orders, ch = {}) {
   parPizza: {salaires: MOIS.salaries * MOIS.salaire / PIZZAS_MOIS, piz2: SONDAGES.rush.opts[1].cout / PIZZAS_MOIS, axelle: c.plus / PIZZAS_MOIS, loyer: MOIS.loyer / PIZZAS_MOIS}};
 }
 // les grands chiffres des comptes, pour les téléphones : commandes, pizzas, chiffre d’affaires, valeur ajoutée, bénéfice, part du capital en %, choix du rush
-const resumeComptes = b => ({n: b.n.cmd, p: b.n.pizzas, ca: b.ca, va: b.va, b: b.benefice, k: Math.round(b.f.pk * 1000) / 10, w: b.ch.w});
+// le poids de chaque facteur dans le coût des deux, en % à une décimale : k les machines, t le travail (les deux font toujours 100)
+const poids = f => { const k = Math.round(f.pk * 1000) / 10; return {k, t: Math.round((100 - k) * 10) / 10}; };
+// 97,3 % : un pourcentage à une décimale, à la française
+const pct = v => v.toLocaleString('fr-FR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %';
+// les mots des comptes, les mêmes sur tous les écrans : le choix de la classe au rush (w) et la conclusion qui va avec
+const CHOIX = {
+ '-1': {nom: '', titre: 'Avec quoi produit-on les pizzas ?', concl: 'Peu de machines, beaucoup de travail : la pizzeria est faiblement capitalistique.'},
+ 0: {nom: 'un 2e four', titre: 'Votre choix : un 2e four', concl: 'Avec un 2e four, la pizzeria est un peu plus capitalistique. Mais elle reste faiblement capitalistique.'},
+ 1: {nom: 'une 2e pizzaïola', titre: 'Votre choix : une 2e pizzaïola', concl: 'Avec une 2e pizzaïola, encore plus de travail et toujours aussi peu de machines : la pizzeria reste faiblement capitalistique.'}
+};
+const resumeComptes = b => ({n: b.n.cmd, p: b.n.pizzas, ca: b.ca, va: b.va, b: b.benefice, k: poids(b.f).k, w: b.ch.w});
 function lireResume(d) {
  if (!d || typeof d !== 'object') return null;
  const num = (v, a, z) => Number.isFinite(+v) ? Math.max(a, Math.min(z, Math.round(+v * 100) / 100)) : 0;
