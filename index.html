@@ -183,6 +183,7 @@ p{margin:0}
 .undo:disabled{opacity:.35;cursor:default}
 .undo svg{width:24px;height:24px}
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:14px;text-align:center;pointer-events:none}
+.hint .hsh{display:none}
 .ask{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;text-align:center}
 .ask p{margin-bottom:10px;font-weight:600}
 .ask div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -208,9 +209,28 @@ p{margin:0}
 .sth3{font-family:var(--ui);font-weight:700;font-size:18px;margin:22px 0 10px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:12px}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opts.f5{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-.opts.f5 .opt{display:flex;flex-direction:column;align-items:center;padding-inline:4px}
-.opts.f5 .opt .pr{margin-top:auto}
+.opts.f6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.f6 .opt{display:flex;flex-direction:column;align-items:center;padding-inline:4px}
+.opts.f6 .opt .pr{margin-top:auto}
+.opts.b4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1150px),(min-width:560px) and (max-width:899px){.opts.b4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.halves{margin-top:6px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.hrow .hl{min-width:118px;font-weight:700}
+.hrow .seg{margin:0}
+.hrow .ls{display:none}
+@media (max-width:520px){
+ .hrow{flex-wrap:nowrap;gap:8px}
+ .hrow .hl{min-width:62px}
+ .hrow .lw{display:none}
+ .hrow .ls{display:inline}
+ .hrow .seg{gap:5px}
+ .hrow .seg button{padding:6px 10px}
+}
+@media (max-width:360px){
+ .hrow .hl{min-width:0}
+ .hrow .seg button{padding:6px 8px;font-size:15px}
+}
 .opt{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-align:center;line-height:1.2}
 .opt svg.mini{width:84px;height:84px}
 .opt .nm{font-weight:700}
@@ -255,8 +275,15 @@ p{margin:0}
  .ptot{font-size:30px}
  .cnt{display:none}
  .hint{font-size:13px;bottom:6px;padding:4px 10px}
+ .ask{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:460px;margin:0 auto}
  .steps{flex-wrap:nowrap;overflow-x:auto}
  .steps li{flex:none}
+}
+@media (max-width:899px) and (max-height:620px){
+ .bw{width:min(100%,27vh,420px)}
+ .pinfo .sub{display:none}
+ .hint .hlg{display:none}
+ .hint .hsh{display:inline}
 }
 
 /* panier */
@@ -379,8 +406,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
  <section class="band"><div class="wrap">
   <div class="ht"><h2 class="rib">Comment ça marche</h2></div>
   <ol class="how">
-   <li><div class="hp" data-h="0"></div><h3>Choisis ta pâte</h3><p>Ronde, carrée, en triangle, en étoile ou en sapin. Avec ou sans gluten.</p></li>
-   <li><div class="hp" data-h="1"></div><h3>Choisis ta base</h3><p>Tomate, blanche ou moitié-moitié.</p></li>
+   <li><div class="hp" data-h="0"></div><h3>Choisis ta pâte</h3><p>Ronde, carrée, en triangle, en étoile, en cœur ou en sapin. Avec ou sans gluten.</p></li>
+   <li><div class="hp" data-h="1"></div><h3>Choisis ta base</h3><p>Tomate, blanche, pesto, ou demi-demi avec deux bases au choix.</p></li>
    <li><div class="hp" data-h="2"></div><h3>Glisse tes ingrédients</h3><p>1 viande, 2 fromages et 3 toppings inclus. Tu les poses où tu veux.</p></li>
    <li><div class="hp" data-h="3"></div><h3>Récupère-la</h3><p>En livraison ou à emporter, avec ton numéro de commande.</p></li>
   </ol>
@@ -409,7 +436,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
     <div class="bw" id="bw">
      <div id="bb"></div>
      <button class="undo" id="undo" type="button" aria-label="Annuler la dernière action" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#u-undo"/></svg></button>
-     <p class="hint" id="hint" hidden>Glisse les ingrédients ici</p>
+     <p class="hint" id="hint" hidden><span class="hlg">Glisse les ingrédients ici</span><span class="hsh">Glisse ici</span></p>
      <div class="ask" id="ask" hidden>
       <p>Avec la burrata, le pesto est offert. Tu en veux ?</p>
       <div><button class="btn sm" type="button" id="askYes">Oui, avec pesto</button><button class="btn alt sm" type="button" id="askNo">Non merci</button></div>
@@ -480,7 +507,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
    <p>Dans chaque pizza : la base, 1 viande, 2 fromages et 3 toppings sont inclus.</p>
    <table class="tbl"><tbody>
     <tr><td>Pizza ronde</td><td>9,50 €</td></tr>
-    <tr><td>Pizza en forme : carré, triangle, étoile ou sapin de Noël</td><td>11,00 €</td></tr>
+    <tr><td>Pizza en forme : carré, triangle, étoile, cœur ou sapin de Noël</td><td>11,00 €</td></tr>
     <tr><td>Pâte sans gluten</td><td>même prix</td></tr>
     <tr><td>Viande en plus</td><td>+1,00 €</td></tr>
     <tr><td>Fromage en plus</td><td>+1,00 €</td></tr>
@@ -541,13 +568,19 @@ const FORMES = {
  carre: {nom: 'Carré', dans: 'carrée', prix: 11},
  triangle: {nom: 'Triangle', dans: 'en triangle', prix: 11},
  etoile: {nom: 'Étoile', dans: 'en étoile', prix: 11},
+ coeur: {nom: 'Cœur', dans: 'en cœur', prix: 11},
  sapin: {nom: 'Sapin de Noël', dans: 'en sapin de Noël', prix: 11, noel: true}
 };
 const BASES = {
  tomate: {nom: 'Tomate', d: 'Sauce tomate maison'},
  blanche: {nom: 'Blanche', d: 'Crème fraîche'},
- mix: {nom: 'Moitié-moitié', d: 'Moitié tomate, moitié crème'}
+ pesto: {nom: 'Pesto', d: 'Pesto au basilic'},
+ mix: {nom: 'Demi-demi', d: 'Deux bases, une par moitié'}
 };
+// demi-demi : deux bases différentes parmi celles-ci, [moitié gauche, moitié droite]
+const HALF = ['tomate', 'blanche', 'pesto'];
+const halvesOf = cfg => { const h = cfg && Array.isArray(cfg.halves) ? cfg.halves : []; return HALF.includes(h[0]) && HALF.includes(h[1]) && h[0] !== h[1] ? h : ['tomate', 'blanche']; };
+const baseNom = cfg => { if (cfg.base !== 'mix') return BASES[cfg.base].nom.toLowerCase(); const [a, b] = halvesOf(cfg); return `demi-demi ${BASES[a].nom.toLowerCase()} et ${BASES[b].nom.toLowerCase()}`; };
 // clé, catégorie, nom, halal (1 oui, 0 non, -1 rien), sans gluten, taille, poignée, options
 const RAW = [
  ['poulet', 'viande', 'Poulet', 1, 1, 38, 6],
@@ -678,11 +711,26 @@ function starPts(cx, cy, R, r) {
  }
  return p;
 }
+function heartPts(n) {
+ const f = t => [16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)];
+ const fine = [], len = [0];
+ for (let i = 0; i <= 2000; i++) fine.push(f(i / 2000 * 2 * Math.PI));
+ for (let i = 1; i <= 2000; i++) len.push(len[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
+ const p = [];
+ for (let k = 0, j = 0; k < n; k++) {
+  const target = len[2000] * k / n;
+  while (len[j + 1] < target) j++;
+  const [x, y] = fine[j];
+  p.push([+(200 + x * 11.2).toFixed(1), +(170 - y * 11.2).toFixed(1)]);
+ }
+ return p;
+}
 const SH = {
  ronde: {circ: [200, 200, 172], c: [200, 200]},
  carre: {pts: [[36, 36], [364, 36], [364, 364], [36, 364]], r: 44, c: [200, 200]},
  triangle: {pts: [[200, 34], [384, 352], [16, 352]], r: 34, c: [200, 250]},
  etoile: {pts: starPts(200, 214, 188, 92), r: 16, c: [200, 214]},
+ coeur: {pts: heartPts(40), r: 16, c: [200, 200]},
  sapin: {pts: [[200, 18], [278, 116], [246, 116], [322, 212], [284, 212], [362, 316], [234, 316], [234, 378], [166, 378], [166, 316], [38, 316], [116, 212], [78, 212], [154, 116], [122, 116]], r: 12, c: [200, 236]}
 };
 for (const s of Object.values(SH)) {
@@ -758,7 +806,13 @@ const TEX = (() => {
  for (let i = 0; i < 30; i++) { const x = (r() * 400) | 0, y = (r() * 400) | 0; h += `<rect x="${x}" y="${y}" width="3" height="7" rx="1.5" transform="rotate(${(r() * 180) | 0} ${x} ${y})"/>`; }
  return {
   t: `<rect width="400" height="400" fill="#D8432C"/><g fill="#B92F1C" opacity=".5">${t}</g><g fill="#5F7F2A" opacity=".8">${h}</g>`,
-  b: `<rect width="400" height="400" fill="#FFF1D2"/><g fill="#EBCF98" opacity=".7">${b}</g><g fill="#7A8F3A" opacity=".6">${h}</g>`
+  b: `<rect width="400" height="400" fill="#FFF1D2"/><g fill="#EBCF98" opacity=".7">${b}</g><g fill="#7A8F3A" opacity=".6">${h}</g>`,
+  p: (() => {
+   let g = '', n = '';
+   for (let i = 0; i < 70; i++) g += `<circle cx="${(r() * 400) | 0}" cy="${(r() * 400) | 0}" r="${(3 + r() * 7).toFixed(1)}"/>`;
+   for (let i = 0; i < 26; i++) n += `<ellipse cx="${(r() * 400) | 0}" cy="${(r() * 400) | 0}" rx="${(2.5 + r() * 2).toFixed(1)}" ry="${(1.6 + r() * 1.2).toFixed(1)}"/>`;
+   return `<rect width="400" height="400" fill="#6E9B36"/><g fill="#4C7822" opacity=".65">${g}</g><g fill="#F1E7B0" opacity=".75">${n}</g><g fill="#34531A" opacity=".7">${h}</g>`;
+  })()
  };
 })();
 const WAVE = 'M0 0H200Q216 50 200 100Q184 150 200 200Q216 250 200 300Q184 350 200 400H0Z';
@@ -766,7 +820,8 @@ let uid = 0;
 function pizzaSVG(cfg, o = {}) {
  const id = 'z' + (++uid), d = SH[cfg.forme].d, sg = cfg.pate === 'sg';
  const crust = sg ? '#E6BF7C' : '#EFA03B', hi = sg ? '#F4DCA8' : '#F8C565';
- const base = cfg.base === 'tomate' ? TEX.t : cfg.base === 'blanche' ? TEX.b : cfg.base === 'mix' ? `${TEX.b}<g clip-path="url(#${id}h)">${TEX.t}</g>` : '<rect width="400" height="400" fill="#F7DCA6"/>';
+ const TB = {tomate: TEX.t, blanche: TEX.b, pesto: TEX.p}, hv = halvesOf(cfg);
+ const base = cfg.base === 'mix' ? `${TB[hv[1]]}<g clip-path="url(#${id}h)">${TB[hv[0]]}</g>` : TB[cfg.base] || '<rect width="400" height="400" fill="#F7DCA6"/>';
  const pcs = (cfg.pieces || []).map((p, i) => {
   const z = ING[p.k].s * p.s;
   return `<g class="pc${o.pop && o.pop.has(p.id) ? ' pop' : ''}" data-i="${i}" transform="translate(${p.x} ${p.y}) rotate(${p.r})"><use href="#i-${p.k}" x="${(-z / 2).toFixed(1)}" y="${(-z / 2).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}"/></g>`;
@@ -796,7 +851,7 @@ function calc(cfg, ks) {
  const by = {viande: [], fromage: [], topping: [], supp: []};
  (ks || types(cfg)).forEach(k => by[ING[k].cat].push(k));
  const f = FORMES[cfg.forme];
- const lines = [{l: `Pizza ${f.dans}, pâte ${cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${BASES[cfg.base].nom.toLowerCase()}`, p: f.prix}];
+ const lines = [{l: `Pizza ${f.dans}, pâte ${cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${baseNom(cfg)}`, p: f.prix}];
  let total = f.prix;
  for (const c of ['viande', 'fromage', 'topping']) by[c].forEach((k, i) => { const x = i >= LIMIT[c] ? EXTRA[c] : 0; total += x; lines.push({l: ING[k].nom, p: x, inc: !x, c}); });
  by.supp.forEach(k => { const x = ING[k].prix; total += x; lines.push({l: ING[k].nom, p: x, off: k === 'pesto'}); });
@@ -819,6 +874,7 @@ const clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 // une pizza tient en quelques caractères : forme, pâte, base, ingrédients, puis 7 caractères par morceau posé
 function packPizza(cfg, full = true) {
  const ks = types(cfg), o = {f: cfg.forme, g: cfg.pate === 'sg' ? 1 : 0, b: cfg.base, k: ks};
+ if (cfg.base === 'mix') o.m = halvesOf(cfg);
  if (full) o.d = cfg.pieces.map(p => e62(ks.indexOf(p.k), 1) + e62(clampI(p.x, 0, 400), 2) + e62(clampI(p.y, 0, 400), 2) + e62(Math.round((((p.r % 360) + 360) % 360) / 6) % 60, 1) + e62(clampI((p.s - 0.88) * 100, 0, 61), 1)).join('');
  return o;
 }
@@ -827,6 +883,7 @@ function unpackPizza(o, seed = 1) {
  const forme = SH[o.f] ? o.f : 'ronde', base = BASES[o.b] ? o.b : 'tomate';
  const ks = Array.isArray(o.k) ? o.k.slice(0, 61).map(k => typeof k === 'string' && ING[k] ? k : null) : [];
  const cfg = {forme, base, pate: o.g ? 'sg' : 'cl', pieces: [], ks: ks.filter(Boolean)};
+ if (base === 'mix') cfg.halves = halvesOf({halves: o.m}).slice();
  if (typeof o.d === 'string' && o.d.length % 7 === 0) {
   for (let i = 0; i < o.d.length && cfg.pieces.length < 200; i += 7) {
    const k = ks[d62(o.d[i])], x = d62(o.d.slice(i + 1, i + 3)), y = d62(o.d.slice(i + 3, i + 5)), r = d62(o.d[i + 5]), sc = d62(o.d[i + 6]);
@@ -886,9 +943,13 @@ const pal = ks => `<div class="pal">${ks.map(card).join('')}</div>`;
 function body() {
  const id = STEPS[step].id;
  if (id === 'pate') return `<h2 class="sth">Ta pâte</h2><p class="subl">Choisis la forme, puis la pâte classique ou sans gluten.</p>
-  <h3 class="sth3">La forme</h3><div class="opts f5">${Object.entries(FORMES).map(([k, f]) => `<button type="button" class="opt" data-forme="${k}" aria-pressed="${pz.forme === k}">${f.noel ? '<span class="tag">Édition Noël</span>' : ''}${pizzaSVG({forme: k, base: 'pate', pate: pz.pate, pieces: []}, {cls: 'mini'})}<span class="nm">${f.nom}</span><span class="pr">${eur(f.prix)}</span></button>`).join('')}</div>
+  <h3 class="sth3">La forme</h3><div class="opts f6">${Object.entries(FORMES).map(([k, f]) => `<button type="button" class="opt" data-forme="${k}" aria-pressed="${pz.forme === k}">${f.noel ? '<span class="tag">Édition Noël</span>' : ''}${pizzaSVG({forme: k, base: 'pate', pate: pz.pate, pieces: []}, {cls: 'mini'})}<span class="nm">${f.nom}</span><span class="pr">${eur(f.prix)}</span></button>`).join('')}</div>
   <h3 class="sth3">Avec ou sans gluten</h3><div class="opts two"><button type="button" class="opt" data-pate="cl" aria-pressed="${pz.pate === 'cl'}"><span class="nm">Pâte classique</span><span class="sm">même prix</span></button><button type="button" class="opt" data-pate="sg" aria-pressed="${pz.pate === 'sg'}"><span class="nm">Pâte sans gluten</span><span class="gfl">${GF} Sans gluten</span><span class="sm">même prix</span></button></div>`;
- if (id === 'base') return `<h2 class="sth">Ta base</h2><p class="subl">Elle est incluse dans le prix.</p><div class="opts">${Object.entries(BASES).map(([k, b]) => `<button type="button" class="opt" data-base="${k}" aria-pressed="${pz.base === k}">${pizzaSVG({forme: pz.forme, base: k, pate: pz.pate, pieces: []}, {cls: 'mini'})}<span class="nm">${b.nom}</span><span class="sm">${b.d}</span><span class="gfl">${GF} Sans gluten</span></button>`).join('')}</div>`;
+ if (id === 'base') {
+  const hv = halvesOf(pz);
+  const half = (i, s) => `<div class="hrow"><span class="hl" aria-hidden="true"><span class="lw">Moitié ${s}</span><span class="ls">${s[0].toUpperCase() + s.slice(1)}</span></span><div class="seg" role="group" aria-label="Moitié ${s}">${HALF.map(k => `<button type="button" data-half="${i}" data-hb="${k}" aria-pressed="${hv[i] === k}">${BASES[k].nom}</button>`).join('')}</div></div>`;
+  return `<h2 class="sth">Ta base</h2><p class="subl">Elle est incluse dans le prix.</p><div class="opts b4">${Object.entries(BASES).map(([k, b]) => `<button type="button" class="opt" data-base="${k}" aria-pressed="${pz.base === k}">${pizzaSVG({forme: pz.forme, base: k, pate: pz.pate, pieces: [], halves: hv}, {cls: 'mini'})}<span class="nm">${b.nom}</span><span class="sm">${b.d}</span><span class="gfl">${GF} Sans gluten</span></button>`).join('')}</div>${pz.base === 'mix' ? `<div class="halves"><h3 class="sth3">Tes deux moitiés</h3>${half(0, 'gauche')}${half(1, 'droite')}</div>` : ''}`;
+ }
  if (id === 'viande') return `<h2 class="sth">Ta viande</h2><p class="subl">1 viande incluse. Toutes ces viandes sont halal, et il y a une option veggie.</p>${KEY}${pal(ofCat('viande'))}`;
  if (id === 'fromages') return `<h2 class="sth">Tes fromages</h2><p class="subl">2 fromages inclus.</p>${KEY}${pal(ofCat('fromage'))}`;
  if (id === 'toppings') return `<h2 class="sth">Tes toppings</h2><p class="subl">3 toppings inclus : petites viandes, légumes et le reste.</p>${KEY}<p class="grp">Petites viandes</p>${pal(ofCat('topping', 'pv'))}<p class="grp">Légumes et le reste</p>${pal(ofCat('topping', 'leg'))}`;
@@ -904,7 +965,7 @@ function drawBoard() { bb.innerHTML = pizzaSVG(pz, {pop, label: `Ta pizza ${FORM
 function drawInfo() {
  const c = calc(pz);
  $('#pName').textContent = `Pizza ${FORMES[pz.forme].dans}`;
- $('#pSub').textContent = `Pâte ${pz.pate === 'sg' ? 'sans gluten' : 'classique'} · base ${BASES[pz.base].nom.toLowerCase()}`;
+ $('#pSub').textContent = `Pâte ${pz.pate === 'sg' ? 'sans gluten' : 'classique'} · base ${baseNom(pz)}`;
  $('#pTot').textContent = eur(c.total);
  $('#cnt').innerHTML = step >= 2 ? [['Viande', 'viande'], ['Fromages', 'fromage'], ['Toppings', 'topping']].map(([l, k]) => { const a = c.by[k].length, L = LIMIT[k]; return `<li class="${a > L ? 'more' : ''}">${l} ${Math.min(a, L)}/${L}${a > L ? ` + ${a - L} en plus` : ''}</li>`; }).join('') : '';
  $('#undo').disabled = !hist.length;
@@ -932,6 +993,15 @@ function go(i) {
  update();
  const pn = $('#panel'), off = (innerWidth < 900 ? $('#stage').offsetHeight : 0) + hh() + 8, top = pn.getBoundingClientRect().top;
  if (top < off) scrollTo({top: scrollY + top - off, behavior: reduce ? 'auto' : 'smooth'});
+}
+// téléphone : le choix des moitiés apparaît sous les cartes, on le fait remonter au-dessus des boutons du bas
+function showHalves() {
+ const rows = $$('.hrow', $('#sb'));
+ if (!rows.length || innerWidth >= 900) return;
+ const a = rows[0].getBoundingClientRect(), z = rows[rows.length - 1].getBoundingClientRect();
+ const up = $('#stage').getBoundingClientRect().bottom + 8, low = $('#panel .nav').getBoundingClientRect().top - 8;
+ const dy = Math.max(0, Math.min(z.bottom - low, a.top - up));
+ if (dy > 0) scrollTo({top: scrollY + dy, behavior: reduce ? 'auto' : 'smooth'});
 }
 function snap() { hist.push(JSON.stringify(pz)); if (hist.length > 60) hist.shift(); }
 function undo() { const s = hist.pop(); if (!s) return; pz = JSON.parse(s); $('#ask').hidden = true; update(); }
@@ -1101,7 +1171,17 @@ $('#v-pizzas').addEventListener('click', e => {
  let again = '';
  if (ds.forme) { setForme(ds.forme); again = `[data-forme="${ds.forme}"]`; }
  else if (ds.pate) { snap(); pz.pate = ds.pate; update(); again = `[data-pate="${ds.pate}"]`; }
- else if (ds.base) { snap(); pz.base = ds.base; update(); again = `[data-base="${ds.base}"]`; }
+ else if (ds.base) { snap(); const was = pz.base; pz.base = ds.base; update(); again = `[data-base="${ds.base}"]`; if (ds.base === 'mix' && was !== 'mix') showHalves(); }
+ else if (ds.half) {
+  // une moitié prend la base choisie ; si l’autre moitié l’avait déjà, elles échangent
+  snap();
+  const i = +ds.half, h = halvesOf(pz).slice();
+  if (h[1 - i] === ds.hb) h[1 - i] = h[i];
+  h[i] = ds.hb;
+  pz.halves = h;
+  update();
+  again = `[data-half="${i}"][data-hb="${ds.hb}"]`;
+ }
  else if (ds.step) go(+ds.step);
  else if (ds.rm) removeType(ds.rm);
  else if (ds.tab) { stab = ds.tab; drawBody(); again = `[data-tab="${ds.tab}"]`; }
@@ -1157,7 +1237,7 @@ function itemsHTML() {
  return cart.map((x, i) => {
   if (x.t === 'p') {
    const ing = types(x.cfg).map(k => ING[k].nom).join(', ');
-   return `<div class="it">${pizzaSVG(x.cfg)}<div><p class="nm">Pizza ${FORMES[x.cfg.forme].dans}</p><p class="ds">Pâte ${x.cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${BASES[x.cfg.base].nom.toLowerCase()}${ing ? ' · ' + esc(ing) : ''}</p></div><div class="rt"><b>${eur(x.total)}</b><button type="button" class="lnk" data-del="${i}">Supprimer</button></div></div>`;
+   return `<div class="it">${pizzaSVG(x.cfg)}<div><p class="nm">Pizza ${FORMES[x.cfg.forme].dans}</p><p class="ds">Pâte ${x.cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${baseNom(x.cfg)}${ing ? ' · ' + esc(ing) : ''}</p></div><div class="rt"><b>${eur(x.total)}</b><button type="button" class="lnk" data-del="${i}">Supprimer</button></div></div>`;
   }
   const p = unit(x), key = `${x.t}:${x.k}`;
   return `<div class="it">${prodPic(x.t, p)}<div><p class="nm">${esc(p.nom)}</p><p class="ds">${eur(p.prix)} l’unité</p></div><div class="rt"><b>${eur(p.prix * x.q)}</b><span class="qty s"><button type="button" data-q="${key}:-1" aria-label="Un de moins">−</button><span>${x.q}</span><button type="button" data-q="${key}:1" aria-label="Un de plus">+</button></span></div></div>`;
@@ -1347,7 +1427,7 @@ function boot(d) {
  for (const im of $$('img[data-logo]')) im.src = logo;
  $('#deco').innerHTML = [['tomate', 3, 8, -12], ['olive', 93, 6, 20], ['roquette', 2, 80, 30], ['champignon', 93, 80, -18], ['poivron', 47, 3, 8], ['chorizo', 50, 88, -25], ['mozza', 70, 90, 14], ['mais', 30, 92, 0]].map(([k, x, y, r]) => `<svg class="deco" style="left:${x}%;top:${y}%;--r:${r}deg" viewBox="0 0 100 100"><use href="#i-${k}"/></svg>`).join('');
  $('#noelPic').innerHTML = pizzaSVG(deco('sapin', 'tomate', [['mozza', 7], ['tomate', 6], ['olive', 7], ['poivron', 4], ['mais', 5]], 5), {label: 'Pizza en forme de sapin de Noël'});
- const how = [pizzaSVG(deco('etoile', 'pate', [], 1)), pizzaSVG(deco('ronde', 'mix', [], 2)), pizzaSVG(deco('carre', 'tomate', [['mozza', 5], ['champignon', 5], ['olive', 5], ['roquette', 3], ['chorizo', 4]], 3)), BOX];
+ const how = [pizzaSVG(deco('etoile', 'pate', [], 1)), pizzaSVG({...deco('ronde', 'mix', [], 2), halves: ['tomate', 'pesto']}), pizzaSVG(deco('carre', 'tomate', [['mozza', 5], ['champignon', 5], ['olive', 5], ['roquette', 3], ['chorizo', 4]], 3)), BOX];
  for (const el of $$('.hp')) el.innerHTML = how[+el.dataset.h];
  for (const el of $$('[data-team]')) el.innerHTML = TEAM[el.dataset.team]();
  drawProds();

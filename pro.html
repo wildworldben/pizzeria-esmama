@@ -220,13 +220,19 @@ const FORMES = {
  carre: {nom: 'Carré', dans: 'carrée', prix: 11},
  triangle: {nom: 'Triangle', dans: 'en triangle', prix: 11},
  etoile: {nom: 'Étoile', dans: 'en étoile', prix: 11},
+ coeur: {nom: 'Cœur', dans: 'en cœur', prix: 11},
  sapin: {nom: 'Sapin de Noël', dans: 'en sapin de Noël', prix: 11, noel: true}
 };
 const BASES = {
  tomate: {nom: 'Tomate', d: 'Sauce tomate maison'},
  blanche: {nom: 'Blanche', d: 'Crème fraîche'},
- mix: {nom: 'Moitié-moitié', d: 'Moitié tomate, moitié crème'}
+ pesto: {nom: 'Pesto', d: 'Pesto au basilic'},
+ mix: {nom: 'Demi-demi', d: 'Deux bases, une par moitié'}
 };
+// demi-demi : deux bases différentes parmi celles-ci, [moitié gauche, moitié droite]
+const HALF = ['tomate', 'blanche', 'pesto'];
+const halvesOf = cfg => { const h = cfg && Array.isArray(cfg.halves) ? cfg.halves : []; return HALF.includes(h[0]) && HALF.includes(h[1]) && h[0] !== h[1] ? h : ['tomate', 'blanche']; };
+const baseNom = cfg => { if (cfg.base !== 'mix') return BASES[cfg.base].nom.toLowerCase(); const [a, b] = halvesOf(cfg); return `demi-demi ${BASES[a].nom.toLowerCase()} et ${BASES[b].nom.toLowerCase()}`; };
 // clé, catégorie, nom, halal (1 oui, 0 non, -1 rien), sans gluten, taille, poignée, options
 const RAW = [
  ['poulet', 'viande', 'Poulet', 1, 1, 38, 6],
@@ -357,11 +363,26 @@ function starPts(cx, cy, R, r) {
  }
  return p;
 }
+function heartPts(n) {
+ const f = t => [16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)];
+ const fine = [], len = [0];
+ for (let i = 0; i <= 2000; i++) fine.push(f(i / 2000 * 2 * Math.PI));
+ for (let i = 1; i <= 2000; i++) len.push(len[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
+ const p = [];
+ for (let k = 0, j = 0; k < n; k++) {
+  const target = len[2000] * k / n;
+  while (len[j + 1] < target) j++;
+  const [x, y] = fine[j];
+  p.push([+(200 + x * 11.2).toFixed(1), +(170 - y * 11.2).toFixed(1)]);
+ }
+ return p;
+}
 const SH = {
  ronde: {circ: [200, 200, 172], c: [200, 200]},
  carre: {pts: [[36, 36], [364, 36], [364, 364], [36, 364]], r: 44, c: [200, 200]},
  triangle: {pts: [[200, 34], [384, 352], [16, 352]], r: 34, c: [200, 250]},
  etoile: {pts: starPts(200, 214, 188, 92), r: 16, c: [200, 214]},
+ coeur: {pts: heartPts(40), r: 16, c: [200, 200]},
  sapin: {pts: [[200, 18], [278, 116], [246, 116], [322, 212], [284, 212], [362, 316], [234, 316], [234, 378], [166, 378], [166, 316], [38, 316], [116, 212], [78, 212], [154, 116], [122, 116]], r: 12, c: [200, 236]}
 };
 for (const s of Object.values(SH)) {
@@ -437,7 +458,13 @@ const TEX = (() => {
  for (let i = 0; i < 30; i++) { const x = (r() * 400) | 0, y = (r() * 400) | 0; h += `<rect x="${x}" y="${y}" width="3" height="7" rx="1.5" transform="rotate(${(r() * 180) | 0} ${x} ${y})"/>`; }
  return {
   t: `<rect width="400" height="400" fill="#D8432C"/><g fill="#B92F1C" opacity=".5">${t}</g><g fill="#5F7F2A" opacity=".8">${h}</g>`,
-  b: `<rect width="400" height="400" fill="#FFF1D2"/><g fill="#EBCF98" opacity=".7">${b}</g><g fill="#7A8F3A" opacity=".6">${h}</g>`
+  b: `<rect width="400" height="400" fill="#FFF1D2"/><g fill="#EBCF98" opacity=".7">${b}</g><g fill="#7A8F3A" opacity=".6">${h}</g>`,
+  p: (() => {
+   let g = '', n = '';
+   for (let i = 0; i < 70; i++) g += `<circle cx="${(r() * 400) | 0}" cy="${(r() * 400) | 0}" r="${(3 + r() * 7).toFixed(1)}"/>`;
+   for (let i = 0; i < 26; i++) n += `<ellipse cx="${(r() * 400) | 0}" cy="${(r() * 400) | 0}" rx="${(2.5 + r() * 2).toFixed(1)}" ry="${(1.6 + r() * 1.2).toFixed(1)}"/>`;
+   return `<rect width="400" height="400" fill="#6E9B36"/><g fill="#4C7822" opacity=".65">${g}</g><g fill="#F1E7B0" opacity=".75">${n}</g><g fill="#34531A" opacity=".7">${h}</g>`;
+  })()
  };
 })();
 const WAVE = 'M0 0H200Q216 50 200 100Q184 150 200 200Q216 250 200 300Q184 350 200 400H0Z';
@@ -445,7 +472,8 @@ let uid = 0;
 function pizzaSVG(cfg, o = {}) {
  const id = 'z' + (++uid), d = SH[cfg.forme].d, sg = cfg.pate === 'sg';
  const crust = sg ? '#E6BF7C' : '#EFA03B', hi = sg ? '#F4DCA8' : '#F8C565';
- const base = cfg.base === 'tomate' ? TEX.t : cfg.base === 'blanche' ? TEX.b : cfg.base === 'mix' ? `${TEX.b}<g clip-path="url(#${id}h)">${TEX.t}</g>` : '<rect width="400" height="400" fill="#F7DCA6"/>';
+ const TB = {tomate: TEX.t, blanche: TEX.b, pesto: TEX.p}, hv = halvesOf(cfg);
+ const base = cfg.base === 'mix' ? `${TB[hv[1]]}<g clip-path="url(#${id}h)">${TB[hv[0]]}</g>` : TB[cfg.base] || '<rect width="400" height="400" fill="#F7DCA6"/>';
  const pcs = (cfg.pieces || []).map((p, i) => {
   const z = ING[p.k].s * p.s;
   return `<g class="pc${o.pop && o.pop.has(p.id) ? ' pop' : ''}" data-i="${i}" transform="translate(${p.x} ${p.y}) rotate(${p.r})"><use href="#i-${p.k}" x="${(-z / 2).toFixed(1)}" y="${(-z / 2).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}"/></g>`;
@@ -475,7 +503,7 @@ function calc(cfg, ks) {
  const by = {viande: [], fromage: [], topping: [], supp: []};
  (ks || types(cfg)).forEach(k => by[ING[k].cat].push(k));
  const f = FORMES[cfg.forme];
- const lines = [{l: `Pizza ${f.dans}, pâte ${cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${BASES[cfg.base].nom.toLowerCase()}`, p: f.prix}];
+ const lines = [{l: `Pizza ${f.dans}, pâte ${cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${baseNom(cfg)}`, p: f.prix}];
  let total = f.prix;
  for (const c of ['viande', 'fromage', 'topping']) by[c].forEach((k, i) => { const x = i >= LIMIT[c] ? EXTRA[c] : 0; total += x; lines.push({l: ING[k].nom, p: x, inc: !x, c}); });
  by.supp.forEach(k => { const x = ING[k].prix; total += x; lines.push({l: ING[k].nom, p: x, off: k === 'pesto'}); });
@@ -498,6 +526,7 @@ const clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 // une pizza tient en quelques caractères : forme, pâte, base, ingrédients, puis 7 caractères par morceau posé
 function packPizza(cfg, full = true) {
  const ks = types(cfg), o = {f: cfg.forme, g: cfg.pate === 'sg' ? 1 : 0, b: cfg.base, k: ks};
+ if (cfg.base === 'mix') o.m = halvesOf(cfg);
  if (full) o.d = cfg.pieces.map(p => e62(ks.indexOf(p.k), 1) + e62(clampI(p.x, 0, 400), 2) + e62(clampI(p.y, 0, 400), 2) + e62(Math.round((((p.r % 360) + 360) % 360) / 6) % 60, 1) + e62(clampI((p.s - 0.88) * 100, 0, 61), 1)).join('');
  return o;
 }
@@ -506,6 +535,7 @@ function unpackPizza(o, seed = 1) {
  const forme = SH[o.f] ? o.f : 'ronde', base = BASES[o.b] ? o.b : 'tomate';
  const ks = Array.isArray(o.k) ? o.k.slice(0, 61).map(k => typeof k === 'string' && ING[k] ? k : null) : [];
  const cfg = {forme, base, pate: o.g ? 'sg' : 'cl', pieces: [], ks: ks.filter(Boolean)};
+ if (base === 'mix') cfg.halves = halvesOf({halves: o.m}).slice();
  if (typeof o.d === 'string' && o.d.length % 7 === 0) {
   for (let i = 0; i < o.d.length && cfg.pieces.length < 200; i += 7) {
    const k = ks[d62(o.d[i])], x = d62(o.d.slice(i + 1, i + 3)), y = d62(o.d.slice(i + 3, i + 5)), r = d62(o.d[i + 5]), sc = d62(o.d[i + 6]);
