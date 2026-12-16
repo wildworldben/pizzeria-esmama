@@ -1,0 +1,29 @@
+/* mini-jeu : la tournée de Benjamin */
+.gm{position:fixed;inset:0;z-index:88;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:rgba(36,26,18,.7)}
+.gmb:focus{outline:none}
+.gmb{position:relative;display:grid;justify-items:center;gap:8px;width:min(620px,100%);max-height:100%;overflow:auto;background:var(--bg);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:10px 10px 12px}
+.gmh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 2px}
+.gmh h2{font-size:clamp(24px,6vw,34px)}
+.gmq{min-height:40px;padding:4px 10px;border:2.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;font-size:14px;cursor:pointer}
+.hud{display:flex;gap:14px;justify-content:center;width:100%;font-weight:600}
+.hud b{font-family:var(--hand);font-weight:400;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.gmc{position:relative;line-height:0}
+.gmc canvas{display:block;border:3px solid var(--ink);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.gmo{position:absolute;inset:3px;display:grid;place-items:center;align-content:center;gap:10px;padding:14px;border-radius:9px;background:rgba(255,253,246,.93);line-height:1.4;text-align:center}
+.gmo:empty{display:none}
+.gmo .big{font-family:var(--hand);font-size:clamp(64px,22vw,120px);line-height:1}
+.gmo h3{font-size:clamp(30px,8vw,44px)}
+.gmo .fld{width:min(300px,100%);text-align:left}
+.gmo ol{width:min(300px,100%);margin:0;padding:0;list-style:none;text-align:left}
+.gmo li{display:flex;gap:10px;padding:3px 8px;border-bottom:2px dashed var(--rib)}
+.gmo li .nm{flex:1;font-weight:600;overflow-wrap:anywhere}
+.gmo li.me{background:var(--yel2);border-radius:8px}
+.pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{display:grid;place-items:center;border:3px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:var(--yel)}
+.pad svg{width:26px;height:26px}
+.pad [data-dir=u]{grid-column:2}
+.pad [data-dir=l]{grid-column:1;grid-row:2}
+.pad [data-dir=d]{grid-column:2;grid-row:2}
+.pad [data-dir=r]{grid-column:3;grid-row:2}
+.gmb .note{text-align:center}

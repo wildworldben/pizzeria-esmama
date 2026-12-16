@@ -5,6 +5,7 @@
 - admin.html    -> ../admin.html : la page admin (téléphone) : séance, votes, grève, mini-jeu
 Le code commun (données, dessins, prix, envoi des commandes, direct de la classe) est écrit une seule fois,
 dans template.html entre les repères SHARED-START et SHARED-END, et recopié dans pro.html et admin.html.
+Le mini-jeu du site est dans jeu.css, jeu.html, jeu-regles.js et jeu.js.
 """
 import base64
 import pathlib
@@ -33,6 +34,10 @@ def fill(html):
 
 
 site = (here / "template.html").read_text(encoding="utf-8")
+# le mini-jeu est écrit à part : ses fichiers sont recopiés dans le site, chacun à son repère (jeu-regles.js : les règles, jeu.js : l’affichage)
+for key, names in {"/*@@JEU-CSS@@*/\n": ["jeu.css"], "<!--@@JEU-HTML@@-->\n": ["jeu.html"], "/*@@JEU-JS@@*/\n": ["jeu-regles.js", "jeu.js"]}.items():
+    assert site.count(key) == 1, key
+    site = site.replace(key, "".join((here / n).read_text(encoding="utf-8") for n in names))
 start, end = "/*@@SHARED-START@@*/\n", "/*@@SHARED-END@@*/\n"
 assert site.count(start) == 1 and site.count(end) == 1
 shared = site[site.index(start) + len(start):site.index(end)]
