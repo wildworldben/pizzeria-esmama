@@ -28,9 +28,9 @@ Avant le jour J, ouvre l’écran des commandes sur le Wi-Fi du lycée : le poin
 
 ## Comment les commandes arrivent
 
-Les commandes passent par [ntfy.sh](https://ntfy.sh), un service gratuit et sans compte. Le téléphone y envoie la commande, l’écran des commandes la reçoit en direct. ntfy.sh garde les messages environ 12 heures. Les votes, la grève et le mini-jeu passent par un 2e fil, à côté de celui des commandes.
+Les commandes passent par [ntfy](https://ntfy.sh), un logiciel libre de messages, sur le serveur public et gratuit `ntfy.hostux.net` (sans compte). Le téléphone y envoie la commande, l’écran des commandes la reçoit en direct. Le serveur garde les messages environ 12 heures. Le serveur officiel ntfy.sh n’est plus utilisé : depuis le 16 décembre 2026, il refuse les messages envoyés depuis une page web. Les votes, la grève et le mini-jeu passent par un 2e fil, à côté de celui des commandes.
 
-ntfy.sh limite chaque connexion Internet (chaque adresse IP) : 250 messages par jour (une commande, un vote, un score ou une livraison, c’est un message), et une trentaine d’appareils branchés en même temps. Sur le Wi-Fi du lycée, toute la classe partage la même connexion : évite de faire une répétition générale sur ce Wi-Fi le jour même, et mets le téléphone de Benjamin en 4G.
+Le serveur limite chaque connexion Internet (chaque adresse IP) : 17 280 messages par jour (une commande, un vote, un score ou une livraison, c’est un message), et 200 demandes d’un coup, puis une de plus toutes les 5 secondes. Sur le Wi-Fi du lycée, toute la classe partage la même connexion : si tout le monde recharge la page en même temps, ça peut coincer quelques secondes. C’est un serveur tenu par des bénévoles, sans garantie : teste une commande le matin de la présentation.
 
 C’est un service public : quelqu’un qui lit le code de la page pourrait voir ou envoyer des commandes, et même des votes ou des ordres de la page admin (le code de l’équipe et le code admin cachent les pages, ils ne protègent pas le fil). C’est pour ça que le site ne demande qu’un prénom (ou un surnom) et un quartier, jamais d’adresse, et que le paiement est une simulation.
 

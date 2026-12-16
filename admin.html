@@ -432,8 +432,10 @@ function deco(forme, base, list, seed) {
 }
 const iconDefs = () => Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 100 100"><g stroke="${K}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${v}</g></symbol>`).join('');
 
-/* ---------- commandes envoyées à l’écran pro, via ntfy.sh ---------- */
-const NTFY = 'https://ntfy.sh', TOPIC = 'esmama-2sf0rex0nn5bbk';
+/* ---------- commandes envoyées à l’écran pro, via un serveur ntfy ---------- */
+// ntfy.sh, le serveur officiel, refuse depuis le 16 décembre 2026 tout envoi venant d’une page web (403 « blocked ») :
+// le site passe par ntfy.hostux.net, un serveur public français qui fait tourner le même logiciel (même protocole)
+const NTFY = 'https://ntfy.hostux.net', TOPIC = 'esmama-2sf0rex0nn5bbk';
 // où livrer : une adresse précise (c: 1), Benjamin la trouve tout de suite ; une indication vague (c: 0), il se perd
 const LIEUX = [
  {n: 'Place Kléber', c: 1}, {n: 'Gare centrale', c: 1}, {n: 'Petite France, place Benjamin-Zix', c: 1}, {n: 'Place des Halles', c: 1},
@@ -858,7 +860,7 @@ function cJeu(t) {
 }
 function cTickets() {
  const os = seance(), tk = coutTickets(os), n = os.filter(o => o.key).length, pl = (k, one, many) => `<li><b>${k}</b>${k > 1 ? many : one}</li>`;
- return [`<h2 id="hT">Tickets à gratter</h2><ul class="stats">${pl(n, 'ticket', 'tickets')}${pl(tk.dessert, 'tiramisu offert', 'tiramisus offerts')}${pl(tk.reduc, 'bon de 1 € utilisé', 'bons de 1 € utilisés')}${pl(tk.bisou, 'bisou de la mama', 'bisous de la mama')}</ul><p class="big">Coût pour Esma : <b>${eur(tk.cout)}</b></p><p class="note">${F.sid ? 'Depuis le début de la séance.' : 'Toutes les commandes encore gardées par ntfy.sh (12 h).'}</p>`, ''];
+ return [`<h2 id="hT">Tickets à gratter</h2><ul class="stats">${pl(n, 'ticket', 'tickets')}${pl(tk.dessert, 'tiramisu offert', 'tiramisus offerts')}${pl(tk.reduc, 'bon de 1 € utilisé', 'bons de 1 € utilisés')}${pl(tk.bisou, 'bisou de la mama', 'bisous de la mama')}</ul><p class="big">Coût pour Esma : <b>${eur(tk.cout)}</b></p><p class="note">${F.sid ? 'Depuis le début de la séance.' : 'Toutes les commandes encore gardées par le serveur (12 h).'}</p>`, ''];
 }
 // on ne remplace une carte que si elle a changé : un bouton ne disparaît pas sous le doigt ; les comptes à rebours, eux, bougent chaque seconde
 function put(id, [b, a]) {

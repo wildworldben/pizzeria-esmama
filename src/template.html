@@ -1005,8 +1005,10 @@ function deco(forme, base, list, seed) {
 }
 const iconDefs = () => Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 100 100"><g stroke="${K}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${v}</g></symbol>`).join('');
 
-/* ---------- commandes envoyées à l’écran pro, via ntfy.sh ---------- */
-const NTFY = 'https://ntfy.sh', TOPIC = 'esmama-2sf0rex0nn5bbk';
+/* ---------- commandes envoyées à l’écran pro, via un serveur ntfy ---------- */
+// ntfy.sh, le serveur officiel, refuse depuis le 16 décembre 2026 tout envoi venant d’une page web (403 « blocked ») :
+// le site passe par ntfy.hostux.net, un serveur public français qui fait tourner le même logiciel (même protocole)
+const NTFY = 'https://ntfy.hostux.net', TOPIC = 'esmama-2sf0rex0nn5bbk';
 // où livrer : une adresse précise (c: 1), Benjamin la trouve tout de suite ; une indication vague (c: 0), il se perd
 const LIEUX = [
  {n: 'Place Kléber', c: 1}, {n: 'Gare centrale', c: 1}, {n: 'Petite France, place Benjamin-Zix', c: 1}, {n: 'Place des Halles', c: 1},

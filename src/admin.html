@@ -248,7 +248,7 @@ function cJeu(t) {
 }
 function cTickets() {
  const os = seance(), tk = coutTickets(os), n = os.filter(o => o.key).length, pl = (k, one, many) => `<li><b>${k}</b>${k > 1 ? many : one}</li>`;
- return [`<h2 id="hT">Tickets à gratter</h2><ul class="stats">${pl(n, 'ticket', 'tickets')}${pl(tk.dessert, 'tiramisu offert', 'tiramisus offerts')}${pl(tk.reduc, 'bon de 1 € utilisé', 'bons de 1 € utilisés')}${pl(tk.bisou, 'bisou de la mama', 'bisous de la mama')}</ul><p class="big">Coût pour Esma : <b>${eur(tk.cout)}</b></p><p class="note">${F.sid ? 'Depuis le début de la séance.' : 'Toutes les commandes encore gardées par ntfy.sh (12 h).'}</p>`, ''];
+ return [`<h2 id="hT">Tickets à gratter</h2><ul class="stats">${pl(n, 'ticket', 'tickets')}${pl(tk.dessert, 'tiramisu offert', 'tiramisus offerts')}${pl(tk.reduc, 'bon de 1 € utilisé', 'bons de 1 € utilisés')}${pl(tk.bisou, 'bisou de la mama', 'bisous de la mama')}</ul><p class="big">Coût pour Esma : <b>${eur(tk.cout)}</b></p><p class="note">${F.sid ? 'Depuis le début de la séance.' : 'Toutes les commandes encore gardées par le serveur (12 h).'}</p>`, ''];
 }
 // on ne remplace une carte que si elle a changé : un bouton ne disparaît pas sous le doigt ; les comptes à rebours, eux, bougent chaque seconde
 function put(id, [b, a]) {
