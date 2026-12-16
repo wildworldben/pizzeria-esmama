@@ -117,7 +117,8 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .ex svg{display:block;width:54px;height:54px}
 .fee{display:flex;justify-content:space-between;padding:12px 0 0;font-size:18px}
 .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 4px;font-family:var(--hand);font-size:40px;line-height:1}
-.ft{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+/* boutons du détail : toujours à portée de doigt, même sur une longue commande ouverte sur un téléphone */
+.ft{position:sticky;bottom:-24px;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px calc(-1 * clamp(16px,3vw,34px)) -24px;padding:12px clamp(16px,3vw,34px) 14px;background:#fff;border-top:2.5px solid var(--ink)}
 .ft .b{font-size:17px;min-height:50px;padding:10px 18px}
 .lnk{border:0;background:none;color:var(--red);text-decoration:underline;font-weight:600;padding:12px 6px;min-height:44px}
 .qrbox{display:grid;justify-items:center;gap:14px;width:min(760px,100%);text-align:center}
@@ -192,15 +193,12 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 /*@@SHARED@@*/
 
 /* ---------- écran pro : état ---------- */
+// vue, prête, retirée, écran vidé : tout ça vient du fil ntfy.sh, le même pour tous les écrans (voir « synchronisation »)
+// cet appareil ne garde que son réglage du son
 const LSK = 'esmama-pro:' + TOPIC;
 const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), clear: 0, sound: true, max: 0};
-try {
- const j = JSON.parse(localStorage.getItem(LSK) || '{}');
- for (const k of ['seen', 'ready', 'hidden']) S[k] = new Set(Array.isArray(j[k]) ? j[k].map(String) : []);
- S.clear = +j.clear || 0;
- S.sound = j.sound !== false;
-} catch (_) {}
-const save = () => { try { localStorage.setItem(LSK, JSON.stringify({seen: [...S.seen], ready: [...S.ready], hidden: [...S.hidden], clear: S.clear, sound: S.sound})); } catch (_) {} };
+try { S.sound = JSON.parse(localStorage.getItem(LSK) || '{}').sound !== false; } catch (_) {}
+const save = () => { try { localStorage.setItem(LSK, JSON.stringify({sound: S.sound})); } catch (_) {} };
 const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
 const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 
@@ -233,7 +231,7 @@ function parse(ev) {
 }
 
 /* ---------- affichage ---------- */
-const visible = () => [...S.orders.values()].filter(o => o.time > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
+const visible = () => [...S.orders.values()].filter(o => o.seq > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
 const items = o => o.pizzas.length + o.extras.reduce((s, e) => s + e.q, 0);
 function card(o) {
  const st = S.ready.has(o.id) ? 'ready' : S.seen.has(o.id) ? '' : 'new', n = items(o);
@@ -251,7 +249,19 @@ function draw() {
  const fresh = list.filter(o => !S.seen.has(o.id)).length;
  document.title = `${fresh ? `(${fresh}) ` : ''}Commandes · Pizzeria della Esma’Ma`;
  if (had) { const c = $(`.card[data-id="${CSS.escape(had)}"]`); if (c) c.focus({preventScroll: true}); }
- if (curId && !$('#det').hidden) { const o = S.orders.get(curId); if (o) $('#detP').innerHTML = detail(o); }
+ if (curId && !$('#det').hidden) {
+  const o = S.orders.get(curId);
+  // retirée ou effacée depuis un autre écran : on referme le détail
+  if (!o || o.seq <= S.clear || S.hidden.has(curId)) closeOv();
+  else {
+   const h = detail(o);
+   if (h !== detH) {
+    const f = document.activeElement, k = f && $('#detP').contains(f) ? ['data-ready', 'data-hide', 'data-x'].find(a => f.hasAttribute(a)) : null;
+    $('#detP').innerHTML = detH = h;
+    if (k) $(`#detP [${k}]`).focus();
+   }
+  }
+ }
 }
 const lineV = l => l.off ? '<em>offert</em>' : l.inc ? '<em>inclus</em>' : '+' + eur(l.p);
 function detail(o) {
@@ -300,31 +310,104 @@ function notify(arr) {
  ding();
 }
 
+/* ---------- synchronisation : chaque geste part dans le même fil que les commandes ---------- */
+// tous les écrans ouverts le reçoivent en direct, et le rejouent dans l’ordre quand on recharge la page
+// a : r = prête (s: 1) ou remise en préparation (s: 0), v = vue, h = retirée de l’écran, c = écran vidé ; i : la commande
+// « écran vidé » efface la dernière commande que l’écran connaissait au moment du clic (i) et toutes celles arrivées avant elle
+// dans le fil (le fil est dans le même ordre sur tous les écrans) : une commande arrivée pendant que le geste attendait de partir reste affichée
+function parseAct(ev) {
+ let o;
+ try { o = JSON.parse(ev.message); } catch (_) { return null; }
+ if (!o || o.v !== 1 || typeof o.a !== 'string') return null;
+ const i = typeof o.i === 'string' && /^[0-9A-Za-z]{4,24}$/.test(o.i) ? o.i : '';
+ if (o.a === 'c') return {a: 'c', i, t: +o.t || 0};
+ if (!['r', 'v', 'h'].includes(o.a) || !i) return null;
+ return {a: o.a, i, s: o.s === 0 ? 0 : 1};
+}
+// here : nombre de commandes déjà arrivées par le fil quand le geste en arrive (0 pour un geste pas encore parti)
+function applyAct(a, here) {
+ if (a.a === 'c') {
+  const r = S.orders.get(a.i);
+  // repère plus gardé par ntfy.sh (plus de 12 h) : on se fie à son heure ; message sans repère : tout ce qui est arrivé avant lui
+  S.clear = Math.max(S.clear, r ? r.seq : a.t ? Math.max(0, ...[...S.orders.values()].filter(o => o.time <= a.t).map(o => o.seq)) : here);
+  return;
+ }
+ S.seen.add(a.i);
+ if (a.a === 'r') { if (a.s) S.ready.add(a.i); else S.ready.delete(a.i); }
+ else if (a.a === 'h') S.hidden.add(a.i);
+}
+// le geste s’affiche tout de suite sur cet écran, puis part vers ntfy.sh ; s’il ne passe pas (réseau, trop de messages),
+// il attend dans une file gardée sur l’appareil et repart tout seul
+const OBK = LSK + ':envoi';
+let outbox = [], sending = false, sendErr = false, wake = null;
+try { const j = JSON.parse(localStorage.getItem(OBK) || '[]'); if (Array.isArray(j)) outbox = j.filter(x => typeof x === 'string').slice(-50); } catch (_) {}
+const saveOut = () => { try { localStorage.setItem(OBK, JSON.stringify(outbox)); } catch (_) {} };
+function act(a) {
+ if (a.a === 'c') {
+  if (!visible().length) return;
+  let r = null;
+  for (const o of S.orders.values()) if (!r || o.seq > r.seq) r = o;
+  a.i = r.id;
+  a.t = r.time;
+ }
+ applyAct(a, 0);
+ outbox.push(JSON.stringify({v: 1, ...a}));
+ saveOut();
+ draw();
+ flush();
+}
+// gestes pas encore partis : on les remet par-dessus ce qui arrive du fil, pour que cet écran les montre quand même
+function pend() { for (const m of outbox) { const a = parseAct({message: m}); if (a) applyAct(a, 0); } }
+async function flush() {
+ if (sending) return;
+ sending = true;
+ for (let n = 0; outbox.length;) {
+  let st = 0;
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
+  try { st = (await fetch(`${NTFY}/${TOPIC}`, {method: 'POST', body: outbox[0], signal: c.signal})).status; } catch (_) {}
+  clearTimeout(tm);
+  // envoyé, ou refusé pour de bon (message invalide) : au suivant
+  if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) { outbox.shift(); saveOut(); n = 0; sendErr = false; setSt(); continue; }
+  sendErr = true;
+  setSt();
+  await new Promise(r => { wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
+  wake = null;
+ }
+ sending = false;
+ sendErr = false;
+ setSt();
+}
+
 /* ---------- réception : flux en direct de ntfy.sh, avec un relevé de secours ---------- */
-let base = null, news = [], ft = 0;
+let base = null, news = [], ft = 0, lastT = 0, seq = 0;
+// skip : messages déjà traités (gestes, doublons, messages illisibles), pour ne jamais les rejouer deux fois
 const keys = new Set(), skip = new Set();
+const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } }, 40); };
 function handle(ev) {
  if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
  const id = String(ev.id);
  if (S.orders.has(id) || skip.has(id)) return;
+ if (+ev.time > lastT) lastT = +ev.time;
+ const a = parseAct(ev);
+ if (a) { skip.add(id); applyAct(a, seq); later(); return; }
  const o = parse(ev);
  if (!o) { skip.add(id); return; }
  // une commande renvoyée par un téléphone (réseau capricieux) garde la même clé : on ne l’affiche qu’une fois
  if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.add(o.key); }
+ o.seq = ++seq;
  S.orders.set(id, o);
- const live = base != null && o.time >= base && o.time > S.clear && !S.hidden.has(id);
+ const live = base != null && o.time >= base && o.seq > S.clear && !S.hidden.has(id);
  if (o.time > S.max) S.max = o.time;
  if (live) news.push(o);
- clearTimeout(ft);
- ft = setTimeout(() => { draw(); if (news.length) { notify(news); news = []; } }, 40);
+ later();
 }
 let es = null, tries = 0, rt = 0, pt = 0, lastSSE = 0, lastPoll = 0, pollOK = false, failed = false;
 // le flux est « vivant » s’il a parlé depuis moins d’une minute (ntfy.sh envoie un keepalive toutes les 45 s)
 const sseOK = () => es && es.readyState === 1 && Date.now() - lastSSE < 60000;
 function setSt() {
- const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait';
- $('#live').className = 'live ' + k;
- $('#st').textContent = k === 'ok' ? 'En direct' : k === 'off' ? 'Hors ligne, nouvel essai…' : 'Connexion…';
+ const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait', w = sendErr && outbox.length > 0;
+ $('#live').className = 'live ' + (w && k === 'ok' ? 'wait' : k);
+ $('#st').textContent = k === 'off' ? 'Hors ligne, nouvel essai…' : w ? 'Envoi en attente…' : k === 'ok' ? 'En direct' : 'Connexion…';
 }
 function connect() {
  clearTimeout(rt);
@@ -356,7 +439,7 @@ async function poll() {
  lastPoll = Date.now();
  let wait = 8000;
  try {
-  const r = await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=${S.max ? S.max - 120 : 'all'}`, {cache: 'no-store'});
+  const r = await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=${lastT ? lastT - 120 : 'all'}`, {cache: 'no-store'});
   pollOK = r.ok || r.status === 429;
   if (r.ok) {
    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { handle(JSON.parse(line)); } catch (_) {} }
@@ -371,7 +454,7 @@ async function poll() {
 }
 // flux ouvert mais muet depuis 100 s (PC sorti de veille, Wi-Fi changé) : on se reconnecte
 setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); }, 15000);
-addEventListener('online', () => { tries = 0; connect(); poll(); });
+addEventListener('online', () => { tries = 0; connect(); poll(); flush(); if (wake) wake(); });
 addEventListener('offline', () => { pollOK = false; failed = true; setSt(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !sseOK()) { tries = 0; connect(); poll(); } });
 
@@ -393,17 +476,16 @@ function fillQR(box, urlEl) {
 }
 
 /* ---------- boutons ---------- */
-let curId = null, backId = null, armT = 0;
+let curId = null, backId = null, armT = 0, detH = '';
 function openDet(id) {
  const o = S.orders.get(id);
  if (!o) return;
  curId = id;
  backId = id;
- if (!S.seen.has(id)) { S.seen.add(id); save(); }
- $('#detP').innerHTML = detail(o);
+ $('#detP').innerHTML = detH = detail(o);
  $('#det').hidden = false;
  document.body.classList.add('lock');
- draw();
+ if (S.seen.has(id)) draw(); else act({a: 'v', i: id});
  $('#detP .x').focus();
 }
 function closeOv() {
@@ -432,19 +514,17 @@ document.addEventListener('click', e => {
  if (t.classList.contains('card')) openDet(t.dataset.id);
  else if (t.hasAttribute('data-x')) closeOv();
  else if (t.hasAttribute('data-ready') && curId) {
-  if (S.ready.has(curId)) S.ready.delete(curId); else S.ready.add(curId);
-  save();
-  draw();
+  act({a: 'r', i: curId, s: S.ready.has(curId) ? 0 : 1});
   $('#detP [data-ready]').focus();
  }
- else if (t.hasAttribute('data-hide') && curId) arm(t, 'Confirmer : retirer de l’écran', () => { S.hidden.add(curId); save(); closeOv(); draw(); });
+ else if (t.hasAttribute('data-hide') && curId) arm(t, 'Confirmer : retirer de l’écran', () => { const id = curId; closeOv(); act({a: 'h', i: id}); });
  else if (t.id === 'go') { $('#start').hidden = true; ding(); t.blur(); }
  else if (t.id === 'qrBtn') { $('#qrOv').hidden = false; document.body.classList.add('lock'); $('#qrOv .x').focus(); }
  else if (t.id === 'snd') { S.sound = !S.sound; save(); setSnd(); if (S.sound) ding(); }
  else if (t.id === 'fs') {
   try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (_) {}
  }
- else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => { S.clear = Math.max(S.clear, S.max); save(); draw(); });
+ else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => act({a: 'c'}));
 });
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.ov').some(el => !el.hidden)) closeOv(); });
@@ -460,6 +540,7 @@ draw();
 $('#go').focus();
 connect();
 poll();
+flush();
 }
 </script>
 </body>
