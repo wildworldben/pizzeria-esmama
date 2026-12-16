@@ -3,7 +3,7 @@
 Le site d’une pizzeria imaginaire, fait pour un projet de SES : une combinaison productive faiblement capitalistique, où tout est fait à la main. L’adresse, les horaires, les commandes et le paiement sont fictifs.
 
 - **Le site** : https://wildworldben.github.io/pizzeria-esmama/
-- **L’écran des commandes**, à afficher au tableau : https://wildworldben.github.io/pizzeria-esmama/pro.html
+- **L’écran des commandes**, à afficher au tableau : https://wildworldben.github.io/pizzeria-esmama/pro.html, avec le code de l’équipe (il n’est pas dans ce dépôt, demande-le à Benjamin). Chaque appareil le demande une seule fois.
 - **La page admin**, sur le téléphone de Benjamin : `admin.html`, avec un code secret qui n’est pas dans ce dépôt.
 
 ## La classe en direct
@@ -11,13 +11,14 @@ Le site d’une pizzeria imaginaire, fait pour un projet de SES : une combinaiso
 - **Le rush du samedi soir** : à la 10e commande de la séance, un sondage apparaît tout seul sur les téléphones (sans recharger). La classe choisit : acheter un 2e four (du capital, 4 000 € une seule fois) ou embaucher une 2e pizzaïola (du travail, 2 000 € par mois). Les votes s’affichent en direct au tableau, puis le coût en haut de l’écran.
 - **Le salaire d’Axelle** : lancé depuis la page admin. La classe vote + 0 €, + 100 € ou + 300 € par mois. Avec + 0 €, Axelle fait grève une minute et plus personne ne peut commander.
 - **Le ticket à gratter** : après chaque commande, un tiramisu offert, 1 € de réduction sur la commande suivante, un bisou de la mama… ou rien. Le tableau montre ce que ça coûte à Esma.
+- **La livraison** : quand Benjamin livre une adresse précise, le téléphone du client vibre et affiche « Ta pizza est arrivée ! », même s’il a fermé son ticket. Au tableau, un bandeau « Commande livrée » s’affiche, et la carte de la commande passe à « Livrée à 15h09 ». Avec une indication vague, Benjamin se perd : rien n’est livré.
 - **La tournée de Benjamin** : un mini-jeu de 30 secondes lancé depuis la page admin, chez tout le monde en même temps (téléphone et ordinateur). Le classement s’affiche au tableau.
 
 Les montants sont inventés, mais plausibles.
 
 ## Pendant la présentation
 
-1. Sur l’ordinateur de la classe, ouvre l’écran des commandes et clique sur **Lancer le service** (ça active aussi le son).
+1. Sur l’ordinateur de la classe, ouvre l’écran des commandes, tape le code de l’équipe (la première fois seulement) et clique sur **Lancer le service** (ça active aussi le son).
 2. Sur la page admin, appuie deux fois sur **Nouvelle séance** : l’écran des commandes est vidé, et le rush, les votes et le mini-jeu repartent de zéro.
 3. Les élèves scannent le QR code, composent leur pizza et commandent avec leur prénom ou un surnom.
 4. Chaque commande arrive au tableau avec un bandeau « Nouvelle commande » et un petit ding. Clique sur un prénom pour voir toute la commande.
@@ -29,9 +30,9 @@ Avant le jour J, ouvre l’écran des commandes sur le Wi-Fi du lycée : le poin
 
 Les commandes passent par [ntfy.sh](https://ntfy.sh), un service gratuit et sans compte. Le téléphone y envoie la commande, l’écran des commandes la reçoit en direct. ntfy.sh garde les messages environ 12 heures. Les votes, la grève et le mini-jeu passent par un 2e fil, à côté de celui des commandes.
 
-ntfy.sh limite chaque connexion Internet (chaque adresse IP) : 250 messages par jour, et une trentaine d’appareils branchés en même temps. Sur le Wi-Fi du lycée, toute la classe partage la même connexion : évite de faire une répétition générale sur ce Wi-Fi le jour même, et mets le téléphone de Benjamin en 4G.
+ntfy.sh limite chaque connexion Internet (chaque adresse IP) : 250 messages par jour (une commande, un vote, un score ou une livraison, c’est un message), et une trentaine d’appareils branchés en même temps. Sur le Wi-Fi du lycée, toute la classe partage la même connexion : évite de faire une répétition générale sur ce Wi-Fi le jour même, et mets le téléphone de Benjamin en 4G.
 
-C’est un service public : quelqu’un qui lit le code de la page pourrait voir ou envoyer des commandes, et même des votes ou des ordres de la page admin (le code secret cache la page, il ne protège pas le fil). C’est pour ça que le site ne demande qu’un prénom (ou un surnom) et un quartier, jamais d’adresse, et que le paiement est une simulation.
+C’est un service public : quelqu’un qui lit le code de la page pourrait voir ou envoyer des commandes, et même des votes ou des ordres de la page admin (le code de l’équipe et le code admin cachent les pages, ils ne protègent pas le fil). C’est pour ça que le site ne demande qu’un prénom (ou un surnom) et un quartier, jamais d’adresse, et que le paiement est une simulation.
 
 ## Modifier le site
 

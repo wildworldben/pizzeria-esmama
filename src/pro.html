@@ -9,7 +9,7 @@
 <style>
 @font-face{font-family:"Hand";src:url(__FONT_HAND__) format("woff2");font-display:swap}
 @font-face{font-family:"Fredoka";src:url(__FONT_UI__) format("woff2");font-weight:300 700;font-display:swap}
-:root{color-scheme:light;--ink:#241A12;--muted:#6B5542;--red:#D7311F;--yel:#FFD23F;--yel2:#FFF3B8;--ok:#1C6630;--green:#2FA84F;--line:#EADFC8;--hand:"Hand","Patrick Hand SC","Comic Sans MS",cursive;--ui:"Fredoka","Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+:root{color-scheme:light;--ink:#241A12;--muted:#6B5542;--red:#D7311F;--yel:#FFD23F;--yel2:#FFF3B8;--ok:#1C6630;--green:#2FA84F;--blue:#1F5FA8;--line:#EADFC8;--hand:"Hand","Patrick Hand SC","Comic Sans MS",cursive;--ui:"Fredoka","Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 var(--ui);overflow-x:clip}
 body.lock{overflow:hidden}
@@ -55,6 +55,9 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;border:2.5px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;color:#fff}
 .tag.n{background:var(--red)}
 .tag.r{background:var(--green)}
+.tag.l{background:var(--blue)}
+.card.liv{background:#EAF1FA}
+.card.liv>:not(.tag){opacity:.55}
 .card.pulse{animation:pulse .9s ease-in-out 3}
 @keyframes pulse{50%{transform:scale(1.06);box-shadow:9px 9px 0 var(--ink)}}
 
@@ -87,11 +90,13 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
  .tag{font-size:12px;padding:1px 9px;top:-12px}
 }
 
-/* bandeau « nouvelle commande » */
-.banner{position:fixed;top:16px;left:50%;z-index:50;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:12px 24px 12px 18px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);font-weight:600;animation:drop .5s cubic-bezier(.3,1.5,.6,1)}
+/* bandeaux « nouvelle commande » et « commande livrée » */
+.bns{position:fixed;top:16px;left:50%;z-index:50;transform:translateX(-50%);pointer-events:none;display:grid;justify-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px)}
+.banner{display:flex;align-items:center;gap:14px;max-width:100%;padding:12px 24px 12px 18px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);font-weight:600;animation:drop .5s cubic-bezier(.3,1.5,.6,1)}
+.banner.liv{background:var(--blue)}
 .banner svg{width:44px;height:44px;flex:none}
 .banner b{display:block;font-family:var(--hand);font-weight:400;font-size:42px;line-height:1;overflow-wrap:anywhere}
-@keyframes drop{from{transform:translate(-50%,-150%)}}
+@keyframes drop{from{transform:translateY(-150%)}}
 
 /* fenêtres : détail d’une commande, QR code */
 .ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(36,26,18,.55)}
@@ -103,6 +108,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
 .chips li{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
 .chips .okc{background:var(--green);color:#fff}
+.chips .lvc{background:var(--blue);color:#fff}
 .dp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;padding:18px 0;border-bottom:2px dashed var(--line)}
 .dp svg{display:block;width:100%;height:auto}
 .dp h3{font-family:var(--ui);font-weight:700;font-size:20px;line-height:1.25;margin-bottom:8px}
@@ -190,6 +196,10 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .start img{height:clamp(120px,28vh,250px);width:auto}
 .start h1{font-size:clamp(42px,6vw,62px)}
 .start .b{font-size:20px;min-height:58px;padding:12px 28px}
+.start .code{display:grid;gap:6px;width:min(340px,100%);text-align:left}
+.start .code label{font-weight:600}
+.start .code input{width:100%;min-height:54px;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-size:20px}
+.start .err{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -228,7 +238,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
  </div>
 </main>
 
-<div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+<div class="bns" role="status" aria-live="polite"><div class="banner" id="banner" hidden></div><div class="banner liv" id="livB" hidden></div></div>
 <div class="evt" id="evt" hidden><div class="ep" id="evtP" role="region" aria-live="polite" aria-labelledby="eT"></div></div>
 <div class="ov" id="det" hidden><div class="pn" id="detP" role="dialog" aria-modal="true" aria-labelledby="dT"></div></div>
 <div class="ov" id="qrOv" hidden><div class="pn qrbox" role="dialog" aria-modal="true" aria-labelledby="qT">
@@ -237,13 +247,18 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
  <div class="qr" id="qrB"></div>
  <p class="url" id="urlB"></p>
 </div></div>
-<div class="start" id="start"><div class="in">
+<div class="start" id="start"><form class="in" id="goF">
  <img id="logo2" alt="" width="760" height="731">
  <h1>Écran des commandes</h1>
  <p>Les commandes passées sur le site s’affichent ici en direct. Tu cliques sur un prénom pour voir la commande en détail.</p>
- <button class="b red" type="button" id="go">Lancer le service</button>
+ <div class="code" id="codeB" hidden>
+  <label for="code">Code de l’équipe</label>
+  <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  <p class="err" id="codeE" role="alert" hidden>Ce n’est pas le bon code.</p>
+ </div>
+ <button class="b red" type="submit" id="go">Lancer le service</button>
  <p class="muted">Le bouton active aussi le son des nouvelles commandes.</p>
-</div></div>
+</form></div>
 
 <script>
 /*@@QRLIB@@*/
@@ -256,19 +271,29 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 // vue, prête, retirée, écran vidé : tout ça vient du fil ntfy.sh, le même pour tous les écrans (voir « synchronisation »)
 // cet appareil ne garde que son réglage du son
 const LSK = 'esmama-pro:' + TOPIC;
-const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), clear: 0, sound: true, max: 0};
+const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), liv: new Map(), clear: 0, sound: true, max: 0};
 try { S.sound = JSON.parse(localStorage.getItem(LSK) || '{}').sound !== false; } catch (_) {}
 const save = () => { try { localStorage.setItem(LSK, JSON.stringify({sound: S.sound})); } catch (_) {} };
 const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
+
+/* ---------- le code de l’équipe ---------- */
+// l’écran ne se connecte qu’une fois le code tapé ; la page ne connaît que l’empreinte du code, et l’appareil s’en souvient
+const CODE = '9eae5342360cd999dce79b79bcad023753bd688d44c7312996a17fce60c60a96';
+const PK = 'esmama-pro-ok:' + TOPIC;
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+let entre = false;
+try { entre = localStorage.getItem(PK) === CODE; } catch (_) {}
+const MAISON = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22 24 8l17 14v18H7Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 40V29h10v11" fill="#fff" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="37" cy="13" r="9" fill="#2FA84F" stroke="${K}" stroke-width="3"/><path d="m32.5 13 3 3 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /* ---------- affichage ---------- */
 const visible = () => [...S.orders.values()].filter(o => o.seq > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
 const items = o => o.pizzas.length + o.extras.reduce((s, e) => s + e.q, 0);
+const livree = o => (o.key && S.liv.get(o.key)) || '';
 function card(o) {
- const st = S.ready.has(o.id) ? 'ready' : S.seen.has(o.id) ? '' : 'new', n = items(o);
+ const dl = livree(o), st = dl ? 'liv' : S.ready.has(o.id) ? 'ready' : S.seen.has(o.id) ? '' : 'new', n = items(o);
  const pic = o.pizzas.length ? pizzaSVG(o.pizzas[0].cfg) : prodPic(o.extras[0].t, o.extras[0].p);
- return `<li><button type="button" class="card ${st}" data-id="${esc(o.id)}" aria-label="Commande de ${esc(o.prenom)}, numéro ${o.num}${st === 'new' ? ', nouvelle' : st === 'ready' ? ', prête' : ''}">${st === 'new' ? '<span class="tag n">Nouvelle</span>' : st === 'ready' ? '<span class="tag r">Prête</span>' : ''}<span class="pic">${pic}</span><span class="who">${esc(o.prenom)}</span><span class="meta">n° ${o.num} · ${hm(o.time)}</span><span class="meta2">${o.mode === 'livraison' ? 'Livraison · ' + esc(o.lieu) : 'À emporter'} · ${n} article${n > 1 ? 's' : ''}</span><span class="tot">${eur(o.total)}</span></button></li>`;
+ return `<li><button type="button" class="card ${st}" data-id="${esc(o.id)}" aria-label="Commande de ${esc(o.prenom)}, numéro ${o.num}${dl ? ', livrée à ' + dl : st === 'new' ? ', nouvelle' : st === 'ready' ? ', prête' : ''}">${dl ? `<span class="tag l">Livrée à ${dl}</span>` : st === 'new' ? '<span class="tag n">Nouvelle</span>' : st === 'ready' ? '<span class="tag r">Prête</span>' : ''}<span class="pic">${pic}</span><span class="who">${esc(o.prenom)}</span><span class="meta">n° ${o.num} · ${hm(o.time)}</span><span class="meta2">${o.mode === 'livraison' ? 'Livraison · ' + esc(o.lieu) : 'À emporter'} · ${n} article${n > 1 ? 's' : ''}</span><span class="tot">${eur(o.total)}</span></button></li>`;
 }
 function draw() {
  const list = visible(), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
@@ -278,7 +303,7 @@ function draw() {
  $('#nb').textContent = list.length;
  $('#nbl').textContent = list.length > 1 ? 'commandes' : 'commande';
  $('#ca').textContent = eur(list.reduce((s, o) => s + o.total, 0));
- const fresh = list.filter(o => !S.seen.has(o.id)).length;
+ const fresh = list.filter(o => !S.seen.has(o.id) && !livree(o)).length;
  document.title = `${fresh ? `(${fresh}) ` : ''}Commandes · Pizzeria della Esma’Ma`;
  drawLive();
  if (had) { const c = $(`.card[data-id="${CSS.escape(had)}"]`); if (c) c.focus({preventScroll: true}); }
@@ -298,11 +323,11 @@ function draw() {
 }
 const lineV = l => l.off ? '<em>offert</em>' : l.inc ? '<em>inclus</em>' : '+' + eur(l.p);
 function detail(o) {
- const rd = S.ready.has(o.id);
- const when = o.h ? ` · ${o.mode === 'livraison' ? 'livrée' : 'prête'} vers ${o.h}` : '';
+ const rd = S.ready.has(o.id), dl = livree(o);
+ const when = o.h && !dl ? ` · ${o.mode === 'livraison' ? 'livrée' : 'prête'} vers ${o.h}` : '';
  return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
 <div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
-<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.lieu)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}${o.lot !== 'rien' ? `<li class="lot ${o.lot}">Ticket à gratter : ${LOTS[o.lot].court}${o.lot === 'dessert' ? ', à donner avec la commande' : ''}</li>` : ''}</ul>
+<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.lieu)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}${dl ? `<li class="lvc">Livrée à ${dl}</li>` : ''}${o.lot !== 'rien' ? `<li class="lot ${o.lot}">Ticket à gratter : ${LOTS[o.lot].court}${o.lot === 'dessert' ? ', à donner avec la commande' : ''}</li>` : ''}</ul>
 ${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div>${p.cfg.ec ? '<span class="ec">Esma’s Choice</span>' : ''}<h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
 ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
@@ -314,11 +339,11 @@ ${o.bon ? `<p class="fee"><span>Bon gagné au ticket à gratter</span><b>− ${
 /* ---------- nouvelle commande : bandeau + son ---------- */
 let ac = null, bt = 0;
 function unlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (_) {} }
-function ding() {
+function ding(notes = [[880, 0], [1318.5, 0.17]]) {
  if (!S.sound || !ac) return;
  try {
   const t = ac.currentTime + 0.02;
-  [[880, 0], [1318.5, 0.17]].forEach(([f, d]) => {
+  notes.forEach(([f, d]) => {
    const o = ac.createOscillator(), g = ac.createGain();
    o.type = 'sine';
    o.frequency.value = f;
@@ -342,6 +367,21 @@ function notify(arr) {
  bt = setTimeout(() => { b.hidden = true; }, 6000);
  for (const x of arr) { const c = $(`.card[data-id="${CSS.escape(x.id)}"]`); if (c) c.classList.add('pulse'); }
  ding();
+}
+
+// Benjamin a livré : le téléphone du client l’a dit au fil (voir « synchronisation »)
+let lbt = 0;
+function notifyLiv(arr) {
+ const o = arr[arr.length - 1], b = $('#livB');
+ b.innerHTML = `${MAISON}<span>${arr.length > 1 ? `${arr.length} commandes livrées` : `Commande livrée à ${livree(o)}`}<b>${esc(o.prenom)} · n° ${o.num}</b></span>`;
+ b.hidden = false;
+ b.style.animation = 'none';
+ void b.offsetWidth;
+ b.style.animation = '';
+ clearTimeout(lbt);
+ lbt = setTimeout(() => { b.hidden = true; }, 8000);
+ for (const x of arr) { const c = $(`.card[data-id="${CSS.escape(x.id)}"]`); if (c) c.classList.add('pulse'); }
+ ding([[784, 0], [1046.5, 0.13], [1318.5, 0.26]]);
 }
 
 /* ---------- la classe en direct : attente, sondages, grève d’Axelle, mini-jeu (fil LIVE) ---------- */
@@ -447,6 +487,7 @@ if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.sty
 /* ---------- synchronisation : chaque geste part dans le même fil que les commandes ---------- */
 // tous les écrans ouverts le reçoivent en direct, et le rejouent dans l’ordre quand on recharge la page
 // a : r = prête (s: 1) ou remise en préparation (s: 0), v = vue, h = retirée de l’écran, c = écran vidé ; i : la commande
+// a : l = livrée, envoyé par le téléphone du client quand Benjamin arrive ; k : la clé de la commande, h : l’heure de livraison
 // « écran vidé » efface la dernière commande que l’écran connaissait au moment du clic (i) et toutes celles arrivées avant elle
 // dans le fil (le fil est dans le même ordre sur tous les écrans) : une commande arrivée pendant que le geste attendait de partir reste affichée
 function parseAct(ev) {
@@ -455,6 +496,7 @@ function parseAct(ev) {
  if (!o || o.v !== 1 || typeof o.a !== 'string') return null;
  const i = typeof o.i === 'string' && /^[0-9A-Za-z]{4,24}$/.test(o.i) ? o.i : '';
  if (o.a === 'c') return {a: 'c', i, t: +o.t || 0};
+ if (o.a === 'l') return typeof o.k === 'string' && RE_ID.test(o.k) ? {a: 'l', k: o.k, h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : hm(+ev.time || now())} : null;
  if (!['r', 'v', 'h'].includes(o.a) || !i) return null;
  return {a: o.a, i, s: o.s === 0 ? 0 : 1};
 }
@@ -466,6 +508,8 @@ function applyAct(a, here) {
   S.clear = Math.max(S.clear, r ? r.seq : a.t ? Math.max(0, ...[...S.orders.values()].filter(o => o.time <= a.t).map(o => o.seq)) : here);
   return;
  }
+ // la 1re livraison qui arrive compte : un message renvoyé par un téléphone ne change pas l’heure
+ if (a.a === 'l') { if (!S.liv.has(a.k)) S.liv.set(a.k, a.h); return; }
  S.seen.add(a.i);
  if (a.a === 'r') { if (a.s) S.ready.add(a.i); else S.ready.delete(a.i); }
  else if (a.a === 'h') S.hidden.add(a.i);
@@ -513,10 +557,11 @@ async function flush() {
 }
 
 /* ---------- réception : flux en direct de ntfy.sh, avec un relevé de secours ---------- */
-let base = null, news = [], ft = 0, lastT = 0, seq = 0;
+let base = null, news = [], livNews = [], ft = 0, lastT = 0, seq = 0;
 // skip : messages déjà traités (gestes, doublons, messages illisibles), pour ne jamais les rejouer deux fois
-const keys = new Set(), skip = new Set(), bons = new Set();
-const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } autoRush(); }, 40); };
+// keys : la commande de chaque clé (une commande renvoyée garde sa clé ; la livraison la désigne par sa clé)
+const keys = new Map(), skip = new Set(), bons = new Set();
+const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } if (livNews.length) { notifyLiv(livNews); livNews = []; } autoRush(); }, 40); };
 function handle(ev) {
  if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
  const id = String(ev.id);
@@ -525,11 +570,19 @@ function handle(ev) {
  // fil LIVE (sondages, grève, mini-jeu) : arrive dans la même connexion que les commandes
  if (ev.topic === LIVE) { skip.add(id); if (F.add(ev)) later(); return; }
  const a = parseAct(ev);
- if (a) { skip.add(id); applyAct(a, seq); later(); return; }
+ if (a) {
+  skip.add(id);
+  // livraison qui arrive en direct (pas en relisant le fil) : bandeau, si la commande est à l’écran
+  const o = a.a === 'l' && !S.liv.has(a.k) && base != null && +ev.time >= base ? keys.get(a.k) : null;
+  applyAct(a, seq);
+  if (o && o.seq > S.clear && !S.hidden.has(o.id)) livNews.push(o);
+  later();
+  return;
+ }
  const o = parseOrder(ev);
  if (!o) { skip.add(id); return; }
  // une commande renvoyée par un téléphone (réseau capricieux) garde la même clé : on ne l’affiche qu’une fois
- if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.add(o.key); }
+ if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.set(o.key, o); }
  useBon(o, bons);
  o.seq = ++seq;
  S.orders.set(id, o);
@@ -555,7 +608,7 @@ function connect() {
  es.onopen = () => {
   tries = 0;
   setSt();
-  setTimeout(() => { if (base == null) base = S.max + 1; synced = true; }, 3000);
+  setTimeout(() => { if (base == null) base = Math.max(S.max, lastT) + 1; synced = true; }, 3000);
  };
  // à la connexion, ntfy.sh envoie « open » avec son heure : tout ce qui arrive après est une nouvelle commande
  es.addEventListener('open', e => { if (!e.data) return; lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (d.time) skew = d.time + .5 - Date.now() / 1000; if (base == null && d.time) base = d.time; } catch (_) {} });
@@ -580,7 +633,7 @@ async function poll() {
   pollOK = r.ok || r.status === 429;
   if (r.ok) {
    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { handle(JSON.parse(line)); } catch (_) {} }
-   if (base == null) base = S.max + 1;
+   if (base == null) base = Math.max(S.max, lastT) + 1;
    synced = true;
   } else if (r.status === 429) wait = 20000;
  } catch (_) { pollOK = false; }
@@ -592,9 +645,9 @@ async function poll() {
 }
 // flux ouvert mais muet depuis 100 s (PC sorti de veille, Wi-Fi changé) : on se reconnecte
 setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); }, 15000);
-addEventListener('online', () => { tries = 0; connect(); poll(); flush(); if (wake) wake(); });
+addEventListener('online', () => { if (!entre) return; tries = 0; connect(); poll(); flush(); if (wake) wake(); });
 addEventListener('offline', () => { pollOK = false; failed = true; setSt(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !sseOK()) { tries = 0; connect(); poll(); } });
+document.addEventListener('visibilitychange', () => { if (entre && !document.hidden && !sseOK()) { tries = 0; connect(); poll(); } });
 
 /* ---------- QR code vers le site ---------- */
 const siteURL = new URL('./', location.href).href;
@@ -656,7 +709,6 @@ document.addEventListener('click', e => {
   $('#detP [data-ready]').focus();
  }
  else if (t.hasAttribute('data-hide') && curId) arm(t, 'Confirmer : retirer de l’écran', () => { const id = curId; closeOv(); act({a: 'h', i: id}); });
- else if (t.id === 'go') { $('#start').hidden = true; ding(); t.blur(); }
  else if (t.id === 'qrBtn') { $('#qrOv').hidden = false; document.body.classList.add('lock'); $('#qrOv .x').focus(); }
  else if (t.id === 'snd') { S.sound = !S.sound; save(); setSnd(); if (S.sound) ding(); }
  else if (t.id === 'fs') {
@@ -664,6 +716,25 @@ document.addEventListener('click', e => {
  }
  else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => act({a: 'c'}));
  else if (t.hasAttribute('data-ex')) { hideKey = evtKey; drawLive(); }
+});
+// « Lancer le service » : le code de l’équipe la première fois sur cet appareil, puis plus jamais
+$('#goF').addEventListener('submit', async e => {
+ e.preventDefault();
+ unlock();
+ if (!entre) {
+  // majuscules et espaces ne comptent pas : le clavier du téléphone en ajoute tout seul
+  const v = $('#code').value.toLowerCase().replace(/\s+/g, '');
+  let ok = false;
+  try { ok = !!v && await hex(v) === CODE; } catch (_) {}
+  if (!ok) { $('#codeE').hidden = false; $('#code').select(); return; }
+  try { localStorage.setItem(PK, CODE); } catch (_) {}
+  entre = true;
+  $('#codeB').hidden = true;
+  demarre();
+ }
+ $('#start').hidden = true;
+ ding();
+ $('#go').blur();
 });
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.ov').some(el => !el.hidden)) closeOv(); });
@@ -676,10 +747,9 @@ fillQR($('#qrM'), $('#urlM'));
 fillQR($('#qrB'), $('#urlB'));
 setSnd();
 draw();
-$('#go').focus();
-connect();
-poll();
-flush();
+function demarre() { connect(); poll(); flush(); }
+if (entre) { $('#go').focus(); demarre(); }
+else { $('#codeB').hidden = false; $('#code').focus(); }
 }
 </script>
 </body>

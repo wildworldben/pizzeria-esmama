@@ -414,6 +414,15 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .gvb b{font-weight:700}
 .gvb .cdv{font-family:var(--hand);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
 .gvb.fin{background:var(--ok)}
+/* livraison terminée : la notification arrive sur le téléphone du client, où qu’il soit sur le site */
+.livn{z-index:86}
+.livn.bas{top:auto;bottom:max(10px,env(safe-area-inset-bottom));animation-name:lvUp}
+@keyframes lvUp{from{transform:translate(-50%,130%)}}
+.livn .kick{background:var(--ok)}
+.lnb{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
+.lnb svg{display:block;width:100%;height:auto}
+.livn h2{font-size:clamp(28px,7vw,36px)}
+.livn p{font-weight:500}
 .tl.bon{color:var(--ok);font-weight:600}
 .gvn{margin-top:10px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#FFE2DC;font-weight:600}
 /* ticket à gratter */
@@ -663,6 +672,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 <div class="gvb" id="gvB" role="status" hidden></div>
 <section class="lv" id="lv" hidden aria-live="polite" aria-labelledby="lvT"></section>
 <button class="lvpill" id="lvPill" type="button" hidden>Sondage en cours : vote !</button>
+<section class="lv livn" id="livN" hidden role="status" aria-live="polite" aria-labelledby="livT"></section>
 <div class="gm" id="gm" hidden><div class="gmb" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gmT">
  <div class="gmh"><h2 id="gmT">La tournée de Benjamin</h2><button class="gmq" type="button" id="gmQ">Quitter</button></div>
  <p class="hud"><span>Pizzas livrées : <b id="gmS">0</b></span><span>Temps : <b id="gmTm">0:30</b></span></p>
@@ -1758,7 +1768,7 @@ async function sendOrder() {
   try { st = (await fetch(`${NTFY}/${TOPIC}`, {method: 'POST', body: o.body, signal: ac.signal})).status; } catch (_) {}
   clearTimeout(tm);
   // bien arrivée : le bon du ticket à gratter est utilisé
-  if (st >= 200 && st < 300) { o.sent = 'ok'; if (o.bon && store.get('bon', '') === o.bon) store.set('bon', ''); break; }
+  if (st >= 200 && st < 300) { o.sent = 'ok'; if (o.bon && store.get('bon', '') === o.bon) store.set('bon', ''); enRoute(o); break; }
   if (i === 3 || (st >= 400 && st < 500 && st !== 429)) { o.sent = st === 429 ? 'full' : 'err'; break; }
   o.wait = st === 429 ? 'full' : 'net';
   showSt(o);
@@ -1922,6 +1932,7 @@ function startTrack(now) {
  if (q) q.style.display = 'none';
  again.hidden = true;
  o.trk = 'run';
+ o.trT = Date.now();
  let face = 1, said = '';
  const say = h => { if (h !== said) { said = h; st.innerHTML = h; } };
  const place = d => {
@@ -1949,6 +1960,7 @@ function startTrack(now) {
    if (!o.dl) { const t = new Date(); o.dl = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
    const w = $('#tkWhen');
    if (w) w.textContent = `Livrée à ${o.dl} !`;
+   livrer(o.key, o.dl);
    say(`<b class="ok">Livré !</b> Adresse précise : Benjamin a trouvé du premier coup. Bon appétit, ${esc(o.prenom)} !`);
   } else say(`<b>Perdu !</b> ${esc(adresse(o.lieu))}, ça ne suffit pas : Benjamin tourne en rond dans Strasbourg. Sois précis dans ton adresse !`);
   again.hidden = false;
@@ -2514,6 +2526,60 @@ $('#gm').addEventListener('click', e => {
  }
 });
 $('#gm').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'gmN') { e.preventDefault(); $('#gmO [data-gm="send"]').click(); } });
+
+/* ---------- livraison terminée : le téléphone du client sonne, et l’écran de la pizzeria l’apprend ---------- */
+// adresse précise : livrée à la fin du trajet (si on le regarde), sinon au plus tard LIV secondes après l’arrivée en cuisine
+// indication vague : Benjamin se perd, rien n’est livré
+const LIV = 30;
+const hhmm = (d = new Date()) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+// le message part dans le fil des commandes, avec la clé de la commande : {a: 'l', k, h}
+const livOut = boite('esmama:livre:' + TOPIC, TOPIC);
+// les livraisons de ce téléphone, gardées si on recharge la page : k clé, n numéro, p prénom, q adresse, due heure prévue, dl heure de livraison
+// après un rechargement, on ne garde que celles pas encore livrées, et pas trop vieilles (10 min)
+let livs = store.get('livs', []), lnT = 0;
+livs = (Array.isArray(livs) ? livs : []).filter(x => x && typeof x.k === 'string' && RE_ID.test(x.k) && TLIEU[x.q] && !x.dl && Date.now() - x.due < 600000);
+function enRoute(o) {
+ if (o.mode !== 'livraison' || !TLIEU[o.lieu] || livs.some(x => x.k === o.key)) return;
+ livs.push({k: o.key, n: o.num, p: o.prenom, q: o.lieu, due: Date.now() + LIV * 1000, dl: ''});
+ while (livs.length > 20) livs.shift();
+ store.set('livs', livs);
+ // le trajet était déjà fini avant que la commande parte (réseau lent) : livrée tout de suite
+ if (o.dl) livrer(o.key, o.dl);
+}
+function livrer(k, dl) {
+ const x = livs.find(y => y.k === k);
+ if (!x || x.dl) return;
+ // sans trajet regardé : livrée à l’heure prévue (même si le téléphone était en veille à ce moment-là)
+ x.dl = dl || hhmm(new Date(x.due));
+ store.set('livs', livs);
+ livOut.push({v: 1, a: 'l', k, h: x.dl});
+ // le ticket est encore ouvert : il le dit aussi
+ const o = co.done;
+ if (o && o.key === k) {
+  o.dl = x.dl;
+  const w = $('#tkWhen');
+  if (w) w.textContent = `Livrée à ${o.dl} !`;
+ }
+ notifLiv(x);
+}
+function notifLiv(x) {
+ const el = $('#livN');
+ el.innerHTML = `<div class="lvh"><span class="kick">Livrée !</span><span class="cdn">à ${esc(x.dl)}</span><button class="x" type="button" data-livx aria-label="Fermer la notification">✕</button></div><div class="lnb">${scooterSVG(false)}<div><h2 id="livT">Ta pizza est arrivée !</h2><p>Benjamin a livré ta commande n° ${x.n} : ${esc(x.q)}, à ${esc(x.dl)}. Bon appétit, ${esc(x.p)} !</p></div></div>`;
+ el.classList.toggle('bas', !$('#lv').hidden);
+ el.hidden = false;
+ el.style.animation = 'none';
+ void el.offsetWidth;
+ el.style.animation = '';
+ try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (_) {}
+ clearTimeout(lnT);
+ lnT = setTimeout(() => { el.hidden = true; }, 15000);
+}
+// Benjamin livre aussi quand personne ne regarde le trajet (sauf s’il est justement en train de rouler à l’écran)
+setInterval(() => {
+ const t = Date.now(), o = co.done;
+ for (const x of livs) if (!x.dl && t >= x.due && !(o && o.key === x.k && o.trk === 'run' && t - o.trT < 15000)) livrer(x.k);
+}, 1000);
+document.addEventListener('click', e => { if (e.target.closest('[data-livx]')) { clearTimeout(lnT); $('#livN').hidden = true; } });
 
 window.claude?.hot?.snapshot?.(() => ({pz, step, cart}));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
