@@ -212,6 +212,25 @@ const DESSERTS = [
 ];
 const DR = Object.fromEntries(BOISSONS.map(b => [b.k, b]));
 const DS = Object.fromEntries(DESSERTS.map(d => [d.k, d]));
+// ce que chaque produit coûte à Esma (prix d’achat en euros, pour une portion ou une unité) : ces prix ne s’affichent nulle part un par un,
+// ils servent aux comptes de la pizzeria, selon ce que chaque client a vraiment mis sur sa pizza (la burrata coûte cher, les oignons presque rien)
+// aucun ingrédient ne coûte plus que ce que le client paie pour l’ajouter
+const ACHAT = {
+ pate: {cl: .3, sg: 1.2},
+ base: {tomate: .25, blanche: .3, pesto: .55},
+ ing: {
+  poulet: .7, boeuf: .75, merguez: .65, bacon: .6, jambon: .6, saumon: .9, veggie: .75,
+  mozza: .45, bufala: .8, gruyere: .6, cheddar: .45, raclette: .65, chevre: .6, roquefort: .7, gorgonzola: .55, munster: .6, parmesan: .6,
+  chorizo: .3, salami: .3, spianata: .35, lardons: .3, champignon: .2, poivron: .2, oignon: .1, olive: .2, tomate: .25, roquette: .2, mais: .1,
+  artichaut: .3, aubergine: .3, courgette: .25, epinard: .2, jalapeno: .15, ananas: .15, oeuf: .25,
+  burrata: 1.4, parme: 1.1, pesto: .3
+ },
+ boisson: {coca: .6, cocazero: .6, cocacherry: .6, fuze: .55, sprite: .55, oasis: .55, fanta: .55, orangina: .55, perrier: .5, eau: .2},
+ // un dessert : ce qu’il coûte à Esma, pot ou carton compris
+ dessert: {tcafe: 1.4, tkinder: 1.7, toreo: 1.6, tspec: 1.6, pnut: 1.5},
+ // par pizza : le carton et le bois du four ; par livraison : l’essence du scooter
+ carton: .25, cuisson: .15, essence: .4
+};
 
 /* ---------- les dessins des ingrédients (100 x 100) ---------- */
 const shreds = c => `<g fill="none"><path d="M16 32Q40 20 72 29M22 52Q50 42 86 51M16 72Q42 62 68 70" stroke="${K}" stroke-width="15"/><path d="M16 32Q40 20 72 29M22 52Q50 42 86 51M16 72Q42 62 68 70" stroke="${c}" stroke-width="7"/></g>`;
@@ -494,11 +513,11 @@ const SONDAGES = {
 };
 const RUSH_AT = 10;           // le sondage du rush se lance tout seul à la 10e commande de la séance
 const GREVE = 60;             // « + 0 € » gagne : Axelle fait grève 60 s, plus personne ne peut commander
-const PIZZAS_MOIS = 500;      // pour traduire une augmentation en prix : environ 500 pizzas vendues par mois
+const PIZZAS_MOIS = 2000;     // la pizzeria vend environ 2 000 pizzas par mois : de quoi rapporter les salaires et les machines à une pizza
 const JEU = {prep: 5, d: 30}; // mini-jeu : 5 s de compte à rebours, puis 30 s de jeu
 // ticket à gratter : le lot dépend de la clé de la commande, alors l’écran pro sait aussi qui a gagné quoi
 const LOTS = {
- dessert: {nom: 'Un tiramisu offert !', court: 'tiramisu offert', cout: 4.5},
+ dessert: {nom: 'Un tiramisu offert !', court: 'tiramisu offert', cout: ACHAT.dessert.tcafe},
  reduc: {nom: '1 € de réduction sur ta prochaine commande !', court: '1 € de réduction', cout: 1},
  bisou: {nom: 'Un bisou de la mama !', court: 'bisou de la mama', cout: 0},
  rien: {nom: 'Perdu… retente ta chance à ta prochaine commande !', court: 'perdu', cout: 0}
@@ -510,7 +529,7 @@ const lotDe = key => { const n = hash('lot:' + key) % 20; return n < 2 ? 'desser
 // tout ce qui se passe dans le fil LIVE depuis la dernière « nouvelle séance », rejoué dans l’ordre du fil :
 // chaque écran (téléphones, projecteur, admin) en tire exactement les mêmes votes, résultats, grève et scores
 function makeFil() {
- const F = {sid: '', t: 0, polls: [], games: [], seen: new Set()};
+ const F = {sid: '', t: 0, polls: [], games: [], fin: null, seen: new Set()};
  const pollOf = i => F.polls.find(p => p.i === i), gameOf = i => F.games.find(g => g.i === i);
  F.add = ev => {
   const id = String(ev.id);
@@ -522,7 +541,12 @@ function makeFil() {
   const t = +ev.time || 0, i = typeof m.i === 'string' && RE_ID.test(m.i) ? m.i : '', u = typeof m.u === 'string' && RE_ID.test(m.u) ? m.u : '';
   if (!i) return false;
   // s : nouvelle séance ; on repart de zéro
-  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; return true; }
+  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; F.fin = null; return true; }
+  // z : fin de l’activité (plus de commandes, les comptes s’affichent partout) ; o : l’admin rouvre les commandes (appui par erreur)
+  // y : les grands chiffres des comptes, envoyés par l’admin juste après z, pour les téléphones (ils n’ont pas la liste des commandes)
+  if (m.e === 'z') { if (F.fin) return false; F.fin = {i, t, d: null}; return true; }
+  if (m.e === 'y') { const d = lireResume(m.d); if (!F.fin || F.fin.i !== i || F.fin.d || !d) return false; F.fin.d = d; return true; }
+  if (m.e === 'o') { if (!F.fin || F.fin.i !== i) return false; F.fin = null; return true; }
   // p : un sondage commence ; un seul à la fois (deux écrans qui le lancent en même temps : le 2e est ignoré)
   if (m.e === 'p') {
    const S = SONDAGES[m.k], cur = F.polls[F.polls.length - 1];
@@ -579,6 +603,11 @@ function makeFil() {
  F.combo = now => {
   const p = F.last('rush', now), w = p ? F.res(p).win : -1;
   return {w, fours: w === 0 ? 2 : 1, pizzaiolas: w === 1 ? 2 : 1, min: w < 0 ? 4 : 2.5};
+ };
+ // les choix de la classe : w = le vote du rush (-1 pas encore voté, 0 le 2e four, 1 la 2e pizzaïola), plus = l’augmentation d’Axelle par mois
+ F.choix = now => {
+  const r = F.last('rush', now), x = F.last('axelle', now);
+  return {w: r ? F.res(r).win : -1, plus: x ? SONDAGES.axelle.opts[F.res(x).win].plus : 0};
  };
  F.game = now => {
   const g = F.games[F.games.length - 1];
@@ -729,6 +758,73 @@ function coutTickets(orders) {
  }
  r.cout = r.dessert * LOTS.dessert.cout + r.reduc * REMISE;
  return r;
+}
+
+/* ---------- les comptes de la pizzeria : chiffre d’affaires, valeur ajoutée, bénéfice, facteurs de production ---------- */
+// la pizzeria sur un mois : 4 salariés à 2 000 € cotisations comprises (Esma, la patronne, vit du bénéfice), un loyer et des factures,
+// et 3 machines qui s’usent en 5 ans ; DEVINE : les secondes laissées à la classe pour deviner le bénéfice, à la fin de l’activité
+const MOIS = {salaries: 4, salaire: 2000, loyer: 2000, machines: {four: 4000, scooter: 3000, borne: 2500}, vie: 60};
+const DEVINE = 20;
+// les deux facteurs de production : le travail (les salaires du mois) et le capital (les machines, et leur usure du mois)
+// pt et pk : ce que pèse chacun dans le coût des deux facteurs ; parTete : les euros de machines par personne (Esma comprise)
+function facteurs({w = -1, plus = 0} = {}) {
+ const travail = MOIS.salaries * MOIS.salaire + (w === 1 ? SONDAGES.rush.opts[1].cout : 0) + (+plus || 0);
+ const stock = Object.values(MOIS.machines).reduce((s, v) => s + v, 0) + (w === 0 ? SONDAGES.rush.opts[0].cout : 0), capital = stock / MOIS.vie;
+ const personnes = MOIS.salaries + 1 + (w === 1 ? 1 : 0);
+ return {travail, capital, stock, personnes, machines: Object.keys(MOIS.machines).length + (w === 0 ? 1 : 0), parTete: stock / personnes, pt: travail / (travail + capital), pk: capital / (travail + capital)};
+}
+// tout se compte en centimes entiers : la même somme sur tous les écrans, quel que soit l’ordre d’arrivée des commandes
+const cts = v => Math.round((+v || 0) * 100);
+// le prix d’achat de ce qu’il y a sur une pizza : la pâte, la base (demi-demi : la moitié de chacune) et une portion de chaque ingrédient
+function coutPizza(cfg) {
+ const base = cfg.base === 'mix' ? Math.round(halvesOf(cfg).reduce((s, b) => s + cts(ACHAT.base[b]), 0) / 2) : cts(ACHAT.base[cfg.base]);
+ return (cts(ACHAT.pate[cfg.pate === 'sg' ? 'sg' : 'cl']) + base + (cfg.ks || types(cfg)).reduce((s, k) => s + cts(ACHAT.ing[k]), 0)) / 100;
+}
+// les achats d’une commande, en centimes : ingrédients des pizzas, boissons et desserts, cartons, bois du four, essence, tiramisu offert au ticket à gratter
+function achats(o) {
+ const a = {ing: 0, revente: 0, divers: 0, offerts: 0};
+ for (const p of o.pizzas) { a.ing += cts(coutPizza(p.cfg)); a.divers += cts(ACHAT.carton) + cts(ACHAT.cuisson); }
+ for (const e of o.extras) a.revente += cts((e.t === 'b' ? ACHAT.boisson : ACHAT.dessert)[e.p.k]) * e.q;
+ if (o.mode === 'livraison') a.divers += cts(ACHAT.essence);
+ if (o.lot === 'dessert') a.offerts += cts(LOTS.dessert.cout);
+ a.total = a.ing + a.revente + a.divers + a.offerts;
+ return a;
+}
+// les commandes qui comptent : celles de la séance, et à la fin de l’activité, celles arrivées avant la fin
+const duBilan = (orders, F) => orders.filter(o => o.time >= F.t && (!F.fin || o.time <= F.fin.t));
+// les comptes d’une liste de commandes, avec les choix de la classe (voir F.choix) ; tous les montants sont en euros
+// les salaires, le loyer et les machines se paient au mois : la pizzeria vend PIZZAS_MOIS pizzas par mois, chaque pizza vendue en paie sa part
+function comptes(orders, ch = {}) {
+ const n = {cmd: 0, pizzas: 0, boissons: 0, desserts: 0, tiramisus: 0, livraisons: 0, offerts: 0, bons: 0};
+ const ci = {ing: 0, revente: 0, divers: 0, offerts: 0, loyer: 0};
+ let ca = 0;
+ for (const o of orders) {
+  n.cmd++;
+  n.pizzas += o.pizzas.length;
+  ca += cts(o.total);
+  for (const e of o.extras) { if (e.t === 'b') n.boissons += e.q; else { n.desserts += e.q; if (!e.p.pizza) n.tiramisus += e.q; } }
+  if (o.mode === 'livraison') n.livraisons++;
+  if (o.lot === 'dessert') n.offerts++;
+  if (o.bon) n.bons++;
+  const a = achats(o);
+  for (const k of ['ing', 'revente', 'divers', 'offerts']) ci[k] += a[k];
+ }
+ const c = {w: ch.w === 0 || ch.w === 1 ? ch.w : -1, plus: +ch.plus || 0}, f = facteurs(c), N = n.pizzas, part = v => Math.round(v * N * 100 / PIZZAS_MOIS);
+ ci.loyer = part(MOIS.loyer);
+ // les salaires, ligne par ligne : les 4 salariés, la 2e pizzaïola si la classe l’a choisie, l’augmentation d’Axelle
+ const sal = {base: part(MOIS.salaries * MOIS.salaire), piz2: c.w === 1 ? part(SONDAGES.rush.opts[1].cout) : 0, axelle: part(c.plus)};
+ const cit = ci.ing + ci.revente + ci.divers + ci.offerts + ci.loyer, salaires = sal.base + sal.piz2 + sal.axelle, machines = part(f.capital), va = ca - cit;
+ const e = v => v / 100, eo = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, e(v)]));
+ return {n, ca: e(ca), ci: eo(ci), cit: e(cit), va: e(va), sal: eo(sal), salaires: e(salaires), machines: e(machines), benefice: e(va - salaires - machines), f, ch: c,
+  // ce que chaque pizza vendue paie : de quoi écrire « 45 pizzas × 4,00 € »
+  parPizza: {salaires: MOIS.salaries * MOIS.salaire / PIZZAS_MOIS, piz2: SONDAGES.rush.opts[1].cout / PIZZAS_MOIS, axelle: c.plus / PIZZAS_MOIS, loyer: MOIS.loyer / PIZZAS_MOIS}};
+}
+// les grands chiffres des comptes, pour les téléphones : commandes, pizzas, chiffre d’affaires, valeur ajoutée, bénéfice, part du capital en %, choix du rush
+const resumeComptes = b => ({n: b.n.cmd, p: b.n.pizzas, ca: b.ca, va: b.va, b: b.benefice, k: Math.round(b.f.pk * 1000) / 10, w: b.ch.w});
+function lireResume(d) {
+ if (!d || typeof d !== 'object') return null;
+ const num = (v, a, z) => Number.isFinite(+v) ? Math.max(a, Math.min(z, Math.round(+v * 100) / 100)) : 0;
+ return {n: clampI(d.n, 0, 9999), p: clampI(d.p, 0, 99999), ca: num(d.ca, 0, 1e6), va: num(d.va, -1e6, 1e6), b: num(d.b, -1e6, 1e6), k: num(d.k, 0, 100), w: d.w === 0 || d.w === 1 ? d.w : -1};
 }
 
 
