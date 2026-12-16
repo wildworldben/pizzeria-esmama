@@ -106,6 +106,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .dp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;padding:18px 0;border-bottom:2px dashed var(--line)}
 .dp svg{display:block;width:100%;height:auto}
 .dp h3{font-family:var(--ui);font-weight:700;font-size:20px;line-height:1.25;margin-bottom:8px}
+.ec{display:inline-block;margin-bottom:8px;background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:0 12px 1px;font-family:var(--hand);font-size:20px;line-height:1.25;transform:rotate(-2deg)}
 .ln{margin:0;padding:0;list-style:none;columns:2 230px;column-gap:30px}
 .ln li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 .ln li span+span{white-space:nowrap;font-weight:600}
@@ -259,7 +260,7 @@ function detail(o) {
  return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
 <div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
 <ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.quartier)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
-${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div><h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
+${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div>${p.cfg.ec ? '<span class="ec">Esma’s Choice</span>' : ''}<h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
 ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
 <p class="ttl"><span>Total</span><span>${eur(o.total)}</span></p>

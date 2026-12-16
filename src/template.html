@@ -174,6 +174,12 @@ p{margin:0}
 /* configurateur */
 .pzh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:22px}
 .pzh h1{font-size:clamp(34px,4vw,46px)}
+.pzb{display:flex;flex-wrap:wrap;gap:10px}
+.btn .ic{width:22px;height:22px;flex:none}
+.esma{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:0 0 12px;text-align:center}
+.etag{display:inline-block;flex:none;background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink);padding:0 12px 1px;font-family:var(--hand);font-size:22px;line-height:1.25;white-space:nowrap;transform:rotate(-3deg)}
+.etag.sm{font-size:15px;padding:0 8px;box-shadow:none;transform:none;vertical-align:2px}
+#esmaQ{font-family:var(--hand);font-size:22px;line-height:1.1}
 .cfg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:16px 48px}
 .stage{position:sticky;top:calc(var(--hh) + 12px)}
 .bw{position:relative;border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);background-color:#FFF9EE;background-image:linear-gradient(90deg,rgba(215,49,31,.18) 50%,transparent 0),linear-gradient(rgba(215,49,31,.18) 50%,transparent 0);background-size:46px 46px;padding:5%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -288,6 +294,10 @@ p{margin:0}
  .hint .hlg{display:none}
  .hint .hsh{display:inline}
 }
+@media (max-width:899px){
+ .esma{margin:0 0 8px}
+ .etag,#esmaQ{font-size:17px}
+}
 
 /* panier */
 .dw{position:fixed;inset:0;z-index:60}
@@ -332,6 +342,19 @@ p{margin:0}
 .tk ul{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:2px dashed var(--line);text-align:left}
 .tk li+li{margin-top:4px}
 #tkSt{display:grid;justify-items:start;gap:8px;margin-top:14px}
+.trk{margin-top:18px;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);padding:14px 14px 16px}
+.trk h3{font-size:30px}
+.trs{margin:6px 0 10px;font-weight:600;min-height:3em}
+.trs b{color:var(--red)}
+.trm{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#F1DEB8}
+.trm svg{display:block;width:100%;height:auto}
+.trm .ml{font:700 11px var(--ui);fill:var(--ink);stroke:#FFFBF0;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
+.trm .mq{font:700 13px var(--ui);fill:var(--ink);stroke:none}
+.trm .mp{font-family:var(--hand);font-size:44px;fill:#D7311F;stroke:none}
+#trLost{display:none}
+#trLost.on{display:inline;transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes stamp{from{transform:scale(2.6);opacity:0}to{transform:scale(1);opacity:1}}
+.trk .btn{margin-top:12px}
 .snt{display:flex;align-items:center;gap:8px;font-weight:600}
 .snt::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid var(--ink)}
 .snt.ok{color:var(--ok)}
@@ -361,6 +384,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
   <symbol id="u-gf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="#fff" stroke="#C62A1A" stroke-width="2"/><path d="M12 19.5V7.5" stroke="#8A5A12" stroke-width="1.6" stroke-linecap="round"/><g fill="#E7B23B" stroke="#8A5A12" stroke-width=".9"><path d="M12 9.2C9.6 8.6 8.8 6.9 8.8 5.4C11 5.9 12 7.4 12 9.2Z"/><path d="M12 9.2C14.4 8.6 15.2 6.9 15.2 5.4C13 5.9 12 7.4 12 9.2Z"/><path d="M12 13C9.6 12.4 8.8 10.7 8.8 9.2C11 9.7 12 11.2 12 13Z"/><path d="M12 13C14.4 12.4 15.2 10.7 15.2 9.2C13 9.7 12 11.2 12 13Z"/><path d="M12 16.8C9.6 16.2 8.8 14.5 8.8 13C11 13.5 12 15 12 16.8Z"/><path d="M12 16.8C14.4 16.2 15.2 14.5 15.2 13C13 13.5 12 15 12 16.8Z"/></g><path d="M4.6 19.4L19.4 4.6" stroke="#C62A1A" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="u-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9zM9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="u-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="u-dice" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2" fill="#fff" stroke="currentColor" stroke-width="2.2"/><g fill="currentColor"><circle cx="8.4" cy="8.4" r="1.7"/><circle cx="15.6" cy="8.4" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8.4" cy="15.6" r="1.7"/><circle cx="15.6" cy="15.6" r="1.7"/></g></symbol>
  </defs>
  <defs id="idefs"></defs>
 </svg>
@@ -433,9 +457,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 
 <section class="view" id="v-pizzas" hidden>
  <div class="wrap">
-  <div class="pzh"><h1>Compose ta pizza</h1><button class="btn alt sm" type="button" id="reset">Recommencer</button></div>
+  <div class="pzh"><h1>Compose ta pizza</h1><div class="pzb"><button class="btn yel sm" type="button" id="rand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#u-dice"/></svg>Pizza aléatoire</button><button class="btn alt sm" type="button" id="reset">Recommencer</button></div></div>
   <div class="cfg">
    <div class="stage" id="stage">
+    <p class="esma" id="esma" aria-live="polite" hidden><span class="etag">Esma’s Choice</span><span id="esmaQ"></span></p>
     <div class="bw" id="bw">
      <div id="bb"></div>
      <button class="undo" id="undo" type="button" aria-label="Annuler la dernière action" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#u-undo"/></svg></button>
@@ -852,6 +877,9 @@ const nutellaSVG = () => `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse
 const BOX = `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="124" rx="56" ry="7" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 66L74 48L126 66L66 84Z" fill="#F3D9A8"/><path d="M14 66L66 84V108L14 90Z" fill="#E2B877"/><path d="M66 84L126 66V90L66 108Z" fill="#D6A762"/><ellipse cx="70" cy="66" rx="17" ry="7" fill="#D7311F"/><path d="M52 38q6-6 0-12q-6-6 0-12M70 34q6-6 0-12q-6-6 0-12M88 38q6-6 0-12q-6-6 0-12" fill="none" stroke-width="3"/></g></svg>`;
 const prodPic = (t, p) => t === 'b' ? (p.bottle ? bottleSVG() : canSVG(p)) : (p.pizza ? nutellaSVG() : tiraSVG(p.v));
 const types = cfg => { const seen = []; for (const p of cfg.pieces) if (!seen.includes(p.k)) seen.push(p.k); return seen; };
+// Esma’s Choice : la pizza tirée au hasard garde son étiquette tant que sa composition (forme, base, ingrédients) ne change pas
+const compo = c => [c.forme, c.base, c.base === 'mix' ? halvesOf(c).join('+') : '', types(c).slice().sort().join(',')].join('|');
+const esmaOn = c => !!(c && c.esma && c.esma.sig === compo(c));
 function calc(cfg, ks) {
  const by = {viande: [], fromage: [], topping: [], supp: []};
  (ks || types(cfg)).forEach(k => by[ING[k].cat].push(k));
@@ -880,6 +908,7 @@ const clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 function packPizza(cfg, full = true) {
  const ks = types(cfg), o = {f: cfg.forme, g: cfg.pate === 'sg' ? 1 : 0, b: cfg.base, k: ks};
  if (cfg.base === 'mix') o.m = halvesOf(cfg);
+ if (esmaOn(cfg)) o.e = 1;
  if (full) o.d = cfg.pieces.map(p => e62(ks.indexOf(p.k), 1) + e62(clampI(p.x, 0, 400), 2) + e62(clampI(p.y, 0, 400), 2) + e62(Math.round((((p.r % 360) + 360) % 360) / 6) % 60, 1) + e62(clampI((p.s - 0.88) * 100, 0, 61), 1)).join('');
  return o;
 }
@@ -889,6 +918,7 @@ function unpackPizza(o, seed = 1) {
  const ks = Array.isArray(o.k) ? o.k.slice(0, 61).map(k => typeof k === 'string' && ING[k] ? k : null) : [];
  const cfg = {forme, base, pate: o.g ? 'sg' : 'cl', pieces: [], ks: ks.filter(Boolean)};
  if (base === 'mix') cfg.halves = halvesOf({halves: o.m}).slice();
+ if (o.e === 1) cfg.ec = true;
  if (typeof o.d === 'string' && o.d.length % 7 === 0) {
   for (let i = 0; i < o.d.length && cfg.pieces.length < 200; i += 7) {
    const k = ks[d62(o.d[i])], x = d62(o.d.slice(i + 1, i + 3)), y = d62(o.d.slice(i + 3, i + 5)), r = d62(o.d[i + 5]), sc = d62(o.d[i + 6]);
@@ -973,6 +1003,9 @@ function drawInfo() {
  $('#pName').textContent = `Pizza ${FORMES[pz.forme].dans}`;
  $('#pSub').textContent = `Pâte ${pz.pate === 'sg' ? 'sans gluten' : 'classique'} · base ${baseNom(pz)}`;
  $('#pTot').textContent = eur(c.total);
+ const ec = esmaOn(pz);
+ $('#esma').hidden = !ec;
+ if (ec) $('#esmaQ').textContent = `« ${pz.esma.q} »`;
  $('#cnt').innerHTML = step >= 2 ? [['Viande', 'viande'], ['Fromages', 'fromage'], ['Toppings', 'topping']].map(([l, k]) => { const a = c.by[k].length, L = LIMIT[k]; return `<li class="${a > L ? 'more' : ''}">${l} ${Math.min(a, L)}/${L}${a > L ? ` + ${a - L} en plus` : ''}</li>`; }).join('') : '';
  $('#undo').disabled = !hist.length;
  $('#hint').hidden = !(garnish() && !pz.pieces.length);
@@ -1069,6 +1102,36 @@ function addPizza() {
  pz = fresh(); step = 0; hist = []; $('#ask').hidden = true;
  update();
  openModal();
+}
+
+/* ---------- Esma’s Choice : la mama compose une pizza au hasard ---------- */
+// dans les règles : 1 viande, 2 fromages et 3 toppings inclus, sans supplément payant ; la pâte (avec ou sans gluten) ne change pas
+const ESMA = ['Fais-moi confiance, mon cœur.', 'Tu la manges et tu dis merci.', 'T’es tout maigre, mange !', 'Goûte d’abord, tu critiqueras après.', 'C’est moi la mama, c’est moi qui choisis.', 'Pas de discussion : c’est la meilleure.', 'Ne touche à rien, elle est parfaite.', 'Avec ça, t’as plus faim jusqu’à demain.', 'Faite avec amour… et un peu au hasard.', 'Mange, ça te fera grandir.', 'Même ton prof va être jaloux.', 'Si t’aimes pas, garde-le pour toi.'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+let qBag = [], lastQ = '';
+// une phrase différente à chaque fois : on pioche dans un sac mélangé, sans jamais redire la précédente
+function esmaSays() {
+ if (!qBag.length) { qBag = shuffle(ESMA); if (qBag[qBag.length - 1] === lastQ) qBag.unshift(qBag.pop()); }
+ return (lastQ = qBag.pop());
+}
+function esmaPizza() {
+ snap();
+ const r = Math.random(), viande = pick(ofCat('viande'));
+ const next = {forme: Math.random() < 0.4 ? 'ronde' : pick(Object.keys(FORMES).filter(f => f !== 'ronde')), pate: pz.pate, base: r < 0.35 ? 'tomate' : r < 0.55 ? 'blanche' : r < 0.75 ? 'pesto' : 'mix', pieces: [], asked: false};
+ if (next.base === 'mix') next.halves = shuffle(HALF).slice(0, 2);
+ // avec le veggie, pas de petites viandes en topping
+ const ks = [...shuffle(ofCat('fromage')).slice(0, 2), viande, ...shuffle(viande === 'veggie' ? ofCat('topping', 'leg') : ofCat('topping')).slice(0, 3)];
+ for (const k of ks) for (let i = 0; i < ING[k].n && next.pieces.length < MAXP; i++) {
+  const sp = spot(next, k);
+  if (!sp) break;
+  const pc = mk(k, sp[0], sp[1]);
+  next.pieces.push(pc);
+  pop.add(pc.id);
+ }
+ next.esma = {q: esmaSays(), sig: compo(next)};
+ pz = next;
+ go(STEPS.length - 1);
 }
 
 /* ---------- glisser-déposer : souris et doigt ---------- */
@@ -1195,6 +1258,7 @@ $('#v-pizzas').addEventListener('click', e => {
  else if (t.id === 'next') { if (step === STEPS.length - 1) addPizza(); else go(step + 1); }
  else if (t.id === 'prev') go(step - 1);
  else if (t.id === 'undo') undo();
+ else if (t.id === 'rand') esmaPizza();
  else if (t.id === 'reset') { snap(); pz = fresh(); step = 0; $('#ask').hidden = true; update(); }
  else if (t.id === 'askYes') { $('#ask').hidden = true; tryAdd('pesto'); }
  else if (t.id === 'askNo') $('#ask').hidden = true;
@@ -1243,7 +1307,7 @@ function itemsHTML() {
  return cart.map((x, i) => {
   if (x.t === 'p') {
    const ing = types(x.cfg).map(k => ING[k].nom).join(', ');
-   return `<div class="it">${pizzaSVG(x.cfg)}<div><p class="nm">Pizza ${FORMES[x.cfg.forme].dans}</p><p class="ds">Pâte ${x.cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${baseNom(x.cfg)}${ing ? ' · ' + esc(ing) : ''}</p></div><div class="rt"><b>${eur(x.total)}</b><button type="button" class="lnk" data-del="${i}">Supprimer</button></div></div>`;
+   return `<div class="it">${pizzaSVG(x.cfg)}<div><p class="nm">Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' <span class="etag sm">Esma’s Choice</span>' : ''}</p><p class="ds">Pâte ${x.cfg.pate === 'sg' ? 'sans gluten' : 'classique'}, base ${baseNom(x.cfg)}${ing ? ' · ' + esc(ing) : ''}</p></div><div class="rt"><b>${eur(x.total)}</b><button type="button" class="lnk" data-del="${i}">Supprimer</button></div></div>`;
   }
   const p = unit(x), key = `${x.t}:${x.k}`;
   return `<div class="it">${prodPic(x.t, p)}<div><p class="nm">${esc(p.nom)}</p><p class="ds">${eur(p.prix)} l’unité</p></div><div class="rt"><b>${eur(p.prix * x.q)}</b><span class="qty s"><button type="button" data-q="${key}:-1" aria-label="Un de moins">−</button><span>${x.q}</span><button type="button" data-q="${key}:1" aria-label="Un de plus">+</button></span></div></div>`;
@@ -1272,10 +1336,11 @@ function drawDrawer() {
  } else {
   const o = co.done;
   h = 'Commande validée';
-  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b>${o.mode === 'livraison' ? 'Livrée vers ' : 'Prête vers '}${o.time}</b><br>${o.mode === 'livraison' ? 'Quartier ' + esc(o.quartier) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div><p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
+  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b>${o.mode === 'livraison' ? 'Livrée vers ' : 'Prête vers '}${o.time}</b><br>${o.mode === 'livraison' ? 'Quartier ' + esc(o.quartier) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div>${o.mode === 'livraison' ? `<section class="trk" aria-labelledby="trT"><h3 id="trT">Suis Benjamin en direct</h3><p class="trs" id="trS" aria-live="polite">Benjamin met son casque…</p><div class="trm" id="trMap">${mapSVG(o.quartier)}</div><button type="button" class="btn alt sm" data-go="track" id="trAgain" hidden>Revoir le trajet</button></section>` : ''}<p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
   f = '<button type="button" class="btn full" data-go="new">Nouvelle commande</button>';
  }
  $('#pn').innerHTML = `<div class="dh"><h2 id="dwT">${h}</h2><button type="button" class="x" data-close aria-label="Fermer le panier">✕</button></div><div class="db">${b}</div>${f ? `<div class="df">${f}</div>` : ''}`;
+ if (co.s === 'ok' && co.done && co.done.mode === 'livraison') watchTrack();
 }
 let back = null;
 function openDrawer() { back = document.activeElement; co.s = 'cart'; $('#dw').hidden = false; document.body.classList.add('lock'); drawDrawer(); $('#pn .x').focus(); }
@@ -1291,7 +1356,7 @@ function confirmOrder() {
  const fee = co.mode === 'livraison' ? FEE : 0;
  let time = co.heure;
  if (co.mode === 'livraison' || co.heure === 'asap') { const t = new Date(Date.now() + (co.mode === 'livraison' ? 40 : 20) * 60000); time = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
- co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, quartier: co.quartier, pay: co.pay, total: sub() + fee, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
+ co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, quartier: co.quartier, pay: co.pay, total: sub() + fee, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' (Esma’s Choice)' : ''} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
  co.done.body = orderBody(co.done);
  co.s = 'ok';
  drawDrawer();
@@ -1352,6 +1417,7 @@ function goCo(s) {
   if (co.pay === 'ligne') { b.disabled = true; b.textContent = 'Paiement en cours…'; setTimeout(confirmOrder, 1200); } else confirmOrder();
   return;
  }
+ if (s === 'track') { startTrack(); return; }
  if (s === 'retry') { if (co.done) { co.done.sent = null; sendOrder(); } return; }
  if (s === 'new') { newOrder(); co.s = 'cart'; closeDrawer(); location.hash = 'accueil'; return; }
  co.s = s;
@@ -1397,12 +1463,123 @@ addEventListener('keydown', e => {
  else if (!$('#dw').hidden) closeDrawer();
 });
 
+/* ---------- suivi de livraison : Benjamin tourne 10 secondes dans Strasbourg… et se perd ---------- */
+// petit plan : rues verticales et horizontales ; la pizzeria est au carrefour (2, 1), place de l’Homme-de-Fer, sur la Grande Île
+const TX = [30, 90, 150, 210, 270, 330], TY = [30, 85, 140, 195];
+// où se trouve chaque quartier sur le plan (en gros, par rapport au centre)
+const TQ = {'Centre-ville': [186, 116], Krutenau: [312, 176], Esplanade: [346, 150], Neudorf: [236, 214], Gare: [52, 110], Orangerie: [346, 58], Robertsau: [300, 14], Cronenbourg: [56, 14], Koenigshoffen: [14, 158], 'Montagne-Verte': [60, 216], Meinau: [120, 216], Neuhof: [300, 216]};
+// l’Ill fait le tour de la Grande Île, avec le fossé du Faux-Rempart au nord
+const ILL = 'M-6 208C40 197 80 181 115 166C152 150 248 180 286 160C303 150 295 110 292 82C290 55 322 36 366 20';
+const FOSSE = 'M115 166C109 122 110 82 132 64C160 46 238 50 292 82';
+const TMOVE = 9400, TLOST = 10000;
+const vers = q => q === 'Centre-ville' ? 'le centre-ville' : q === 'Gare' ? 'la gare' : q;
+let trRaf = 0, trIO = null;
+function mapSVG(q) {
+ const [dx, dy] = TQ[q] || TQ['Centre-ville'];
+ const st = TX.map(x => `M${x} -10V240`).join('') + TY.map(y => `M-10 ${y}H370`).join('');
+ const la = dx < 50 ? 'start' : dx > 310 ? 'end' : 'middle', ly = dy > 196 ? dy - 15 : dy + 19;
+ return `<svg viewBox="0 0 360 230" role="img" aria-label="Plan de Strasbourg : la pizzeria, la cathédrale et ton quartier, ${esc(q)}"><rect width="360" height="230" fill="#F1DEB8"/><g fill="#BFE0A0"><rect x="154" y="-4" width="52" height="30" rx="5"/><rect x="34" y="144" width="52" height="47" rx="5"/><rect x="334" y="34" width="30" height="47" rx="5"/></g><g fill="none" stroke-linecap="round" stroke="#4E95C4"><path d="${ILL}" stroke-width="18"/><path d="${FOSSE}" stroke-width="14"/></g><g fill="none" stroke-linecap="round" stroke="#8FCDEE"><path d="${ILL}" stroke-width="13"/><path d="${FOSSE}" stroke-width="9"/></g><path d="${st}" fill="none" stroke="#CDB386" stroke-width="11"/><path d="${st}" fill="none" stroke="#FFFBF0" stroke-width="7.5"/><g stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M229 126V107H253V126Z" fill="#E9A196"/><path d="M229 107V96H237V107Z" fill="#E9A196"/><path d="M229 96L233 82L237 96Z" fill="#E9A196"/><circle cx="245" cy="114" r="3.4" fill="#FFF1D0"/><path d="M241 126V121Q245 117 249 121V126" fill="#7A3E1C"/></g><path id="trTrail" fill="none" stroke="#D7311F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><g transform="translate(${dx} ${dy})" stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M-8 3V-5L0 -12L8 -5V3Z" fill="#FFD23F"/><path d="M-2.5 3V-2H2.5V3" fill="#fff"/></g><text x="${dx}" y="${ly}" text-anchor="${la}" class="ml">${esc(q)}</text><g transform="translate(150 85)" stroke="${K}" stroke-width="2.2"><path d="M0 0C-4 -7 -10 -12 -10 -19A10 10 0 0 1 10 -19C10 -12 4 -7 0 0Z" fill="#D7311F"/><circle cy="-19" r="4" fill="#FFD23F"/></g><text x="163" y="74" class="ml">Esma’Ma</text><g id="trSc" transform="translate(150 85)"><g id="trFlip">${scooterSVG(false).replace('<svg ', '<svg x="-21" y="-28" width="42" height="34" ')}</g></g><g id="trQ" style="display:none" stroke="${K}" stroke-width="2"><circle r="9" fill="#fff"/><text y="4.5" text-anchor="middle" class="mq">?</text></g><g id="trLost"><g transform="translate(180 112) rotate(-8)"><rect x="-86" y="-30" width="172" height="60" rx="10" fill="#fff" stroke="#D7311F" stroke-width="5"/><text y="15" text-anchor="middle" class="mp">PERDU !</text></g></g></svg>`;
+}
+// le trajet : deux rues dans la bonne direction, le tour de la cathédrale (une fois et quart), puis il repart à l’opposé
+function trRoute(q) {
+ const d = TQ[q] || TQ['Centre-ville'];
+ let i = 2, j = 1;
+ const pts = [[i, j]], ph = [];
+ const go1 = (a, b) => { const ni = i + a, nj = j + b; if ((!a && !b) || ni < 0 || nj < 0 || ni >= TX.length || nj >= TY.length) return false; i = ni; j = nj; pts.push([i, j]); return true; };
+ const sg = v => Math.sign(v) || 1;
+ for (let n = 0; n < 2; n++) {
+  const dx = d[0] - TX[i], dy = d[1] - TY[j];
+  if (Math.abs(dx) >= Math.abs(dy)) go1(Math.sign(dx), 0) || go1(0, Math.sign(dy));
+  else go1(0, Math.sign(dy)) || go1(Math.sign(dx), 0);
+ }
+ ph.push(pts.length - 1);
+ const ring = [[3, 1], [4, 1], [4, 2], [3, 2]];
+ let c = 0;
+ ring.forEach(([a, b], n) => { if (Math.abs(a - i) + Math.abs(b - j) < Math.abs(ring[c][0] - i) + Math.abs(ring[c][1] - j)) c = n; });
+ while (i !== ring[c][0]) go1(Math.sign(ring[c][0] - i), 0);
+ while (j !== ring[c][1]) go1(0, Math.sign(ring[c][1] - j));
+ const turn = Math.random() < 0.5 ? 1 : 3;
+ for (let n = 0; n < 5; n++) { c = (c + turn) % 4; go1(ring[c][0] - i, ring[c][1] - j); }
+ ph.push(pts.length - 1);
+ for (let n = 0; n < 3; n++) {
+  const dx = d[0] - TX[i], dy = d[1] - TY[j], ax = -sg(dx), ay = -sg(dy), k = pts.length;
+  const lx = pts[k - 1][0] - pts[k - 2][0], ly = pts[k - 1][1] - pts[k - 2][1];
+  const pref = (Math.abs(dx) >= Math.abs(dy)) === (n !== 1) ? [[ax, 0], [0, ay], [0, -ay], [-ax, 0]] : [[0, ay], [ax, 0], [-ax, 0], [0, -ay]];
+  // jamais de demi-tour, et il ne repasse pas par la pizzeria (sinon on croirait qu’il n’est jamais parti)
+  for (const [a, b] of pref) if (!(a === -lx && b === -ly) && !(i + a === 2 && j + b === 1) && go1(a, b)) break;
+ }
+ return {pts: pts.map(([a, b]) => [TX[a], TY[b]]), ph};
+}
+// le trajet démarre quand le plan est bien visible (sur téléphone, il est sous le ticket)
+function watchTrack() {
+ const m = $('#trMap'), o = co.done;
+ if (!m || !o) return;
+ if (trIO) { trIO.disconnect(); trIO = null; }
+ if (o.trk === 'lost') return startTrack(true);
+ if (!('IntersectionObserver' in window)) return startTrack();
+ trIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { trIO.disconnect(); trIO = null; startTrack(); } }, {threshold: 0.6});
+ trIO.observe(m);
+}
+function startTrack(now) {
+ const o = co.done, m = $('#trMap');
+ if (!o || !m) return;
+ cancelAnimationFrame(trRaf);
+ const R = trRoute(o.quartier), P = R.pts, acc = [0];
+ for (let n = 1; n < P.length; n++) acc.push(acc[n - 1] + Math.abs(P[n][0] - P[n - 1][0]) + Math.abs(P[n][1] - P[n - 1][1]));
+ const L = acc[acc.length - 1], A = acc[R.ph[0]], B = acc[R.ph[1]];
+ const trail = $('#trTrail'), sc = $('#trSc'), fl = $('#trFlip'), lost = $('#trLost'), q = $('#trQ'), st = $('#trS'), again = $('#trAgain');
+ trail.setAttribute('d', 'M' + P.map(p => p.join(' ')).join('L'));
+ trail.style.strokeDasharray = `${L} ${L}`;
+ lost.classList.remove('on');
+ q.style.display = 'none';
+ again.hidden = true;
+ o.trk = 'run';
+ let face = 1, said = '';
+ const say = h => { if (h !== said) { said = h; st.innerHTML = h; } };
+ const place = d => {
+  let n = 1;
+  while (n < P.length - 1 && acc[n] < d) n++;
+  const a = P[n - 1], b = P[n], f = Math.min(1, (d - acc[n - 1]) / ((acc[n] - acc[n - 1]) || 1));
+  const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+  if (b[0] !== a[0]) face = b[0] > a[0] ? -1 : 1;
+  sc.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  fl.setAttribute('transform', `scale(${face} 1)`);
+  trail.style.strokeDashoffset = L - d;
+  return [x, y];
+ };
+ const end = () => {
+  const [x, y] = place(L);
+  const top = y < 60, qx = top ? (x > 300 ? x - 32 : x + 30) : Math.min(348, Math.max(12, x + 14)), qy = top ? y - 6 : y - 38;
+  q.setAttribute('transform', `translate(${qx.toFixed(1)} ${qy.toFixed(1)})`);
+  q.style.display = '';
+  // le tampon se met dans l’autre moitié du plan, pour ne pas cacher Benjamin et sa bulle
+  lost.firstElementChild.setAttribute('transform', `translate(180 ${y > 85 ? 46 : 160}) rotate(-8)`);
+  lost.classList.add('on');
+  say('<b>Perdu !</b> Benjamin tourne en rond quelque part dans Strasbourg. La prochaine fois, sois clair dans ton adresse !');
+  again.hidden = false;
+  o.trk = 'lost';
+ };
+ if (now || reduce) return end();
+ const t0 = performance.now();
+ const frame = t => {
+  if (!m.isConnected || co.done !== o) return;
+  const e = t - t0, d = Math.min(1, e / TMOVE) * L;
+  place(d);
+  say(d < A ? `Benjamin part de la pizzeria, direction ${esc(vers(o.quartier))}…` : d < B ? 'Hmm… pourquoi il fait le tour de la cathédrale ?' : 'Il repart… dans le mauvais sens.');
+  if (e >= TLOST) return end();
+  trRaf = requestAnimationFrame(frame);
+ };
+ trRaf = requestAnimationFrame(frame);
+}
+
 /* ---------- dessins de l’équipe ---------- */
+// le scooter de Benjamin (il roule vers la gauche) ; q : sa bulle « ? » de quand il se perd
+const scooterSVG = (q = true) => `<svg viewBox="12 6 148 120" aria-hidden="true"><ellipse cx="84" cy="119" rx="66" ry="6" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M146 70h10M144 82h12M148 94h8" fill="none" stroke-width="3.5"/><path d="M118 58V50h32v8" fill="none" stroke-width="3.5"/><rect x="114" y="20" width="40" height="32" rx="4" fill="#F3D9A8"/><path d="M114 30h40" stroke-width="3"/><circle cx="134" cy="41" r="7" fill="#D7311F" stroke-width="3"/><path d="M78 98Q78 62 106 60H138Q150 61 150 78V90Q150 98 141 98Z" fill="#D7311F"/><path d="M88 60Q88 49 100 49H126Q133 49 133 56V60Z" fill="#3A2E26"/><path d="M56 98H84" stroke-width="6"/><path d="M60 99Q50 70 60 42L72 44Q64 70 74 99Z" fill="#D7311F"/><path d="M66 44L60 28" stroke-width="5"/><path d="M50 26H72" stroke-width="5"/><circle cx="57" cy="40" r="6" fill="#FFD23F"/><path d="M22 96Q24 76 42 74Q58 74 62 90" fill="#D7311F"/><circle cx="42" cy="102" r="15" fill="#3A2E26"/><circle cx="42" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><circle cx="128" cy="102" r="15" fill="#3A2E26"/><circle cx="128" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><path d="M98 72Q118 66 138 70" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>${q ? `<path d="M36 41L45 30L28 36Z" fill="#fff" stroke-width="3.5"/><circle cx="30" cy="25" r="14" fill="#fff" stroke-width="3.5"/><path d="M36 41L42 32" stroke="#fff" stroke-width="4"/>` : ''}</g>${q ? `<text x="30" y="32" text-anchor="middle" font-size="21" font-weight="700" fill="${K}" style="font-family:var(--ui)">?</text>` : ''}</svg>`;
 const TEAM = {
  // Esma : un tiramisu, avec la cuillère en bois de la mama plantée dedans
  mama: () => tiraSVG('cafe').replace('<g clip-path', `<g transform="rotate(32 70 64)" stroke="${K}" stroke-width="4" stroke-linejoin="round"><rect x="66" y="22" width="9" height="84" rx="4.5" fill="#D9A05B"/><ellipse cx="70.5" cy="16" rx="12" ry="17" fill="#E3AE68"/><ellipse cx="70.5" cy="15" rx="6" ry="9" fill="#C98A4A" stroke="none"/></g><g clip-path`),
  // Benjamin : le scooter et sa boîte à pizza, et une bulle « ? » parce qu’il se perd
- scooter: () => `<svg viewBox="12 6 148 120" aria-hidden="true"><ellipse cx="84" cy="119" rx="66" ry="6" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M146 70h10M144 82h12M148 94h8" fill="none" stroke-width="3.5"/><path d="M118 58V50h32v8" fill="none" stroke-width="3.5"/><rect x="114" y="20" width="40" height="32" rx="4" fill="#F3D9A8"/><path d="M114 30h40" stroke-width="3"/><circle cx="134" cy="41" r="7" fill="#D7311F" stroke-width="3"/><path d="M78 98Q78 62 106 60H138Q150 61 150 78V90Q150 98 141 98Z" fill="#D7311F"/><path d="M88 60Q88 49 100 49H126Q133 49 133 56V60Z" fill="#3A2E26"/><path d="M56 98H84" stroke-width="6"/><path d="M60 99Q50 70 60 42L72 44Q64 70 74 99Z" fill="#D7311F"/><path d="M66 44L60 28" stroke-width="5"/><path d="M50 26H72" stroke-width="5"/><circle cx="57" cy="40" r="6" fill="#FFD23F"/><path d="M22 96Q24 76 42 74Q58 74 62 90" fill="#D7311F"/><circle cx="42" cy="102" r="15" fill="#3A2E26"/><circle cx="42" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><circle cx="128" cy="102" r="15" fill="#3A2E26"/><circle cx="128" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><path d="M98 72Q118 66 138 70" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/><path d="M36 41L45 30L28 36Z" fill="#fff" stroke-width="3.5"/><circle cx="30" cy="25" r="14" fill="#fff" stroke-width="3.5"/><path d="M36 41L42 32" stroke="#fff" stroke-width="4"/></g><text x="30" y="32" text-anchor="middle" font-size="21" font-weight="700" fill="${K}" style="font-family:var(--ui)">?</text></svg>`,
+ scooter: () => scooterSVG(),
  // Maëlle : le four à bois
  four: () => `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="129" rx="58" ry="6" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M88 16q6-5 0-10M100 16q6-5 0-10" fill="none" stroke-width="3"/><rect x="84" y="22" width="18" height="30" fill="#9C4A26"/><rect x="14" y="98" width="112" height="26" rx="3" fill="#B8532B"/><path d="M14 111H126M42 98V111M70 111V124M98 98V111" fill="none" stroke-width="2.5"/><path d="M18 100Q18 38 70 38Q122 38 122 100Z" fill="#E08A4E"/><path d="M30 76Q40 56 62 50M84 49Q104 54 112 72" fill="none" stroke="#FFF1D0" stroke-width="3" opacity=".6"/><path d="M40 100V84Q40 58 70 58Q100 58 100 84V100" fill="#C9683A"/><path d="M48 100V86Q48 66 70 66Q92 66 92 86V100Z" fill="#2B1A10"/><path d="M56 98Q50 86 59 78Q60 87 65 88Q62 76 71 69Q73 80 79 82Q80 76 85 74Q91 86 85 98Z" fill="#F08A24" stroke="none"/><path d="M61 98Q59 90 65 86Q67 92 71 92Q71 84 77 80Q81 90 80 98Z" fill="#FFD23F" stroke="none"/><rect x="54" y="95" width="32" height="7" rx="3.5" fill="#7A3E1C" stroke-width="3"/></g></svg>`,
  // Emma : sa bulle « Bienvenuuue ! » (les « uuu » en rouge pour la voix aiguë) et son plateau

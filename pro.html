@@ -106,6 +106,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .dp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;padding:18px 0;border-bottom:2px dashed var(--line)}
 .dp svg{display:block;width:100%;height:auto}
 .dp h3{font-family:var(--ui);font-weight:700;font-size:20px;line-height:1.25;margin-bottom:8px}
+.ec{display:inline-block;margin-bottom:8px;background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:0 12px 1px;font-family:var(--hand);font-size:20px;line-height:1.25;transform:rotate(-2deg)}
 .ln{margin:0;padding:0;list-style:none;columns:2 230px;column-gap:30px}
 .ln li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 .ln li span+span{white-space:nowrap;font-weight:600}
@@ -499,6 +500,9 @@ const nutellaSVG = () => `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse
 const BOX = `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="124" rx="56" ry="7" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 66L74 48L126 66L66 84Z" fill="#F3D9A8"/><path d="M14 66L66 84V108L14 90Z" fill="#E2B877"/><path d="M66 84L126 66V90L66 108Z" fill="#D6A762"/><ellipse cx="70" cy="66" rx="17" ry="7" fill="#D7311F"/><path d="M52 38q6-6 0-12q-6-6 0-12M70 34q6-6 0-12q-6-6 0-12M88 38q6-6 0-12q-6-6 0-12" fill="none" stroke-width="3"/></g></svg>`;
 const prodPic = (t, p) => t === 'b' ? (p.bottle ? bottleSVG() : canSVG(p)) : (p.pizza ? nutellaSVG() : tiraSVG(p.v));
 const types = cfg => { const seen = []; for (const p of cfg.pieces) if (!seen.includes(p.k)) seen.push(p.k); return seen; };
+// Esma’s Choice : la pizza tirée au hasard garde son étiquette tant que sa composition (forme, base, ingrédients) ne change pas
+const compo = c => [c.forme, c.base, c.base === 'mix' ? halvesOf(c).join('+') : '', types(c).slice().sort().join(',')].join('|');
+const esmaOn = c => !!(c && c.esma && c.esma.sig === compo(c));
 function calc(cfg, ks) {
  const by = {viande: [], fromage: [], topping: [], supp: []};
  (ks || types(cfg)).forEach(k => by[ING[k].cat].push(k));
@@ -527,6 +531,7 @@ const clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 function packPizza(cfg, full = true) {
  const ks = types(cfg), o = {f: cfg.forme, g: cfg.pate === 'sg' ? 1 : 0, b: cfg.base, k: ks};
  if (cfg.base === 'mix') o.m = halvesOf(cfg);
+ if (esmaOn(cfg)) o.e = 1;
  if (full) o.d = cfg.pieces.map(p => e62(ks.indexOf(p.k), 1) + e62(clampI(p.x, 0, 400), 2) + e62(clampI(p.y, 0, 400), 2) + e62(Math.round((((p.r % 360) + 360) % 360) / 6) % 60, 1) + e62(clampI((p.s - 0.88) * 100, 0, 61), 1)).join('');
  return o;
 }
@@ -536,6 +541,7 @@ function unpackPizza(o, seed = 1) {
  const ks = Array.isArray(o.k) ? o.k.slice(0, 61).map(k => typeof k === 'string' && ING[k] ? k : null) : [];
  const cfg = {forme, base, pate: o.g ? 'sg' : 'cl', pieces: [], ks: ks.filter(Boolean)};
  if (base === 'mix') cfg.halves = halvesOf({halves: o.m}).slice();
+ if (o.e === 1) cfg.ec = true;
  if (typeof o.d === 'string' && o.d.length % 7 === 0) {
   for (let i = 0; i < o.d.length && cfg.pieces.length < 200; i += 7) {
    const k = ks[d62(o.d[i])], x = d62(o.d.slice(i + 1, i + 3)), y = d62(o.d.slice(i + 3, i + 5)), r = d62(o.d[i + 5]), sc = d62(o.d[i + 6]);
@@ -615,7 +621,7 @@ function detail(o) {
  return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
 <div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
 <ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.quartier)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
-${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div><h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
+${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div>${p.cfg.ec ? '<span class="ec">Esma’s Choice</span>' : ''}<h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
 ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
 <p class="ttl"><span>Total</span><span>${eur(o.total)}</span></p>
