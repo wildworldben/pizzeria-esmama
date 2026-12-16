@@ -4,31 +4,45 @@ Le site d’une pizzeria imaginaire, fait pour un projet de SES : une combinaiso
 
 - **Le site** : https://wildworldben.github.io/pizzeria-esmama/
 - **L’écran des commandes**, à afficher au tableau : https://wildworldben.github.io/pizzeria-esmama/pro.html
+- **La page admin**, sur le téléphone de Benjamin : `admin.html`, avec un code secret qui n’est pas dans ce dépôt.
+
+## La classe en direct
+
+- **Le rush du samedi soir** : à la 10e commande de la séance, un sondage apparaît tout seul sur les téléphones (sans recharger). La classe choisit : acheter un 2e four (du capital, 4 000 € une seule fois) ou embaucher une 2e pizzaïola (du travail, 2 000 € par mois). Les votes s’affichent en direct au tableau, puis le coût en haut de l’écran.
+- **Le salaire d’Axelle** : lancé depuis la page admin. La classe vote + 0 €, + 100 € ou + 300 € par mois. Avec + 0 €, Axelle fait grève une minute et plus personne ne peut commander.
+- **Le ticket à gratter** : après chaque commande, un tiramisu offert, 1 € de réduction sur la commande suivante, un bisou de la mama… ou rien. Le tableau montre ce que ça coûte à Esma.
+- **La tournée de Benjamin** : un mini-jeu de 30 secondes lancé depuis la page admin, chez tout le monde en même temps (téléphone et ordinateur). Le classement s’affiche au tableau.
+
+Les montants sont inventés, mais plausibles.
 
 ## Pendant la présentation
 
 1. Sur l’ordinateur de la classe, ouvre l’écran des commandes et clique sur **Lancer le service** (ça active aussi le son).
-2. Clique deux fois sur **Vider l’écran** pour enlever les commandes de test.
+2. Sur la page admin, appuie deux fois sur **Nouvelle séance** : l’écran des commandes est vidé, et le rush, les votes et le mini-jeu repartent de zéro.
 3. Les élèves scannent le QR code, composent leur pizza et commandent avec leur prénom ou un surnom.
 4. Chaque commande arrive au tableau avec un bandeau « Nouvelle commande » et un petit ding. Clique sur un prénom pour voir toute la commande.
+5. Le reste se pilote depuis la page admin : clôturer un vote, lancer le salaire d’Axelle, arrêter la grève, lancer le mini-jeu.
 
 Avant le jour J, ouvre l’écran des commandes sur le Wi-Fi du lycée : le point en haut à gauche doit être vert, avec « En direct ». S’il reste orange ou rouge, le réseau bloque le service des commandes : connecte l’ordinateur au partage de connexion d’un téléphone.
 
 ## Comment les commandes arrivent
 
-Les commandes passent par [ntfy.sh](https://ntfy.sh), un service gratuit et sans compte. Le téléphone y envoie la commande, l’écran des commandes la reçoit en direct. ntfy.sh garde les messages environ 12 heures.
+Les commandes passent par [ntfy.sh](https://ntfy.sh), un service gratuit et sans compte. Le téléphone y envoie la commande, l’écran des commandes la reçoit en direct. ntfy.sh garde les messages environ 12 heures. Les votes, la grève et le mini-jeu passent par un 2e fil, à côté de celui des commandes.
 
-C’est un service public : quelqu’un qui lit le code de la page pourrait voir ou envoyer des commandes. C’est pour ça que le site ne demande qu’un prénom (ou un surnom) et un quartier, jamais d’adresse, et que le paiement est une simulation.
+ntfy.sh limite chaque connexion Internet (chaque adresse IP) : 250 messages par jour, et une trentaine d’appareils branchés en même temps. Sur le Wi-Fi du lycée, toute la classe partage la même connexion : évite de faire une répétition générale sur ce Wi-Fi le jour même, et mets le téléphone de Benjamin en 4G.
+
+C’est un service public : quelqu’un qui lit le code de la page pourrait voir ou envoyer des commandes, et même des votes ou des ordres de la page admin (le code secret cache la page, il ne protège pas le fil). C’est pour ça que le site ne demande qu’un prénom (ou un surnom) et un quartier, jamais d’adresse, et que le paiement est une simulation.
 
 ## Modifier le site
 
 Les fichiers à modifier sont dans `src/` :
 
-- `src/template.html` : le site (composer sa pizza, panier, commande) ;
+- `src/template.html` : le site (composer sa pizza, panier, commande, sondages, ticket à gratter, mini-jeu) ;
 - `src/pro.html` : l’écran des commandes ;
-- `src/build.py` : assemble les deux pages en fichiers autonomes, avec les polices, le logo et le code intégrés.
+- `src/admin.html` : la page admin ;
+- `src/build.py` : assemble les trois pages en fichiers autonomes, avec les polices, le logo et le code intégrés.
 
-Après une modification, lance `python3 src/build.py` : il réécrit `index.html` et `pro.html`. Envoie-les ensuite sur GitHub.
+Après une modification, lance `python3 src/build.py` : il réécrit `index.html`, `pro.html` et `admin.html`. Envoie-les ensuite sur GitHub.
 
 ## Crédits
 

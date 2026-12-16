@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Pizzeria della Esma’Ma</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFF8EC">
+<link rel="icon" href="__FAV__">
+<style>
+@font-face{font-family:"Hand";src:url(__FONT_HAND__) format("woff2");font-display:swap}
+@font-face{font-family:"Fredoka";src:url(__FONT_UI__) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light;--ink:#241A12;--muted:#6B5542;--red:#D7311F;--yel:#FFD23F;--yel2:#FFF3B8;--ok:#1C6630;--green:#2FA84F;--line:#EADFC8;--bg:#FFF8EC;--hand:"Hand","Patrick Hand SC","Comic Sans MS",cursive;--ui:"Fredoka","Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--ui);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+h1,h2{font-family:var(--hand);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+b{font-weight:700}
+
+/* une seule colonne, pensée pour le téléphone de Benjamin */
+.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:3px solid var(--ink);margin-bottom:16px}
+.hd .logo{height:52px;width:auto;flex:none}
+.hd h1{font-size:30px}
+.live{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;color:var(--muted)}
+.dot{width:12px;height:12px;flex:none;border-radius:50%;background:#E0A400;border:2px solid var(--ink)}
+.live.ok .dot{background:var(--green)}
+.live.off .dot{background:var(--red)}
+
+.cd{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:16px;margin:0 0 18px;display:grid;gap:12px}
+.cd h2{font-size:28px}
+.big{font-size:18px}
+.note,.tot{color:var(--muted);font-size:15px}
+.kick{font-weight:700;color:var(--red)}
+.kick b{font-variant-numeric:tabular-nums}
+.warn{background:var(--yel2);border:2px solid var(--ink);border-radius:12px;padding:8px 11px;font-weight:600}
+.warn b{font-variant-numeric:tabular-nums}
+.combo{display:flex;flex-wrap:wrap;gap:6px}
+.combo span{border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-weight:600;font-size:15px;background:var(--bg)}
+.combo .cost{background:var(--yel2)}
+
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:10px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--yel);font-weight:700;font-size:18px;line-height:1.2;text-decoration:none;color:var(--ink);box-shadow:0 3px 0 var(--ink);touch-action:manipulation;width:100%}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.alt{background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.why{color:var(--muted);font-size:14px;margin-top:-6px}
+
+.prog{height:16px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .4s}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.bars li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:4px 10px}
+.bars .L{grid-row:span 2;width:36px;height:36px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;background:var(--yel)}
+.bars .nm{font-weight:600;line-height:1.2}
+.bars li>b{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.bars .g{grid-column:2/4;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bars .g i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.bars li.win .L{background:var(--green);color:#fff}
+.bars li.win .g i{background:var(--green)}
+.top{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.top li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg)}
+.top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats li{background:var(--bg);border-radius:12px;padding:8px 11px;line-height:1.25}
+.stats b{display:block;font-size:26px}
+.links,.cd>.b,.cd>.a{display:grid;gap:12px}
+.cd>.a:empty{display:none}
+
+/* l’entrée : le code admin */
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
+.gate form{width:100%;max-width:380px}
+.gate h1{font-size:40px}
+.gate label{font-weight:600}
+.gate input{width:100%;min-height:52px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:18px}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;width:max-content;max-width:calc(100% - 28px);text-align:center}
+@media (prefers-reduced-motion:reduce){.prog i,.bars .g i{transition:none}}
+</style>
+</head>
+<body>
+<main class="gate" id="gate" hidden>
+ <form class="cd" id="gateF">
+  <h1>Admin</h1>
+  <p>Ouvre le lien admin que tu as reçu, ou tape le code.</p>
+  <label for="code">Code admin</label>
+  <input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <p class="warn" id="gateE" role="alert" hidden>Ce n’est pas le bon code.</p>
+  <button class="btn" type="submit">Entrer</button>
+ </form>
+</main>
+
+<div class="wrap" id="app" hidden>
+ <header class="hd">
+  <img class="logo" src="__LOGO__" alt="Pizzeria della Esma’Ma">
+  <div><h1>Admin</h1><p class="live" id="live" aria-live="polite"><span class="dot"></span><span id="st">Connexion…</span></p></div>
+ </header>
+ <section class="cd" id="cSeance" aria-labelledby="hS"><div class="b"></div><div class="a"></div></section>
+ <section class="cd" id="cRush" aria-labelledby="hR"><div class="b"></div><div class="a"></div></section>
+ <section class="cd" id="cAxelle" aria-labelledby="hA"><div class="b"></div><div class="a"></div></section>
+ <section class="cd" id="cJeu" aria-labelledby="hJ"><div class="b"></div><div class="a"></div></section>
+ <section class="cd" id="cTk" aria-labelledby="hT"><div class="b"></div><div class="a"></div></section>
+ <section class="cd" aria-labelledby="hL">
+  <h2 id="hL">Les écrans</h2>
+  <div class="links">
+   <a class="btn alt" href="pro.html" target="_blank" rel="noopener">Écran des commandes (projecteur)</a>
+   <a class="btn alt" href="./" target="_blank" rel="noopener">Site de la pizzeria</a>
+  </div>
+ </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+/*@@SHARED@@*/
+
+/* ---------- admin : l’accès ---------- */
+// le lien admin finit par #code : ce qui suit le # n’est jamais envoyé au serveur, et la page ne connaît que l’empreinte du code
+const CLE = '7779d015e3225ff06273842b69822c7e16ce5a87a6807dc9e728cde36a15b5e0';
+const AK = 'esmama-admin:' + TOPIC;
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const garde = () => { try { localStorage.setItem(AK, CLE); } catch (_) {} };
+const dejaLa = () => { try { return localStorage.getItem(AK) === CLE; } catch (_) { return false; } };
+async function porte() {
+ let ok = dejaLa();
+ const h = location.hash.slice(1);
+ if (h) {
+  // le code disparaît de la barre d’adresse : il ne s’affiche pas si l’écran du téléphone est partagé
+  history.replaceState(null, '', location.pathname + location.search);
+  try { if (await hex(decodeURIComponent(h)) === CLE) { ok = true; garde(); } } catch (_) {}
+ }
+ if (ok) start();
+ else { $('#gate').hidden = false; $('#code').focus(); }
+}
+$('#gateF').addEventListener('submit', async e => {
+ e.preventDefault();
+ const v = $('#code').value.trim();
+ let ok = false;
+ try { ok = !!v && await hex(v) === CLE; } catch (_) {}
+ if (!ok) { $('#gateE').hidden = false; $('#code').select(); return; }
+ garde();
+ $('#gate').hidden = true;
+ start();
+});
+
+/* ---------- admin : ce qui se passe dans la classe ---------- */
+// les mêmes fils que l’écran pro : les commandes (pour compter et vider l’écran) et LIVE (séance, votes, grève, mini-jeu)
+const F = makeFil(), orders = new Map(), skip = new Set(), keys = new Set(), bons = new Set(), box = {};
+let T = null, outO = null, outL = null, last = null, rushSid = null, dt = 0, hold = 0, armed = 0, tt = 0;
+const now = () => T ? T.now() : Date.now() / 1000;
+const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
+const seance = () => [...orders.values()].filter(o => o.time >= F.t);
+const later = () => { clearTimeout(dt); dt = setTimeout(() => { draw(); autoRush(); }, 60); };
+function take(ev) {
+ const id = String(ev.id);
+ if (ev.topic === LIVE) { if (F.add(ev)) later(); return; }
+ if (orders.has(id) || skip.has(id)) return;
+ const o = parseOrder(ev);
+ if (!o) { skip.add(id); return; }
+ // une commande renvoyée deux fois par un téléphone garde la même clé : comptée une seule fois
+ if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.add(o.key); }
+ useBon(o, bons);
+ orders.set(id, o);
+ last = o;
+ later();
+}
+function start() {
+ if (T) return;
+ $('#app').hidden = false;
+ outO = boite('esmama-admin:envoi:' + TOPIC, TOPIC, () => setSt());
+ outL = boite('esmama-admin:envoi:' + LIVE, LIVE, () => setSt());
+ T = ecoute([TOPIC, LIVE], take, {onState: later, every: 20, first: true});
+ draw();
+ setInterval(() => { draw(); autoRush(); }, 1000);
+}
+// 10e commande de la séance : le vote du rush part tout seul (l’écran pro le fait aussi ; s’ils le lancent tous les deux, le 2e est ignoré)
+function autoRush() {
+ const t = now(), gm = F.game(t);
+ if (!T || !T.synced || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
+ if (seance().length < RUSH_AT) return;
+ rushSid = F.sid;
+ outL.push({v: 1, e: 'p', k: 'rush', i: rid(8)});
+}
+
+/* ---------- admin : affichage ---------- */
+function setSt() {
+ if (!T) return;
+ const off = navigator.onLine === false, w = (outO && outO.err) || (outL && outL.err);
+ $('#live').className = 'live ' + (off ? 'off' : T.ok && !w ? 'ok' : 'wait');
+ $('#st').textContent = off ? 'Hors ligne, nouvel essai…' : !T.ok ? 'Connexion…' : w ? 'Envoi en attente…' : 'En direct';
+}
+const btn = (a, label, off, cls = '', why = '') => `<button type="button" class="btn ${cls}" data-do="${a}"${off ? ' disabled' : ''}>${label}</button>${off && why ? `<p class="why">${why}</p>` : ''}`;
+function bars(p, open) {
+ const r = F.res(p);
+ return `<ul class="bars">${SONDAGES[p.k].opts.map((o, k) => `<li class="${!open && k === r.win ? 'win' : ''}"><span class="L">${o.l}</span><span class="nm">${esc(o.nom)}</span><b>${r.n[k]}</b><span class="g"><i style="width:${r.tot ? Math.round(r.n[k] / r.tot * 100) : 0}%"></i></span></li>`).join('')}</ul><p class="tot">${r.tot} vote${r.tot > 1 ? 's' : ''}${!open && (r.tie || !r.tot) ? ` · ${r.tot ? 'égalité' : 'personne n’a voté'} : Esma a tiré au sort` : ''}</p>`;
+}
+// un vote ou une partie en cours : on attend la fin avant d’en lancer un autre
+function occupe(t) {
+ const gm = F.game(t);
+ if (F.open(t)) return 'Un vote est déjà en cours : attends la fin ou clôture-le.';
+ if (gm && gm.phase !== 'end') return 'Le mini-jeu est en cours : attends la fin.';
+ return '';
+}
+// chaque carte : [le texte, les boutons]
+function cSeance(t) {
+ const n = seance().length, c = F.combo(t), sure = armed > Date.now();
+ const etat = F.sid
+  ? `<p class="big">Séance commencée à <b>${hm(F.t)}</b> · <b>${n}</b> commande${n > 1 ? 's' : ''}</p>`
+  : '<p class="warn">Pas encore de séance. Appuie sur « Nouvelle séance » juste avant le cours, sinon le vote du rush ne se lancera pas tout seul.</p>';
+ const r = F.last('rush', t), x = F.last('axelle', t), out = [`<span>${c.pizzaiolas} pizzaïola${c.pizzaiolas > 1 ? 's' : ''} · ${c.fours} four${c.fours > 1 ? 's' : ''}</span>`];
+ if (r) { const o = SONDAGES.rush.opts[F.res(r).win]; out.push(`<span class="cost">${o.l === 'A' ? '2e four' : '2e pizzaïola'} : − ${euros(o.cout)} ${o.quand}</span>`); }
+ if (x) { const o = SONDAGES.axelle.opts[F.res(x).win]; if (o.plus) out.push(`<span class="cost">Axelle : − ${euros(o.plus)} par mois</span>`); }
+ return [`<h2 id="hS">La séance</h2>${etat}<p class="combo">${out.join('')}</p>`, `${btn('seance', sure ? 'Sûr ? Appuie encore pour confirmer' : 'Nouvelle séance', false, sure ? 'red' : '')}<p class="note">Vide l’écran des commandes et remet à zéro le rush, les votes et le mini-jeu, chez tout le monde.</p>`];
+}
+function cRush(t) {
+ const p = F.polls.filter(x => x.k === 'rush').pop(), n = Math.min(RUSH_AT, seance().length), oc = occupe(t), h = '<h2 id="hR">Le rush du samedi soir</h2>';
+ if (!p) return [`${h}<div class="prog" role="img" aria-label="${n} commandes sur ${RUSH_AT}"><i style="width:${n / RUSH_AT * 100}%"></i></div><p><b>${n} / ${RUSH_AT}</b> commandes. Le vote 2e four ou 2e pizzaïola se lance tout seul à la ${RUSH_AT}e commande de la séance.</p>`, btn('p:rush', 'Lancer le vote maintenant', !!oc, '', oc)];
+ if (t < p.end) return [`${h}<p class="kick">Vote en cours · fin dans <b data-until="${p.end}"></b></p>${bars(p, true)}`, btn('x:' + p.i, 'Clôturer le vote')];
+ const o = SONDAGES.rush.opts[F.res(p).win];
+ return [`${h}<p class="big">Résultat : <b>${o.l} · ${esc(o.nom)}</b> (− ${euros(o.cout)}, ${o.quand})</p>${bars(p, false)}`, btn('p:rush', 'Refaire voter la classe', !!oc, 'alt', oc)];
+}
+function cAxelle(t) {
+ const p = F.polls.filter(x => x.k === 'axelle').pop(), oc = occupe(t), g = F.greve(t), h = '<h2 id="hA">Le salaire d’Axelle</h2>';
+ if (!p) return [`${h}<p>Axelle menace de faire grève. La classe vote + 0 €, + 100 € ou + 300 € par mois. Si + 0 € gagne, Axelle fait grève ${GREVE} secondes : plus personne ne peut commander.</p>`, btn('p:axelle', 'Lancer le vote', !!oc, '', oc)];
+ if (t < p.end) return [`${h}<p class="kick">Vote en cours · fin dans <b data-until="${p.end}"></b></p>${bars(p, true)}`, btn('x:' + p.i, 'Clôturer le vote')];
+ const o = SONDAGES.axelle.opts[F.res(p).win];
+ return [`${h}<p class="big">Résultat : <b>${o.l} · ${esc(o.nom)}</b> par mois</p>${bars(p, false)}${g ? `<p class="warn">Grève en cours : plus personne ne peut commander. Encore <b data-until="${g.until}"></b></p>` : ''}`,
+  (g ? btn('f:' + p.i, 'Arrêter la grève', false, 'red') : '') + btn('p:axelle', 'Refaire voter la classe', !!oc, 'alt', oc)];
+}
+function cJeu(t) {
+ const gm = F.game(t), oc = F.open(t) ? 'Un vote est en cours : attends la fin ou clôture-le.' : '';
+ let h = '<h2 id="hJ">Mini-jeu : la tournée de Benjamin</h2>';
+ if (!gm) h += `<p>Il se lance d’un coup sur tous les téléphones et ordis ouverts sur le site. ${JEU.d} secondes pour livrer un max de pizzas dans Strasbourg, puis le classement s’affiche au tableau.</p>`;
+ else if (gm.phase === 'prep') h += `<p class="kick">Départ dans <b data-until="${Math.min(gm.g.t0 + JEU.prep, gm.end)}"></b></p>`;
+ else if (gm.phase === 'play') h += `<p class="kick">Partie en cours · encore <b data-until="${gm.end}"></b></p>`;
+ else h += `<p class="kick">Partie terminée${gm.g.stop < Infinity ? ' (arrêtée)' : ''}</p>`;
+ if (gm) {
+  const top = F.top(gm.g);
+  h += top.length ? `<ol class="top">${top.slice(0, 10).map((x, k) => `<li><b>${k + 1}</b><span>${esc(x.n)}</span><b>${x.s}</b></li>`).join('')}</ol><p class="tot">${top.length} joueur${top.length > 1 ? 's' : ''}</p>` : '<p class="tot">Pas encore de score : ils arrivent à la fin de chaque partie.</p>';
+ }
+ return [h, gm && gm.phase !== 'end' ? btn('q:' + gm.g.i, 'Arrêter le mini-jeu', false, 'red') : btn('g', gm ? 'Relancer une partie' : 'Lancer le mini-jeu', !!oc, '', oc)];
+}
+function cTickets() {
+ const os = seance(), tk = coutTickets(os), n = os.filter(o => o.key).length, pl = (k, one, many) => `<li><b>${k}</b>${k > 1 ? many : one}</li>`;
+ return [`<h2 id="hT">Tickets à gratter</h2><ul class="stats">${pl(n, 'ticket', 'tickets')}${pl(tk.dessert, 'tiramisu offert', 'tiramisus offerts')}${pl(tk.reduc, 'bon de 1 € utilisé', 'bons de 1 € utilisés')}${pl(tk.bisou, 'bisou de la mama', 'bisous de la mama')}</ul><p class="big">Coût pour Esma : <b>${eur(tk.cout)}</b></p><p class="note">${F.sid ? 'Depuis le début de la séance.' : 'Toutes les commandes encore gardées par ntfy.sh (12 h).'}</p>`, ''];
+}
+// on ne remplace une carte que si elle a changé : un bouton ne disparaît pas sous le doigt ; les comptes à rebours, eux, bougent chaque seconde
+function put(id, [b, a]) {
+ for (const [k, h] of [['b', b], ['a', a]]) if (box[id + k] !== h) { box[id + k] = h; $(`#${id}>.${k}`).innerHTML = h; }
+}
+function draw() {
+ if (!T) return;
+ const t = now();
+ put('cSeance', cSeance(t));
+ put('cRush', cRush(t));
+ put('cAxelle', cAxelle(t));
+ put('cJeu', cJeu(t));
+ put('cTk', cTickets());
+ for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t);
+ setSt();
+}
+function toast(m) {
+ const el = $('#toast');
+ el.textContent = m;
+ el.hidden = false;
+ clearTimeout(tt);
+ tt = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+/* ---------- admin : les boutons ---------- */
+document.addEventListener('click', e => {
+ const b = e.target.closest('[data-do]');
+ if (!b || b.disabled || !T) return;
+ const [a, i] = b.dataset.do.split(':');
+ // nouvelle séance : deux appuis, pour ne pas tout effacer par erreur en plein cours
+ if (a === 'seance') {
+  if (armed < Date.now()) { armed = Date.now() + 4000; draw(); return; }
+  armed = 0;
+  // l’écran des commandes est vidé jusqu’à la dernière commande que l’admin connaît
+  if (last) outO.push({v: 1, a: 'c', i: last.id, t: last.time});
+  outL.push({v: 1, e: 's', i: rid(8)});
+  rushSid = null;
+  draw();
+  toast('Nouvelle séance lancée : tout repart de zéro.');
+  return;
+ }
+ // un double appui n’envoie qu’un message
+ if (Date.now() < hold) return;
+ hold = Date.now() + 1500;
+ if (a === 'p') { outL.push({v: 1, e: 'p', k: i, i: rid(8)}); toast('Le vote apparaît sur les téléphones.'); }
+ else if (a === 'x') { outL.push({v: 1, e: 'x', i}); toast('Vote clôturé.'); }
+ else if (a === 'f') { outL.push({v: 1, e: 'f', i}); toast('Fin de la grève : la cuisine rouvre.'); }
+ else if (a === 'g') { outL.push({v: 1, e: 'g', i: rid(8)}); toast('Le mini-jeu se lance chez tout le monde.'); }
+ else if (a === 'q') { outL.push({v: 1, e: 'q', i}); toast('Mini-jeu arrêté.'); }
+});
+addEventListener('online', setSt);
+addEventListener('offline', setSt);
+porte();
+}
+</script>
+</body>
+</html>

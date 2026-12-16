@@ -2,8 +2,9 @@
 
 - template.html -> ../index.html : le site client (composer, panier, commande)
 - pro.html      -> ../pro.html   : l'écran pro qui reçoit les commandes en direct
-Le code commun (données, dessins, prix, envoi des commandes) est écrit une seule fois,
-dans template.html entre les repères SHARED-START et SHARED-END, et recopié dans pro.html.
+- admin.html    -> ../admin.html : la page admin (téléphone) : séance, votes, grève, mini-jeu
+Le code commun (données, dessins, prix, envoi des commandes, direct de la classe) est écrit une seule fois,
+dans template.html entre les repères SHARED-START et SHARED-END, et recopié dans pro.html et admin.html.
 """
 import base64
 import pathlib
@@ -44,7 +45,11 @@ for key, val in {"/*@@SHARED@@*/": shared, "/*@@QRLIB@@*/": qrlib}.items():
     assert pro.count(key) == 1, key
     pro = pro.replace(key, val)
 
-for name, html in {"index.html": site, "pro.html": pro}.items():
+admin = (here / "admin.html").read_text(encoding="utf-8")
+assert admin.count("/*@@SHARED@@*/") == 1
+admin = admin.replace("/*@@SHARED@@*/", shared)
+
+for name, html in {"index.html": site, "pro.html": pro, "admin.html": admin}.items():
     out = here.parent / name
     out.write_text(fill(html), encoding="utf-8")
     print(out, f"{out.stat().st_size // 1024} KB")

@@ -378,6 +378,87 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .foot a{color:var(--yel)}
 .foot small{flex-basis:100%;font-size:14px;opacity:.85}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* la classe en direct : le sondage arrive tout seul, comme une notification */
+.lv{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + var(--gvH,0px));left:50%;z-index:85;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px - var(--gvH,0px));overflow:auto;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:14px 16px 16px;animation:lvIn .5s cubic-bezier(.3,1.4,.6,1)}
+@keyframes lvIn{from{transform:translate(-50%,-130%)}}
+.lvh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.kick{background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.cdn{flex:1;font-weight:600;font-size:15px;color:var(--muted)}
+.cdn b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lvh .x{margin-left:auto}
+.lv h2{font-size:clamp(30px,8vw,40px)}
+.lv .q{font-weight:600;margin:4px 0 12px}
+.lvo{display:grid;gap:10px}
+.lvo button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink);text-align:left;cursor:pointer}
+.lvo button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.lvo button b{display:block;font-size:18px;line-height:1.2}
+.lvo button small{display:block;color:var(--muted);font-weight:600;font-size:14px}
+.L{flex:none;display:grid;place-items:center;width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;background:var(--yel);font-family:var(--hand);font-size:30px;line-height:1}
+.lv .ok{margin:4px 0 10px;color:var(--ok);font-weight:600}
+.lv .ok.lent{color:#8A4B00}
+.lvr{display:grid;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.lvr li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px 4px 4px;border-radius:14px}
+.lvr li.me{outline:2.5px dashed var(--ink)}
+.lvr li.win{background:var(--yel2)}
+.lvr .L{width:36px;height:36px;font-size:24px;border-width:2.5px}
+.lvr .g{height:16px;border:2.5px solid var(--ink);border-radius:999px;background:#F4EEE2;overflow:hidden}
+.lvr .g i{display:block;height:100%;background:var(--red);transition:width .5s}
+.lvr b{font-family:var(--hand);font-weight:400;font-size:28px;line-height:1;min-width:1.2em;text-align:right}
+.res1{font-weight:600}
+.res1 b{color:var(--red2)}
+.lvpill{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:85;min-height:48px;padding:8px 16px;border:3px solid var(--ink);border-radius:999px;background:var(--red);color:#fff;font-weight:700;box-shadow:4px 4px 0 var(--ink);cursor:pointer;animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-4px)}}
+/* grève d’Axelle : la cuisine ferme */
+.gvb{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:10px 16px;background:var(--red);color:#fff;border-bottom:3px solid var(--ink);font-size:17px;text-align:center}
+.gvb b{font-weight:700}
+.gvb .cdv{font-family:var(--hand);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.gvb.fin{background:var(--ok)}
+.tl.bon{color:var(--ok);font-weight:600}
+.gvn{margin-top:10px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#FFE2DC;font-weight:600}
+/* ticket à gratter */
+.grt{margin-top:16px;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);padding:14px}
+.grt h3{font-size:28px;margin-bottom:10px}
+.gr{position:relative;min-height:132px;border:3px dashed var(--ink);border-radius:14px;background:var(--yel2);overflow:hidden}
+.gr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+.gr canvas.off{opacity:0;pointer-events:none}
+.lotv{display:flex;align-items:center;gap:12px;min-height:126px;padding:10px 14px}
+.lotv svg{flex:none;width:84px;height:84px}
+.lotv b{display:block;font-size:19px;line-height:1.25}
+.lotv small{display:block;color:var(--muted);font-weight:500;font-size:14px;margin-top:4px}
+.gr.rien{background:#EFEAE2}
+.gr.vu .lotv{animation:lotIn .6s cubic-bezier(.3,1.6,.6,1)}
+@keyframes lotIn{from{transform:scale(.6);opacity:.2}}
+.grt .note .lnk{font-size:14px}
+/* mini-jeu : la tournée de Benjamin */
+.gm{position:fixed;inset:0;z-index:88;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:rgba(36,26,18,.7)}
+.gmb:focus{outline:none}
+.gmb{position:relative;display:grid;justify-items:center;gap:8px;width:min(620px,100%);max-height:100%;overflow:auto;background:var(--bg);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:10px 10px 12px}
+.gmh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 2px}
+.gmh h2{font-size:clamp(24px,6vw,34px)}
+.gmq{min-height:40px;padding:4px 10px;border:2.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;font-size:14px;cursor:pointer}
+.hud{display:flex;gap:14px;justify-content:center;width:100%;font-weight:600}
+.hud b{font-family:var(--hand);font-weight:400;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.gmc{position:relative;line-height:0}
+.gmc canvas{display:block;border:3px solid var(--ink);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.gmo{position:absolute;inset:3px;display:grid;place-items:center;align-content:center;gap:10px;padding:14px;border-radius:9px;background:rgba(255,253,246,.93);line-height:1.4;text-align:center}
+.gmo:empty{display:none}
+.gmo .big{font-family:var(--hand);font-size:clamp(64px,22vw,120px);line-height:1}
+.gmo h3{font-size:clamp(30px,8vw,44px)}
+.gmo .fld{width:min(300px,100%);text-align:left}
+.gmo ol{width:min(300px,100%);margin:0;padding:0;list-style:none;text-align:left}
+.gmo li{display:flex;gap:10px;padding:3px 8px;border-bottom:2px dashed var(--rib)}
+.gmo li .nm{flex:1;font-weight:600;overflow-wrap:anywhere}
+.gmo li.me{background:var(--yel2);border-radius:8px}
+.pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{display:grid;place-items:center;border:3px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:var(--yel)}
+.pad svg{width:26px;height:26px}
+.pad [data-dir=u]{grid-column:2}
+.pad [data-dir=l]{grid-column:1;grid-row:2}
+.pad [data-dir=d]{grid-column:2;grid-row:2}
+.pad [data-dir=r]{grid-column:3;grid-row:2}
+.gmb .note{text-align:center}
 </style>
 </head>
 <body>
@@ -578,6 +659,21 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
  <p>Une boisson ou un dessert avec ça ?</p>
  <div class="rw"><a class="btn yel" href="#boissons" data-md>Boissons</a><a class="btn yel" href="#desserts" data-md>Desserts</a></div>
  <div class="rw"><button class="btn" type="button" id="mdCart">Voir le panier</button><button class="btn alt" type="button" data-md>Une autre pizza</button></div>
+</div></div>
+<div class="gvb" id="gvB" role="status" hidden></div>
+<section class="lv" id="lv" hidden aria-live="polite" aria-labelledby="lvT"></section>
+<button class="lvpill" id="lvPill" type="button" hidden>Sondage en cours : vote !</button>
+<div class="gm" id="gm" hidden><div class="gmb" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gmT">
+ <div class="gmh"><h2 id="gmT">La tournée de Benjamin</h2><button class="gmq" type="button" id="gmQ">Quitter</button></div>
+ <p class="hud"><span>Pizzas livrées : <b id="gmS">0</b></span><span>Temps : <b id="gmTm">0:30</b></span></p>
+ <div class="gmc"><canvas id="gmC" aria-label="Plan de Strasbourg : guide le scooter de Benjamin jusqu’aux maisons" role="img"></canvas><div class="gmo" id="gmO" aria-live="polite"></div></div>
+ <div class="pad" aria-label="Diriger le scooter">
+  <button type="button" data-dir="u" aria-label="Haut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 4 16h16z" fill="currentColor"/></svg></button>
+  <button type="button" data-dir="l" aria-label="Gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 16 4v16z" fill="currentColor"/></svg></button>
+  <button type="button" data-dir="d" aria-label="Bas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 4 8h16z" fill="currentColor"/></svg></button>
+  <button type="button" data-dir="r" aria-label="Droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 8 4v16z" fill="currentColor"/></svg></button>
+ </div>
+ <p class="note" id="gmHelp">Flèches du clavier (ou ZQSD), glisse ton doigt sur le plan, ou touche les flèches.</p>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="ghost" id="ghost" hidden></div>
@@ -937,6 +1033,263 @@ function unpackPizza(o, seed = 1) {
   }
  } else cfg.pieces = deco(forme, base, cfg.ks.map(k => [k, Math.min(ING[k].n, 8)]), seed).pieces;
  return cfg;
+}
+/* ---------- la classe en direct : séance, sondages, grève d’Axelle, mini-jeu ---------- */
+// un 2e fil ntfy.sh à côté de celui des commandes : le site client n’écoute que lui (un seul flux par téléphone)
+const LIVE = TOPIC + '-live';
+const RE_ID = /^[0-9A-Za-z]{4,16}$/;
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B62[b % 62]).join('');
+// hachage FNV-1a : le même nombre sur tous les écrans pour la même clé (lot du ticket, égalité d’un vote, plan du mini-jeu)
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const euros = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+// les sondages de la classe ; d : durée du vote en secondes
+const SONDAGES = {
+ rush: {titre: 'Le rush du samedi soir', q: 'Trop de commandes d’un coup : Axelle est débordée ! Que fait Esma ?', d: 60, opts: [
+  {l: 'A', nom: 'Acheter un 2e four', cout: 4000, quand: 'une seule fois', fac: 'capital'},
+  {l: 'B', nom: 'Embaucher une 2e pizzaïola', cout: 2000, quand: 'par mois', fac: 'travail'}
+ ]},
+ axelle: {titre: 'Le salaire d’Axelle', q: 'Axelle menace de faire grève : elle veut une augmentation. Vous lui donnez combien de plus par mois ?', d: 60, opts: [
+  {l: 'A', nom: '+ 0 €', plus: 0}, {l: 'B', nom: '+ 100 €', plus: 100}, {l: 'C', nom: '+ 300 €', plus: 300}
+ ]}
+};
+const RUSH_AT = 10;           // le sondage du rush se lance tout seul à la 10e commande de la séance
+const GREVE = 60;             // « + 0 € » gagne : Axelle fait grève 60 s, plus personne ne peut commander
+const PIZZAS_MOIS = 500;      // pour traduire une augmentation en prix : environ 500 pizzas vendues par mois
+const JEU = {prep: 5, d: 30}; // mini-jeu : 5 s de compte à rebours, puis 30 s de jeu
+// ticket à gratter : le lot dépend de la clé de la commande, alors l’écran pro sait aussi qui a gagné quoi
+const LOTS = {
+ dessert: {nom: 'Un tiramisu offert !', court: 'tiramisu offert', cout: 4.5},
+ reduc: {nom: '1 € de réduction sur ta prochaine commande !', court: '1 € de réduction', cout: 1},
+ bisou: {nom: 'Un bisou de la mama !', court: 'bisou de la mama', cout: 0},
+ rien: {nom: 'Perdu… retente ta chance à ta prochaine commande !', court: 'perdu', cout: 0}
+};
+const REMISE = 1;
+// 1 chance sur 10 : un tiramisu ; 2 sur 10 : 1 € ; 2 sur 10 : un bisou ; 5 sur 10 : perdu
+const lotDe = key => { const n = hash('lot:' + key) % 20; return n < 2 ? 'dessert' : n < 6 ? 'reduc' : n < 10 ? 'bisou' : 'rien'; };
+
+// tout ce qui se passe dans le fil LIVE depuis la dernière « nouvelle séance », rejoué dans l’ordre du fil :
+// chaque écran (téléphones, projecteur, admin) en tire exactement les mêmes votes, résultats, grève et scores
+function makeFil() {
+ const F = {sid: '', t: 0, polls: [], games: [], seen: new Set()};
+ const pollOf = i => F.polls.find(p => p.i === i), gameOf = i => F.games.find(g => g.i === i);
+ F.add = ev => {
+  const id = String(ev.id);
+  if (F.seen.has(id)) return false;
+  F.seen.add(id);
+  let m;
+  try { m = JSON.parse(ev.message); } catch (_) { return false; }
+  if (!m || m.v !== 1 || typeof m.e !== 'string') return false;
+  const t = +ev.time || 0, i = typeof m.i === 'string' && RE_ID.test(m.i) ? m.i : '', u = typeof m.u === 'string' && RE_ID.test(m.u) ? m.u : '';
+  if (!i) return false;
+  // s : nouvelle séance ; on repart de zéro
+  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; return true; }
+  // p : un sondage commence ; un seul à la fois (deux écrans qui le lancent en même temps : le 2e est ignoré)
+  if (m.e === 'p') {
+   const S = SONDAGES[m.k], cur = F.polls[F.polls.length - 1];
+   if (!S || pollOf(i) || (cur && t < cur.end)) return false;
+   F.polls.push({i, k: m.k, t0: t, end: t + S.d, fin: Infinity, votes: new Map()});
+   return true;
+  }
+  const p = pollOf(i), g = gameOf(i);
+  // x : vote clôturé avant la fin du temps ; f : grève arrêtée par l’admin
+  if (m.e === 'x') { if (!p || t >= p.end) return false; p.end = t; return true; }
+  if (m.e === 'f') { if (!p || t >= p.fin) return false; p.fin = t; return true; }
+  // b : un vote ; un seul par téléphone (u), et seulement avant la fin
+  if (m.e === 'b') {
+   if (!p || !u || t > p.end || p.votes.has(u) || !Number.isInteger(m.c) || m.c < 0 || m.c >= SONDAGES[p.k].opts.length) return false;
+   p.votes.set(u, m.c);
+   return true;
+  }
+  // g : le mini-jeu est lancé ; q : arrêté ; r : un score (le meilleur de chaque joueur)
+  if (m.e === 'g') {
+   // une seule partie à la fois : un 2e lancement pendant une partie (double appui) est ignoré
+   const cur = F.games[F.games.length - 1];
+   if (g || (cur && t < Math.min(cur.t0 + JEU.prep + JEU.d, cur.stop))) return false;
+   F.games.push({i, t0: t, stop: Infinity, scores: new Map()});
+   return true;
+  }
+  if (m.e === 'q') { if (!g || t >= g.stop) return false; g.stop = t; return true; }
+  if (m.e === 'r') {
+   if (!g || !u || t > g.t0 + JEU.prep + JEU.d + 120) return false;
+   const s = clampI(m.s, 0, 99), old = g.scores.get(u);
+   if (old && old.s >= s) return false;
+   g.scores.set(u, {n: (typeof m.n === 'string' ? m.n.trim().slice(0, 20) : '') || 'Anonyme', s, t});
+   return true;
+  }
+  return false;
+ };
+ // résultat d’un vote ; égalité (ou personne n’a voté) : Esma tire au sort, le même tirage sur tous les écrans
+ F.res = p => {
+  const n = SONDAGES[p.k].opts.map(() => 0);
+  for (const c of p.votes.values()) n[c]++;
+  const max = Math.max(...n), top = n.map((v, k) => v === max ? k : -1).filter(k => k >= 0);
+  return {n, tot: p.votes.size, win: top[hash('egalite:' + p.i) % top.length], tie: top.length > 1};
+ };
+ F.cur = () => F.polls[F.polls.length - 1] || null;
+ F.open = now => { const p = F.cur(); return p && now < p.end ? p : null; };
+ F.last = (k, now) => { for (let j = F.polls.length - 1; j >= 0; j--) { const p = F.polls[j]; if (p.k === k && now >= p.end) return p; } return null; };
+ // grève : le vote sur le salaire d’Axelle est fini et « + 0 € » a gagné
+ F.greve = now => {
+  const p = F.last('axelle', now);
+  if (!p || F.res(p).win !== 0) return null;
+  const until = Math.min(p.end + GREVE, p.fin);
+  return now < until ? {p, until} : null;
+ };
+ // combinaison productive : 1 pizzaïola + 1 four au départ ; le rush ajoute un four (capital) ou une pizzaïola (travail)
+ F.combo = now => {
+  const p = F.last('rush', now), w = p ? F.res(p).win : -1;
+  return {w, fours: w === 0 ? 2 : 1, pizzaiolas: w === 1 ? 2 : 1, min: w < 0 ? 4 : 2.5};
+ };
+ F.game = now => {
+  const g = F.games[F.games.length - 1];
+  if (!g) return null;
+  const end = Math.min(g.t0 + JEU.prep + JEU.d, g.stop);
+  return {g, end, phase: now < Math.min(g.t0 + JEU.prep, g.stop) ? 'prep' : now < end ? 'play' : 'end'};
+ };
+ F.top = g => [...g.scores.entries()].map(([u, x]) => ({u, ...x})).sort((a, b) => b.s - a.s || a.t - b.t);
+ return F;
+}
+
+// écoute un ou plusieurs fils ntfy.sh en direct, dans une seule connexion : ntfy.sh limite les connexions par adresse IP,
+// et toute la classe sur le Wi-Fi du lycée partage la même ; si le direct ne passe pas, un relevé de temps en temps
+// every : secondes entre deux relevés quand le direct est coupé ; safe : relevé de sécurité même quand il marche (0 : aucun)
+function ecoute(topics, onEv, {onState = () => {}, every = 50, safe = 0, first = false} = {}) {
+ const url = `${NTFY}/${topics.join(',')}`, T = {skew: 0, ok: false, synced: false};
+ let es = null, tries = 0, rt = 0, pt = 0, lastT = 0, lastSSE = 0, lastPoll = 0, polling = false;
+ T.now = () => Date.now() / 1000 + T.skew;
+ // ntfy.sh donne l’heure à la seconde près : la vraie heure est quelque part dans cette seconde, on vise le milieu
+ const clock = d => { if (d && d.time) T.skew = d.time + .5 - Date.now() / 1000; };
+ const take = ev => { if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return; if (+ev.time > lastT) lastT = +ev.time; onEv(ev); };
+ const alive = () => !!es && es.readyState === 1 && Date.now() - lastSSE < 60000;
+ const state = () => { const ok = alive() || Date.now() - (T.polled || 0) < (every + 30) * 1000; if (ok !== T.ok) { T.ok = ok; onState(); } };
+ function sched() { clearTimeout(pt); const w = alive() ? safe : every; pt = w ? setTimeout(poll, (w + Math.random() * w / 4) * 1000) : 0; }
+ function connect() {
+  clearTimeout(rt);
+  if (es) es.close();
+  lastSSE = 0;
+  es = new EventSource(`${url}/sse?since=${lastT ? lastT - 60 : 'all'}`);
+  // à la connexion, ntfy.sh envoie « open » avec son heure : de quoi caler les comptes à rebours sur tous les appareils
+  es.addEventListener('open', e => {
+   if (!e.data) return;
+   try { clock(JSON.parse(e.data)); } catch (_) {}
+   lastSSE = Date.now();
+   tries = 0;
+   setTimeout(() => { if (!T.synced) { T.synced = true; onState(); } }, 2500);
+   sched();
+   state();
+  });
+  es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { clock(JSON.parse(e.data)); } catch (_) {} });
+  es.onmessage = e => { lastSSE = Date.now(); try { take(JSON.parse(e.data)); } catch (_) {} };
+  es.onerror = () => {
+   if (es.readyState === 2) rt = setTimeout(connect, Math.min(120000, 4000 * 2 ** tries++));
+   state();
+   if (Date.now() - lastPoll > 15000) poll(); else sched();
+  };
+ }
+ async function poll() {
+  if (polling) return;
+  polling = true;
+  clearTimeout(pt);
+  lastPoll = Date.now();
+  try {
+   const r = await fetch(`${url}/json?poll=1&since=${lastT ? lastT - 60 : 'all'}`, {cache: 'no-store'});
+   if (r.ok) {
+    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { take(JSON.parse(line)); } catch (_) {} }
+    T.polled = Date.now();
+    T.synced = true;
+   }
+  } catch (_) {}
+  polling = false;
+  state();
+  onState();
+  sched();
+ }
+ // flux ouvert mais muet (téléphone verrouillé, Wi-Fi changé) : on se reconnecte
+ setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); state(); }, 15000);
+ addEventListener('online', () => { tries = 0; connect(); poll(); });
+ // retour sur la page après un moment : on rattrape tout de suite ce qui s’est passé
+ document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastSSE > 50000) { tries = 0; connect(); poll(); } });
+ connect();
+ if (first) poll();
+ return T;
+}
+
+// messages à envoyer : ils partent dans l’ordre et réessaient tout seuls ; gardés sur l’appareil si on recharge la page
+function boite(key, topic, onChange = () => {}) {
+ let q = [], busy = false, wake = null;
+ try { const j = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(j)) q = j.filter(x => typeof x === 'string').slice(-50); } catch (_) {}
+ const save = () => { try { localStorage.setItem(key, JSON.stringify(q)); } catch (_) {} };
+ const B = {err: false, items: () => q.slice()};
+ async function flush() {
+  if (busy) { if (wake) wake(); return; }
+  busy = true;
+  for (let n = 0; q.length;) {
+   let st = 0;
+   const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
+   try { st = (await fetch(`${NTFY}/${topic}`, {method: 'POST', body: q[0], signal: c.signal})).status; } catch (_) {}
+   clearTimeout(tm);
+   // envoyé, ou refusé pour de bon (message invalide) : au suivant
+   if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) { q.shift(); save(); n = 0; B.err = false; onChange(); continue; }
+   B.err = true;
+   onChange();
+   await new Promise(r => { wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
+   wake = null;
+  }
+  busy = false;
+  B.err = false;
+  onChange();
+ }
+ B.push = o => { q.push(JSON.stringify(o)); save(); onChange(); flush(); };
+ B.flush = flush;
+ addEventListener('online', () => { if (wake) wake(); else flush(); });
+ if (q.length) setTimeout(flush, 400);
+ return B;
+}
+
+// une commande reçue de ntfy.sh, vérifiée et recalculée (écran pro et admin) ; r : bon de réduction gagné au ticket à gratter
+function parseOrder(ev) {
+ let o;
+ try { o = JSON.parse(ev.message); } catch (_) { return null; }
+ if (!o || o.v !== 1 || typeof o.p !== 'string') return null;
+ const id = String(ev.id), num = clampI(o.n, 0, 9999), mode = o.m === 'l' ? 'livraison' : 'emporter';
+ const pizzas = (Array.isArray(o.z) ? o.z.slice(0, 30) : []).map((z, i) => {
+  const cfg = unpackPizza(z, num * 31 + i + 1);
+  return cfg && {cfg, c: calc(cfg, cfg.ks)};
+ }).filter(Boolean);
+ const extras = (Array.isArray(o.x) ? o.x.slice(0, 40) : []).map(a => {
+  const tb = Array.isArray(a) ? (a[0] === 'b' ? DR : a[0] === 'd' ? DS : null) : null, p = tb && typeof a[1] === 'string' ? tb[a[1]] : null;
+  return p && {t: a[0], p, q: clampI(a[2], 1, 99)};
+ }).filter(Boolean);
+ if (!pizzas.length && !extras.length) return null;
+ const fee = mode === 'livraison' ? FEE : 0, key = typeof o.k === 'string' && RE_ID.test(o.k) ? o.k : '';
+ const brut = pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee;
+ const bon = typeof o.r === 'string' && RE_ID.test(o.r) && o.r !== key && lotDe(o.r) === 'reduc' ? o.r : '';
+ return {
+  id, num, mode, fee, pizzas, extras, key, bon, brut,
+  lot: key ? lotDe(key) : 'rien',
+  time: +ev.time || 0,
+  prenom: o.p.trim().slice(0, 24) || 'Sans prénom',
+  lieu: adresse(o.q),
+  h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : '',
+  pay: o.y === 'l' ? 'ligne' : 'place',
+  total: Math.max(0, brut - (bon ? REMISE : 0))
+ };
+}
+// un bon ne sert qu’une fois : la 1re commande du fil qui l’utilise a la réduction, pas les suivantes
+function useBon(o, used) {
+ if (!o.bon) return;
+ if (used.has(o.bon)) { o.bon = ''; o.total = o.brut; } else used.add(o.bon);
+}
+// ce que coûtent les tickets à gratter à Esma : les tiramisus offerts et les bons de réduction utilisés
+function coutTickets(orders) {
+ const r = {dessert: 0, reduc: 0, bisou: 0, cout: 0};
+ for (const o of orders) {
+  if (o.lot === 'dessert' || o.lot === 'bisou') r[o.lot]++;
+  if (o.bon) r.reduc++;
+ }
+ r.cout = r.dessert * LOTS.dessert.cout + r.reduc * REMISE;
+ return r;
 }
 /*@@SHARED-END@@*/
 
@@ -1325,13 +1678,14 @@ function itemsHTML() {
  }).join('');
 }
 function drawDrawer() {
- const s = sub(), fee = co.mode === 'livraison' ? FEE : 0, tot = s + fee;
- const totals = `<div class="tl"><span>Sous-total</span><span>${eur(s)}</span></div>${fee ? `<div class="tl"><span>Livraison</span><span>${eur(fee)}</span></div>` : ''}<div class="tl big"><span>Total</span><span>${eur(tot)}</span></div>`;
+ const s = sub(), fee = co.mode === 'livraison' ? FEE : 0, bon = cart.length ? bonDispo() : '', tot = s + fee - (bon ? REMISE : 0), gv = LF.greve(now());
+ const bonL = bon ? `<div class="tl bon"><span>Bon du ticket à gratter</span><span>−\u00a0${eur(REMISE)}</span></div>` : '', gvL = gv ? `<p class="gvn">Axelle est en grève : la cuisine rouvre dans une minute au plus.</p>` : '';
+ const totals = `${gvL}<div class="tl"><span>Sous-total</span><span>${eur(s)}</span></div>${fee ? `<div class="tl"><span>Livraison</span><span>${eur(fee)}</span></div>` : ''}${bonL}<div class="tl big"><span>Total</span><span>${eur(tot)}</span></div>`;
  let h, b, f = '';
  if (co.s === 'cart') {
   h = 'Ton panier';
   b = itemsHTML();
-  if (cart.length) f = `<div class="tl big"><span>Total</span><span>${eur(s)}</span></div><button type="button" class="btn full" data-go="where">Commander</button>`;
+  if (cart.length) f = `${gvL}${bonL}<div class="tl big"><span>Total</span><span>${eur(s - (bon ? REMISE : 0))}</span></div><button type="button" class="btn full" data-go="where">Commander</button>`;
  } else if (co.s === 'where') {
   h = 'Récupération';
   b = `<div class="ch" role="radiogroup" aria-label="Mode de récupération"><label class="op"><input type="radio" name="mode" value="emporter" ${co.mode === 'emporter' ? 'checked' : ''}><span><b>À emporter</b>, gratuit<br><span class="note">Prête en 20 min environ, place de l’Homme-de-Fer</span></span></label><label class="op"><input type="radio" name="mode" value="livraison" ${co.mode === 'livraison' ? 'checked' : ''}><span><b>Livraison</b>, ${eur(FEE)}<br><span class="note">Livrée en 40 min environ</span></span></label></div>
@@ -1347,11 +1701,12 @@ function drawDrawer() {
  } else {
   const o = co.done;
   h = 'Commande validée';
-  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b id="tkWhen">${o.mode !== 'livraison' ? 'Prête vers ' + o.time : o.dl ? `Livrée à ${o.dl} !` : 'Livrée vers ' + o.time}</b><br>${o.mode === 'livraison' ? 'Adresse : ' + esc(adresse(o.lieu)) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div>${o.mode === 'livraison' ? `<section class="trk" aria-labelledby="trT"><h3 id="trT">Suis Benjamin en direct</h3><p class="trs" id="trS" aria-live="polite">Benjamin met son casque…</p><div class="trm" id="trMap">${mapSVG(o)}</div><button type="button" class="btn alt sm" data-go="track" id="trAgain" hidden>Revoir le trajet</button></section>` : ''}<p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
+  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b id="tkWhen">${o.mode !== 'livraison' ? 'Prête vers ' + o.time : o.dl ? `Livrée à ${o.dl} !` : 'Livrée vers ' + o.time}</b><br>${o.mode === 'livraison' ? 'Adresse : ' + esc(adresse(o.lieu)) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div><div id="tkGr"></div>${o.mode === 'livraison' ? `<section class="trk" aria-labelledby="trT"><h3 id="trT">Suis Benjamin en direct</h3><p class="trs" id="trS" aria-live="polite">Benjamin met son casque…</p><div class="trm" id="trMap">${mapSVG(o)}</div><button type="button" class="btn alt sm" data-go="track" id="trAgain" hidden>Revoir le trajet</button></section>` : ''}<p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
   f = '<button type="button" class="btn full" data-go="new">Nouvelle commande</button>';
  }
  $('#pn').innerHTML = `<div class="dh"><h2 id="dwT">${h}</h2><button type="button" class="x" data-close aria-label="Fermer le panier">✕</button></div><div class="db">${b}</div>${f ? `<div class="df">${f}</div>` : ''}`;
  if (co.s === 'ok' && co.done && co.done.mode === 'livraison') watchTrack();
+ if (co.s === 'ok' && co.done) drawGr(co.done);
 }
 let back = null;
 function openDrawer() { back = document.activeElement; co.s = 'cart'; $('#dw').hidden = false; document.body.classList.add('lock'); drawDrawer(); $('#pn .x').focus(); }
@@ -1364,10 +1719,12 @@ function closeDrawer() {
 }
 function newOrder() { cart = []; co = {...CO0, prenom: co.prenom}; drawCart(); drawProds(); }
 function confirmOrder() {
- const fee = co.mode === 'livraison' ? FEE : 0;
+ const fee = co.mode === 'livraison' ? FEE : 0, bon = bonDispo();
  let time = co.heure;
  if (co.mode === 'livraison' || co.heure === 'asap') { const t = new Date(Date.now() + (co.mode === 'livraison' ? 40 : 20) * 60000); time = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
- co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, lieu: co.lieu, pay: co.pay, total: sub() + fee, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' (Esma’s Choice)' : ''} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
+ co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, lieu: co.lieu, pay: co.pay, total: sub() + fee - (bon ? REMISE : 0), bon, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' (Esma’s Choice)' : ''} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
+ if (bon) co.done.lines.push(`Bon du ticket à gratter · −${eur(REMISE)}`);
+ store.set('prenom', co.done.prenom);
  co.done.body = orderBody(co.done);
  co.s = 'ok';
  drawDrawer();
@@ -1376,11 +1733,11 @@ function confirmOrder() {
 }
 // la commande part vers l’écran pro (pro.html) : prénom, numéro, récupération, et chaque pizza telle qu’elle a été dessinée
 // k : clé unique de la commande, pour que l’écran pro ne l’affiche qu’une fois même si elle est renvoyée
-const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B62[b % 62]).join('');
 function orderBody(o) {
  const pz = cart.filter(x => x.t === 'p'), full = pz.map(() => true);
  const base = {v: 1, k: o.key, n: o.num, p: o.prenom, m: o.mode === 'livraison' ? 'l' : 'e', h: o.time, y: o.pay === 'ligne' ? 'l' : 's', x: cart.filter(x => x.t !== 'p').map(x => [x.t, x.k, x.q])};
  if (o.mode === 'livraison') base.q = o.lieu;
+ if (o.bon) base.r = o.bon;
  for (;;) {
   const body = JSON.stringify({...base, z: pz.map((x, i) => packPizza(x.cfg, full[i]))});
   let big = -1;
@@ -1402,7 +1759,8 @@ async function sendOrder() {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 10000);
   try { st = (await fetch(`${NTFY}/${TOPIC}`, {method: 'POST', body: o.body, signal: ac.signal})).status; } catch (_) {}
   clearTimeout(tm);
-  if (st >= 200 && st < 300) { o.sent = 'ok'; break; }
+  // bien arrivée : le bon du ticket à gratter est utilisé
+  if (st >= 200 && st < 300) { o.sent = 'ok'; if (o.bon && store.get('bon', '') === o.bon) store.set('bon', ''); break; }
   if (i === 3 || (st >= 400 && st < 500 && st !== 429)) { o.sent = st === 429 ? 'full' : 'err'; break; }
   o.wait = st === 429 ? 'full' : 'net';
   showSt(o);
@@ -1417,8 +1775,10 @@ const stHTML = o => {
  if (o.sent === 'err') return `<p class="snt err">La commande n’a pas pu partir en cuisine. Vérifie ta connexion.</p>${again}`;
  return `<p class="snt">${o.wait === 'full' ? 'Beaucoup de commandes en même temps, nouvel essai dans un instant…' : o.wait ? 'Connexion difficile, nouvel essai…' : 'Envoi en cuisine…'}</p>`;
 };
-function showSt(o) { const el = $('#tkSt'); if (el && co.done === o) el.innerHTML = stHTML(o); }
+function showSt(o) { const el = $('#tkSt'); if (el && co.done === o) { el.innerHTML = stHTML(o); drawGr(o); } }
 function goCo(s) {
+ if (['where', 'pay', 'ok'].includes(s)) { const g = LF.greve(now()); if (g) { toast(greveMsg(g)); return; } }
+ if (s === 'gratte') { if (co.done) reveal(co.done); return; }
  if (s === 'where' && !cart.length) return;
  if (s === 'pay') {
   if (!co.prenom.trim()) { toast('Écris ton prénom pour la commande.'); $('#fPrenom').focus(); return; }
@@ -1659,6 +2019,504 @@ function boot(d) {
  hro.observe($('#top'));
  route();
 }
+/* ---------- la classe en direct : sondage, grève d’Axelle, mini-jeu (fil LIVE, sans recharger la page) ---------- */
+const store = {
+ get: (k, d) => { try { const v = JSON.parse(localStorage.getItem('esmama:' + k)); return v == null ? d : v; } catch (_) { return d; } },
+ set: (k, v) => { try { localStorage.setItem('esmama:' + k, JSON.stringify(v)); } catch (_) {} }
+};
+// ton identifiant anonyme : un seul vote par téléphone, et ton meilleur score au mini-jeu
+const moi = (() => { let u = store.get('moi', ''); if (typeof u !== 'string' || !RE_ID.test(u)) { u = rid(10); store.set('moi', u); } return u; })();
+const envoi = boite('esmama:envoi:' + LIVE, LIVE, () => liveLater());
+const mesVotes = store.get('votes', {});
+const LF = makeFil();
+let lvHTML = '', lvHide = '', lvVibe = '', gvOn = false, gvKey = '', lt = 0;
+const LV = ecoute([LIVE], ev => { if (LF.add(ev)) liveLater(); }, {onState: () => liveLater()});
+const now = () => LV.now();
+function liveLater() { clearTimeout(lt); lt = setTimeout(drawLive, 50); }
+const myVote = p => p.votes.has(moi) ? p.votes.get(moi) : Number.isInteger(mesVotes[p.i]) ? mesVotes[p.i] : null;
+function voter(k) {
+ const p = LF.open(now());
+ if (!p || myVote(p) != null || !SONDAGES[p.k].opts[k]) return;
+ mesVotes[p.i] = k;
+ store.set('votes', mesVotes);
+ envoi.push({v: 1, e: 'b', i: p.i, c: k, u: moi});
+ drawLive();
+}
+function lvCard(p, open) {
+ const D = SONDAGES[p.k], v = myVote(p), r = LF.res(p), compte = p.votes.has(moi) ? p.votes.get(moi) : null;
+ const head = `<div class="lvh"><span class="kick">${open ? 'Sondage en direct' : 'Résultat du vote'}</span>${open ? '<span class="cdn">Fin dans <b data-until="' + p.end + '"></b></span>' : '<span class="cdn"></span>'}<button class="x" type="button" data-lvx aria-label="Fermer le sondage">✕</button></div><h2 id="lvT">${esc(D.titre)}</h2>`;
+ if (open && v == null) return head + `<p class="q">${esc(D.q)}</p><div class="lvo">${D.opts.map((o, k) => `<button type="button" data-vote="${k}"><span class="L">${o.l}</span><span><b>${esc(o.nom)}</b>${o.cout ? `<small>− ${euros(o.cout)}, ${o.quand}</small>` : ''}</span></button>`).join('')}</div>`;
+ const bars = `<ul class="lvr">${D.opts.map((o, k) => `<li class="${!open && k === r.win ? 'win' : ''}${(open ? v : compte) === k ? ' me' : ''}"><span class="L">${o.l}</span><span class="g"><i style="width:${r.tot ? Math.round(r.n[k] / r.tot * 100) : 0}%"></i></span><b>${r.n[k]}</b></li>`).join('')}</ul>`;
+ // le vote n’est pas encore passé (réseau, trop de messages d’un coup) : on le dit, il repart tout seul
+ if (open) return head + (compte == null && envoi.err ? `<p class="ok lent">Ton vote <b>${D.opts[v].l}</b> n’est pas encore parti : le réseau est lent, nouvel essai automatique…</p>` : `<p class="ok">A voté ! Tu as choisi <b>${D.opts[v].l} : ${esc(D.opts[v].nom)}</b>.</p>`) + `${bars}<p class="note">Les votes arrivent en direct, ici et au tableau.</p>`;
+ return head + bars + `<p class="res1">${resume(p, r)}</p>`;
+}
+function resume(p, r) {
+ const o = SONDAGES[p.k].opts[r.win], how = !r.tot ? 'Personne n’a voté : Esma a tiré au sort. ' : r.tie ? 'Égalité : Esma a tiré au sort. ' : '';
+ if (p.k === 'rush') return how + (r.win === 0 ? `Esma achète un 2e four : <b>− ${euros(o.cout)}</b>, une seule fois (du capital).` : `Esma embauche une 2e pizzaïola : <b>− ${euros(o.cout)}</b> par mois (du travail).`);
+ return how + (r.win === 0 ? 'Axelle n’a rien eu : <b>elle fait grève !</b> La cuisine ferme 1 minute.' : `Axelle gagne <b>${euros(o.plus)}</b> de plus par mois : c’est moins de profit pour Esma.`);
+}
+function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t); }
+function drawLive() {
+ const t = now(), p = LF.cur(), card = $('#lv'), pill = $('#lvPill');
+ const ph = !p ? '' : t < p.end ? 'open' : t < p.end + 25 ? 'res' : '', key = ph ? `${p.i}:${ph}` : '';
+ if (!ph || lvHide === key) {
+  card.hidden = true;
+  lvHTML = '';
+  pill.hidden = !(ph === 'open' && myVote(p) == null);
+ } else {
+  pill.hidden = true;
+  const h = lvCard(p, ph === 'open');
+  if (h !== lvHTML) card.innerHTML = lvHTML = h;
+  if (card.hidden) {
+   card.hidden = false;
+   // comme une notification : le téléphone vibre (sur Android) quand le sondage vient d’arriver
+   if (ph === 'open' && lvVibe !== p.i && t - p.t0 < 20 && navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
+  }
+  if (ph === 'open') lvVibe = p.i;
+ }
+ drawGreve(t);
+ checkGame(t);
+ if (G && G.sent) drawFin();
+ tickCd();
+}
+setInterval(drawLive, 1000);
+// la grève d’Axelle : un bandeau rouge, et plus personne ne peut commander
+function drawGreve(t) {
+ const g = LF.greve(t), el = $('#gvB');
+ if (g) {
+  if (gvKey !== g.p.i || !gvOn) el.innerHTML = `<span><b>Axelle est en grève !</b> La cuisine est fermée : impossible de commander.</span><span>Encore <b class="cdv" data-until="${g.until}"></b></span>`;
+  el.className = 'gvb';
+  el.hidden = false;
+  gvKey = g.p.i;
+  gvOn = true;
+ } else if (gvOn) {
+  gvOn = false;
+  el.className = 'gvb fin';
+  el.innerHTML = '<span><b>Fin de la grève :</b> la cuisine rouvre, tu peux commander !</span>';
+  setTimeout(() => { if (!gvOn) el.hidden = true; }, 6000);
+ }
+}
+// la carte du vote se range sous le bandeau de grève, quelle que soit sa hauteur
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--gvH', $('#gvB').hidden ? '0px' : $('#gvB').offsetHeight + 'px')).observe($('#gvB'));
+const greveMsg = g => `Axelle est en grève : impossible de commander. La cuisine rouvre dans ${Math.max(1, Math.ceil(g.until - now()))} s.`;
+document.addEventListener('click', e => {
+ const t = e.target.closest('[data-vote],[data-lvx],#lvPill');
+ if (!t) return;
+ if (t.dataset.vote != null) voter(+t.dataset.vote);
+ else if ('lvx' in t.dataset) { const p = LF.cur(); lvHide = p ? `${p.i}:${now() < p.end ? 'open' : 'res'}` : ''; drawLive(); }
+ else { lvHide = ''; drawLive(); const b = $('#lv [data-vote]'); if (b) b.focus(); }
+});
+
+/* ---------- ticket à gratter : il apparaît quand la commande est bien arrivée en cuisine ---------- */
+const bonDispo = () => { const k = store.get('bon', ''); return typeof k === 'string' && RE_ID.test(k) && lotDe(k) === 'reduc' ? k : ''; };
+function lotPic(lot) {
+ if (lot === 'dessert') return prodPic('d', DS.tcafe);
+ if (lot === 'reduc') return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 26h88v15a9 9 0 0 0 0 18v15H6V59a9 9 0 0 0 0-18z" fill="#FFD23F" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M70 30v40" stroke="${K}" stroke-width="3" stroke-dasharray="5 5"/><text x="38" y="61" text-anchor="middle" font-family="Hand, cursive" font-size="29" fill="#D7311F">−1 €</text></svg>`;
+ if (lot === 'bisou') return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 7 50 7 33a21 21 0 0 1 43-9 21 21 0 0 1 43 9c0 17-13 33-43 55z" fill="#E8546B" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M26 31q4-9 13-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#F6D57A" stroke="${K}" stroke-width="4"/><circle cx="36" cy="42" r="5" fill="${K}"/><circle cx="64" cy="42" r="5" fill="${K}"/><path d="M34 71q16-12 32 0" stroke="${K}" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+const LOT_NOTE = {
+ dessert: 'Emma te le donne avec ta commande : c’est écrit sur l’écran de la pizzeria.',
+ reduc: 'Il sera déduit tout seul de ta prochaine commande, sur ce téléphone.',
+ bisou: 'C’est gratuit, et ça fait toujours plaisir.',
+ rien: 'La mama dit : la prochaine fois, peut-être !'
+};
+function drawGr(o) {
+ const box = $('#tkGr');
+ if (!box || o.sent !== 'ok' || !o.key) return;
+ const k = o.key + (o.gratte ? ':vu' : '');
+ if (box.dataset.k === k) return;
+ box.dataset.k = k;
+ const lot = lotDe(o.key);
+ box.innerHTML = `<section class="grt" aria-labelledby="grT"><h3 id="grT">Ton ticket à gratter</h3><div class="gr ${lot}${o.gratte ? ' vu' : ''}"><div class="lotv">${lotPic(lot)}<p${o.gratte ? '' : ' aria-hidden="true"'}><b>${LOTS[lot].nom}</b><small>${LOT_NOTE[lot]}</small></p></div>${o.gratte ? '' : '<canvas id="grC" aria-hidden="true"></canvas>'}</div>${o.gratte ? '' : '<p class="note">Gratte avec ton doigt (ou la souris) pour découvrir ton lot. <button type="button" class="lnk" data-go="gratte">Tout gratter d’un coup</button></p>'}</section>`;
+ if (!o.gratte) scratch($('#grC'), () => reveal(o));
+}
+function reveal(o) {
+ if (o.gratte) return;
+ o.gratte = true;
+ // 1 € gagné : le bon attend ta prochaine commande (un seul à la fois)
+ if (lotDe(o.key) === 'reduc' && !bonDispo()) store.set('bon', o.key);
+ const cv = $('#grC');
+ if (cv) cv.classList.add('off');
+ setTimeout(() => { if (co.done === o) drawGr(o); }, cv ? 450 : 0);
+}
+// la couche argentée : on l’efface au doigt ; à moitié grattée, tout se découvre
+function scratch(cv, done) {
+ const g = cv.getContext('2d', {willReadFrequently: true});
+ let last = null, n = 0, over = false, used = false;
+ // dessinée à la taille du ticket ; redessinée si le ticket change de taille avant le premier coup de doigt (tiroir qui s’ouvre, téléphone tourné)
+ const cover = () => {
+  const b = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(b.width), h = Math.round(b.height);
+  if (!w || !h) return;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const gr = g.createLinearGradient(0, 0, w, h);
+  gr.addColorStop(0, '#BEB6A8');
+  gr.addColorStop(.5, '#EFEAE1');
+  gr.addColorStop(1, '#B4AB9C');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(36,26,18,.13)';
+  for (let y = 9, r = 0; y < h; y += 15, r++) for (let x = r % 2 ? 18 : 6; x < w; x += 24) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  g.fillStyle = '#4E4134';
+  g.font = '700 24px Fredoka, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('GRATTE ICI', w / 2, h / 2);
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = g.strokeStyle = '#000';
+  g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = 36;
+ };
+ cover();
+ if (window.ResizeObserver) new ResizeObserver(() => { if (!used && !over) cover(); }).observe(cv);
+ const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+ const check = () => {
+  if (!cv.width || !cv.height) return;
+  const d = g.getImageData(0, 0, cv.width, cv.height).data;
+  let clear = 0, tot = 0;
+  for (let i = 3; i < d.length; i += 4 * 37) { tot++; if (d[i] < 50) clear++; }
+  if (clear / tot > .5) { over = true; done(); }
+ };
+ cv.addEventListener('pointerdown', e => { if (over) return; used = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} last = at(e); g.beginPath(); g.arc(last[0], last[1], 18, 0, 7); g.fill(); e.preventDefault(); });
+ cv.addEventListener('pointermove', e => { if (!last || over) return; const p = at(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; if (++n % 6 === 0) check(); });
+ const up = () => { if (last && !over) check(); last = null; };
+ cv.addEventListener('pointerup', up);
+ cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- mini-jeu : la tournée de Benjamin (téléphone et ordi) ---------- */
+// le plan : . rue, # immeuble, ~ l’Ill, = pont, C la cathédrale, P la pizzeria (départ) ; le tram passe sur la ligne 2
+const PLAN = [
+ '.........',
+ '.###.#.#.',
+ '.........',
+ '.#.#.###.',
+ '.........',
+ '~~=~~~=~~',
+ '.........',
+ '.#.CCC.#.',
+ '...CCC...',
+ '.#.CCC.#.',
+ '....P....'
+];
+const PW = 9, PH = 11, TRAM = 2, VIT = 5;
+const DIRS = {u: [0, -1], r: [1, 0], d: [0, 1], l: [-1, 0]}, OPP = {u: 'd', d: 'u', l: 'r', r: 'l'}, ANG = {r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2};
+const cell = (x, y) => x >= 0 && y >= 0 && x < PW && y < PH ? PLAN[y][x] : '';
+const rue = (x, y) => '.=P'.includes(cell(x, y)) && cell(x, y) !== '';
+// les maisons à livrer : une rue qui touche un immeuble ou la cathédrale (pas un pont, pas la pizzeria)
+const PORTES = [];
+for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (cell(x, y) === '.' && Object.values(DIRS).some(([dx, dy]) => '#C'.includes(cell(x + dx, y + dy)) && cell(x + dx, y + dy) !== '')) PORTES.push([x, y]);
+const mulberry = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+let G = null;
+function checkGame(t) {
+ const gm = LF.game(t);
+ if (!gm) return;
+ const id = gm.g.i;
+ if (G && G.id === id) {
+  if (gm.g.stop <= t && (G.phase === 'prep' || G.phase === 'play')) stopGame();
+  return;
+ }
+ if (G || store.get('joue', {})[id] != null) return;
+ // on rejoint la partie jusqu’à 20 s après la fin officielle ; après, trop tard
+ if (gm.g.stop <= t || t > gm.end + 20) return;
+ startGame(gm, t);
+}
+function played(score) { const pl = store.get('joue', {}); pl[G.id] = score; const ks = Object.keys(pl); if (ks.length > 30) delete pl[ks[0]]; store.set('joue', pl); }
+function startGame(gm, t) {
+ const rnd = mulberry(hash('jeu:' + gm.g.i)), cibles = [];
+ // les mêmes maisons, dans le même ordre, pour toute la classe
+ let px = 4, py = 10;
+ for (let k = 0; k < 99; k++) { let c; do c = PORTES[Math.floor(rnd() * PORTES.length)]; while (Math.abs(c[0] - px) + Math.abs(c[1] - py) < 5); cibles.push(c); [px, py] = c; }
+ const prepEnd = Math.min(gm.g.t0 + JEU.prep, gm.end);
+ G = {id: gm.g.i, cibles, k: 0, score: 0, x: 4, y: 10, d: null, w: null, prog: 0, face: 'u', stun: 0, safe: 0, tram: -3, tdir: 1, fx: [], phase: 'prep', sent: false, o: '',
+  // départ au même moment pour tout le monde ; arrivé en retard : 3 s de compte à rebours rien que pour toi
+  start: performance.now() + (t < prepEnd ? (prepEnd - t) * 1000 : 3000), back: document.activeElement, lock: document.body.classList.contains('lock')};
+ $('#gmS').textContent = '0';
+ $('#gmTm').textContent = mmss(JEU.d);
+ $('#gm').hidden = false;
+ document.body.classList.add('lock');
+ sizeGame();
+ $('#gm .gmb').focus();
+ G.raf = requestAnimationFrame(loop);
+}
+function closeGame() {
+ if (!G) return;
+ cancelAnimationFrame(G.raf);
+ $('#gm').hidden = true;
+ if (!G.lock) document.body.classList.remove('lock');
+ const b = G.back;
+ G = null;
+ if (b && b.isConnected) b.focus({preventScroll: true});
+}
+function stopGame() {
+ played(-1);
+ G.phase = 'stop';
+ over('<h3>Mini-jeu arrêté</h3><p>Esma a arrêté la partie.</p><button type="button" class="btn" data-gm="close">Fermer</button>');
+}
+function over(h) { if (G.o !== h) { G.o = h; $('#gmO').innerHTML = h; } }
+function sizeGame() {
+ if (!G) return;
+ const ts = Math.max(18, Math.floor(Math.min((Math.min(innerWidth, 620) - 40) / PW, (innerHeight - 270) / PH))), dpr = Math.min(2, devicePixelRatio || 1), cv = $('#gmC');
+ G.ts = ts;
+ G.dpr = dpr;
+ cv.width = PW * ts * dpr;
+ cv.height = PH * ts * dpr;
+ cv.style.width = PW * ts + 'px';
+ cv.style.height = PH * ts + 'px';
+ G.bg = drawPlan(ts, dpr);
+}
+addEventListener('resize', sizeGame);
+const rrect = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+function drawPlan(ts, dpr) {
+ const c = document.createElement('canvas'), g = c.getContext('2d'), COL = ['#F3B05A', '#E8896B', '#F6D57A', '#A9D18E', '#EDA9B5', '#9CC9E8'];
+ c.width = PW * ts * dpr;
+ c.height = PH * ts * dpr;
+ g.scale(dpr, dpr);
+ g.fillStyle = '#ECE4D3';
+ g.fillRect(0, 0, PW * ts, PH * ts);
+ g.lineWidth = 2;
+ g.strokeStyle = K;
+ for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+  const k = cell(x, y), X = x * ts, Y = y * ts;
+  if (k === '#') {
+   g.fillStyle = COL[hash(x + ':' + y) % COL.length];
+   rrect(g, X + 3, Y + 3, ts - 6, ts - 6, ts * .16);
+   g.fill();
+   g.stroke();
+   g.fillStyle = 'rgba(255,255,255,.8)';
+   for (const [a, b] of [[.33, .34], [.67, .34], [.33, .66], [.67, .66]]) g.fillRect(X + a * ts - ts * .07, Y + b * ts - ts * .07, ts * .14, ts * .14);
+  } else if (k === '~' || k === '=') {
+   g.fillStyle = '#7CC3E6';
+   g.fillRect(X, Y, ts, ts);
+   g.strokeStyle = 'rgba(255,255,255,.75)';
+   g.beginPath();
+   for (const yy of [.3, .7]) { g.moveTo(X + ts * .1, Y + ts * yy); g.quadraticCurveTo(X + ts * .3, Y + ts * (yy - .1), X + ts * .5, Y + ts * yy); g.quadraticCurveTo(X + ts * .7, Y + ts * (yy + .1), X + ts * .9, Y + ts * yy); }
+   g.stroke();
+   g.strokeStyle = K;
+   if (k === '=') {
+    g.fillStyle = '#D8C7A6';
+    g.fillRect(X + ts * .1, Y, ts * .8, ts);
+    g.strokeStyle = '#8A5A2B';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(X + ts * .1, Y); g.lineTo(X + ts * .1, Y + ts);
+    g.moveTo(X + ts * .9, Y); g.lineTo(X + ts * .9, Y + ts);
+    g.stroke();
+    g.lineWidth = 2;
+    g.strokeStyle = K;
+   }
+  } else if (k === 'P') {
+   for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#fff' : '#D7311F'; g.fillRect(X + i * ts / 5, Y + ts * .62, ts / 5, ts * .3); }
+   g.strokeRect(X + 1, Y + ts * .62, ts - 2, ts * .3);
+  }
+ }
+ // la cathédrale : un seul grand bâtiment en grès rose, avec sa flèche et sa rosace
+ const X0 = 3 * ts, Y0 = 7 * ts;
+ g.fillStyle = '#E5A190';
+ rrect(g, X0 + 4, Y0 + ts * .95, 3 * ts - 8, 2 * ts - 6, 6);
+ g.fill();
+ g.stroke();
+ g.beginPath();
+ g.moveTo(X0 + ts * 1.95, Y0 + 4);
+ g.lineTo(X0 + ts * 2.45, Y0 + ts * .95);
+ g.lineTo(X0 + ts * 1.45, Y0 + ts * .95);
+ g.closePath();
+ g.fill();
+ g.stroke();
+ g.fillStyle = '#FFF4DA';
+ g.beginPath();
+ g.arc(X0 + ts * 1.5, Y0 + ts * 1.8, ts * .34, 0, 7);
+ g.fill();
+ g.stroke();
+ for (const dx of [.55, 2.45]) { g.fillStyle = '#C97F70'; rrect(g, X0 + ts * dx - ts * .14, Y0 + ts * 1.5, ts * .28, ts * .9, ts * .14); g.fill(); g.stroke(); }
+ return c;
+}
+const ouEst = () => { const [dx, dy] = G.d ? DIRS[G.d] : [0, 0]; return [G.x + .5 + dx * G.prog, G.y + .5 + dy * G.prog]; };
+function avance(dt) {
+ // le tram fait des allers-retours sur la ligne 2 : 3 cases par seconde, 2 cases de long
+ G.tram += G.tdir * 3 * dt;
+ if (G.tram > PW + 1) G.tdir = -1;
+ else if (G.tram < -3) G.tdir = 1;
+ G.safe = Math.max(0, G.safe - dt);
+ if (G.stun > 0) { G.stun -= dt; return; }
+ let mv = VIT * dt;
+ for (let guard = 0; mv > 0 && guard < 8; guard++) {
+  if (!G.d) { if (G.w && rue(G.x + DIRS[G.w][0], G.y + DIRS[G.w][1])) G.d = G.face = G.w; else break; }
+  // demi-tour au milieu d’une rue
+  if (G.w === OPP[G.d] && G.prog > 0) { G.x += DIRS[G.d][0]; G.y += DIRS[G.d][1]; G.prog = 1 - G.prog; G.d = G.face = G.w; }
+  const s = Math.min(mv, 1 - G.prog);
+  G.prog += s;
+  mv -= s;
+  if (G.prog >= 1) {
+   G.x += DIRS[G.d][0];
+   G.y += DIRS[G.d][1];
+   G.prog = 0;
+   const c = G.cibles[G.k];
+   if (G.x === c[0] && G.y === c[1]) { G.score = Math.min(99, G.score + 1); G.fx.push({x: G.x, y: G.y, t: 0}); G.k++; }
+   // au carrefour : on tourne si la direction demandée est libre, sinon tout droit, sinon on s’arrête
+   if (G.w && G.w !== G.d && rue(G.x + DIRS[G.w][0], G.y + DIRS[G.w][1])) G.d = G.face = G.w;
+   else if (!rue(G.x + DIRS[G.d][0], G.y + DIRS[G.d][1])) { G.d = null; break; }
+  }
+ }
+ // le tram touche le scooter : Benjamin est sonné 1,2 s
+ const [sx, sy] = ouEst();
+ if (!G.safe && Math.abs(sy - (TRAM + .5)) < .6 && sx > G.tram - .3 && sx < G.tram + 2.3) {
+  G.stun = 1.2;
+  G.safe = 2.4;
+  G.fx.push({x: Math.floor(sx), y: Math.floor(sy), t: 0, txt: 'Aïe, le tram !'});
+  if (navigator.vibrate) { try { navigator.vibrate(90); } catch (_) {} }
+ }
+}
+function drawGame(ms) {
+ const cv = $('#gmC'), g = cv.getContext('2d'), ts = G.ts;
+ g.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+ g.drawImage(G.bg, 0, 0, PW * ts, PH * ts);
+ g.lineWidth = 2;
+ g.strokeStyle = K;
+ // la maison à livrer : un anneau qui pulse et une épingle
+ if (G.phase === 'play' || G.phase === 'prep') {
+  const [cx, cy] = G.cibles[G.k], pu = (Math.sin(ms / 170) + 1) / 2, X = (cx + .5) * ts, Y = (cy + .5) * ts;
+  g.beginPath();
+  g.arc(X, Y, ts * (.28 + .12 * pu), 0, 7);
+  g.fillStyle = 'rgba(215,49,31,.25)';
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = '#D7311F';
+  g.stroke();
+  g.lineWidth = 2;
+  g.strokeStyle = K;
+  const py = Y - ts * .5 - pu * 4;
+  g.beginPath();
+  g.moveTo(X, py + ts * .32);
+  g.arc(X, py, ts * .22, Math.PI * .75, Math.PI * .25);
+  g.closePath();
+  g.fillStyle = '#D7311F';
+  g.fill();
+  g.stroke();
+  g.beginPath();
+  g.arc(X, py, ts * .1, 0, 7);
+  g.fillStyle = '#FFD23F';
+  g.fill();
+ }
+ // le tram
+ const tx = G.tram * ts, ty = (TRAM + .18) * ts;
+ rrect(g, tx, ty, 2 * ts, .64 * ts, ts * .2);
+ g.fillStyle = '#2E9E5B';
+ g.fill();
+ g.stroke();
+ g.fillStyle = '#fff';
+ for (let i = 0; i < 4; i++) g.fillRect(tx + ts * (.2 + i * .42), ty + ts * .16, ts * .26, ts * .3);
+ // le scooter de Benjamin, avec sa boîte à pizza
+ const [sx, sy] = ouEst();
+ g.save();
+ g.translate(sx * ts, sy * ts);
+ g.rotate(ANG[G.face]);
+ if (G.stun > 0 && Math.floor(ms / 90) % 2) g.globalAlpha = .35;
+ g.fillStyle = K;
+ for (const wx of [-.3, .3]) { g.beginPath(); g.arc(wx * ts, 0, ts * .1, 0, 7); g.fill(); }
+ rrect(g, -ts * .34, -ts * .17, ts * .64, ts * .34, ts * .15);
+ g.fillStyle = '#D7311F';
+ g.fill();
+ g.stroke();
+ g.fillStyle = '#FFD23F';
+ rrect(g, -ts * .4, -ts * .2, ts * .3, ts * .4, 3);
+ g.fill();
+ g.stroke();
+ g.fillStyle = '#FFF4DA';
+ g.beginPath();
+ g.arc(ts * .3, 0, ts * .07, 0, 7);
+ g.fill();
+ g.restore();
+ // +1 et « Aïe, le tram ! »
+ g.textAlign = 'center';
+ for (const f of G.fx) {
+  g.globalAlpha = Math.max(0, 1 - f.t);
+  g.font = `700 ${Math.round(ts * (f.txt ? .38 : .55))}px Fredoka, sans-serif`;
+  g.fillStyle = f.txt ? '#D7311F' : '#1C6630';
+  g.fillText(f.txt || '+1', (f.x + .5) * ts, (f.y + .1 - f.t * .9) * ts);
+ }
+ g.globalAlpha = 1;
+}
+function loop() {
+ if (!G) return;
+ const ms = performance.now(), dt = Math.min(.05, (ms - (G.last || ms)) / 1000);
+ G.last = ms;
+ if (G.phase === 'prep') {
+  const left = (G.start - ms) / 1000;
+  if (left <= 0) { G.phase = 'play'; G.t0 = ms; over(''); }
+  else over(`<p>Prêt ? Livre un max de pizzas en ${JEU.d} secondes !</p><p class="big">${Math.ceil(left)}</p><p>Suis l’épingle rouge. Attention au tram !</p>`);
+ }
+ if (G.phase === 'play') {
+  avance(dt);
+  const left = JEU.d - (ms - G.t0) / 1000;
+  $('#gmTm').textContent = mmss(left);
+  $('#gmS').textContent = G.score;
+  if (left <= 0) fin();
+ }
+ for (const f of G.fx) f.t += dt / (f.txt ? 1.4 : .8);
+ G.fx = G.fx.filter(f => f.t < 1);
+ drawGame(ms);
+ G.raf = requestAnimationFrame(loop);
+}
+function fin() {
+ G.phase = 'fin';
+ played(G.score);
+ over(`<h3>Temps écoulé !</h3><p>Tu as livré <b>${G.score}</b> pizza${G.score > 1 ? 's' : ''}.</p><div class="fld"><label for="gmN">Ton prénom pour le classement</label><input id="gmN" maxlength="20" autocomplete="given-name" value="${esc(store.get('prenom', '') || '')}"></div><button type="button" class="btn" data-gm="send">Envoyer mon score</button>`);
+ $('#gmO [data-gm="send"]').focus();
+}
+function drawFin() {
+ const g = LF.games.find(x => x.i === G.id), top = g ? LF.top(g).slice(0, 5) : [];
+ over(`<h3>Score envoyé !</h3><p>${G.score} pizza${G.score > 1 ? 's' : ''} livrée${G.score > 1 ? 's' : ''}. Le classement s’affiche aussi au tableau.</p>${top.length ? `<ol>${top.map((x, k) => `<li class="${x.u === moi ? 'me' : ''}"><b>${k + 1}</b><span class="nm">${esc(x.n)}</span><b>${x.s}</b></li>`).join('')}</ol>` : ''}<button type="button" class="btn" data-gm="close">Fermer</button>`);
+}
+const KEYS = {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', z: 'u', w: 'u', s: 'd', q: 'l', a: 'l', d: 'r'};
+addEventListener('keydown', e => {
+ if (!G) return;
+ if (e.key === 'Escape') { e.stopImmediatePropagation(); return; }
+ if (G.phase !== 'play' && G.phase !== 'prep') return;
+ const k = KEYS[e.key] || KEYS[e.key.toLowerCase()];
+ if (k) { G.w = k; e.preventDefault(); }
+}, true);
+let sw = null;
+const gcv = $('#gmC');
+gcv.addEventListener('pointerdown', e => { if (!G) return; try { gcv.setPointerCapture(e.pointerId); } catch (_) {} sw = {x: e.clientX, y: e.clientY, moved: false}; e.preventDefault(); });
+gcv.addEventListener('pointermove', e => {
+ if (!sw || !G) return;
+ const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+ if (Math.hypot(dx, dy) > 16) { G.w = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); sw.x = e.clientX; sw.y = e.clientY; sw.moved = true; }
+});
+gcv.addEventListener('pointerup', e => {
+ if (!sw || !G) return;
+ // une touche ou un clic sur le plan : le scooter part vers ce côté-là
+ if (!sw.moved) {
+  const b = gcv.getBoundingClientRect(), [px, py] = ouEst(), dx = e.clientX - b.left - gcv.clientLeft - px * G.ts, dy = e.clientY - b.top - gcv.clientTop - py * G.ts;
+  if (Math.hypot(dx, dy) > G.ts * .4) G.w = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
+ }
+ sw = null;
+});
+gcv.addEventListener('pointercancel', () => { sw = null; });
+for (const b of $$('.pad button')) {
+ b.addEventListener('pointerdown', e => { if (G) G.w = b.dataset.dir; e.preventDefault(); });
+ b.addEventListener('click', () => { if (G) G.w = b.dataset.dir; });
+}
+$('#gm').addEventListener('click', e => {
+ const t = e.target.closest('[data-gm],#gmQ');
+ if (!t || !G) return;
+ if (t.id === 'gmQ' || t.dataset.gm === 'close') { if (G.phase === 'prep' || G.phase === 'play') played(-1); closeGame(); }
+ else if (t.dataset.gm === 'send' && !G.sent) {
+  const n = ($('#gmN').value || '').trim().slice(0, 20);
+  if (n) store.set('prenom', n);
+  envoi.push({v: 1, e: 'r', i: G.id, u: moi, n: n || 'Anonyme', s: G.score});
+  G.sent = true;
+  drawFin();
+  const c = $('#gmO [data-gm="close"]');
+  if (c) c.focus();
+ }
+});
+$('#gm').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'gmN') { e.preventDefault(); $('#gmO [data-gm="send"]').click(); } });
+
 window.claude?.hot?.snapshot?.(() => ({pz, step, cart}));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 }

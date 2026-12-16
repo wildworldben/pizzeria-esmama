@@ -126,6 +126,64 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 .qrbox h2{font-size:clamp(40px,6vw,66px)}
 @media (max-width:640px){.dp{grid-template-columns:minmax(0,1fr)}.dp>div:first-child{width:min(240px,72%);margin:0 auto}}
 
+/* la classe en direct : attente, combinaison productive, ce que coûtent les décisions de la classe */
+.hd:has(.bil:not(:empty)) .bar{border-bottom:2px dashed var(--line)}
+.bil{width:100%;max-width:1600px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;padding:10px 0 12px;border-bottom:3px solid var(--ink)}
+.bil:empty{display:none}
+.chip{display:inline-flex;align-items:baseline;gap:6px;border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;background:#fff;font-weight:600;font-size:16px;line-height:1.3}
+.chip b{font-family:var(--hand);font-weight:400;font-size:26px;line-height:1;white-space:nowrap}
+.chip.w1{background:#DDF1D6}
+.chip.w2{background:var(--yel2)}
+.chip.w3{background:#FFD3C9;animation:hot 1.4s ease-in-out infinite}
+.chip.cost b{color:var(--red)}
+.chip.gv{background:var(--red);color:#fff;animation:hot 1s ease-in-out infinite}
+@keyframes hot{50%{transform:scale(1.05)}}
+.chips .lot{background:var(--yel2)}
+.chips .lot.dessert{background:var(--yel);border-width:3px}
+/* sondage, résultat, mini-jeu : un grand panneau pour toute la classe */
+.evt{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:rgba(36,26,18,.45)}
+.ep{position:relative;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);padding:22px clamp(16px,3vw,40px) 24px;animation:pop .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes pop{from{transform:translateY(-36px);opacity:0}}
+.kick{display:inline-block;margin:0 56px 10px 0;background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:16px}
+.kick b{font-variant-numeric:tabular-nums}
+.ep h2{font-size:clamp(40px,5.5vw,76px)}
+.ep .q{font-size:clamp(19px,2vw,28px);font-weight:600;margin:6px 0 16px}
+.opts{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.opts li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:3px solid var(--ink);border-radius:18px;padding:12px 18px;background:#fff}
+.opts li.win{background:var(--yel2);box-shadow:5px 5px 0 var(--ink)}
+.L{display:grid;place-items:center;width:58px;height:58px;border:3px solid var(--ink);border-radius:50%;background:var(--yel);font-family:var(--hand);font-size:36px;line-height:1}
+.o b{display:block;font-size:clamp(19px,2vw,28px);line-height:1.2}
+.o small{display:block;color:var(--muted);font-weight:600;font-size:16px}
+.gauge{display:block;height:18px;margin-top:8px;border:2.5px solid var(--ink);border-radius:999px;background:#F4EEE2;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--red);transition:width .5s}
+.cnt{font-family:var(--hand);font-size:clamp(44px,5vw,72px);line-height:1;min-width:1.2em;text-align:right}
+.res{display:flow-root;margin-top:16px;padding:14px 18px;border:3px dashed var(--ink);border-radius:18px;background:#FFFBEA}
+.res .pc{float:right;width:110px;margin:0 0 6px 12px}
+.res .big{font-size:clamp(21px,2.3vw,32px);font-weight:700;margin-bottom:6px}
+.res .big b{color:var(--red);white-space:nowrap}
+.res .how{display:block;font-size:.7em;color:var(--muted)}
+.res p+p{margin-top:6px}
+.efoot{margin-top:14px;color:var(--muted);font-weight:600}
+.board{margin:0;padding:0;list-style:none;columns:2 280px;column-gap:28px}
+.board li{display:flex;align-items:baseline;gap:12px;padding:6px 8px;border-bottom:2px dashed var(--line);break-inside:avoid;font-size:22px}
+.board .rk{font-family:var(--hand);font-size:30px;min-width:1.4em}
+.board .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+.board .sc{font-family:var(--hand);font-size:36px;line-height:1;color:var(--red)}
+.board .m1{background:var(--yel)}
+.board .m2,.board .m3{background:var(--yel2)}
+/* téléphone de Benjamin : le panneau reste en bas, sans bloquer les commandes au-dessus (il peut toujours les marquer prêtes) */
+@media (max-width:640px){
+ .evt{place-items:end center;padding:8px;background:none;pointer-events:none}
+ .ep{pointer-events:auto;max-height:min(56vh,calc(100vh - 140px));border-radius:20px;padding:16px 14px 18px;box-shadow:0 0 0 4px rgba(255,255,255,.9),6px 6px 0 var(--ink)}
+ .ep h2{font-size:34px}
+ main{padding-bottom:calc(64px + var(--evtH,0px))}
+ .L{width:44px;height:44px;font-size:28px}
+ .opts li{gap:10px;padding:10px 12px}
+ .res .pc{width:80px}
+ .chip{font-size:14px;padding:3px 10px}
+ .chip b{font-size:22px}
+}
+
 /* écran de départ */
 .start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#fff;text-align:center}
 .start .in{display:grid;justify-items:center;gap:16px;max-width:560px}
@@ -150,6 +208,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
    <button class="b" type="button" id="clr">Vider l’écran</button>
   </div>
  </div>
+ <div class="bil" id="bil" aria-live="polite"></div>
 </header>
 
 <main id="main">
@@ -170,6 +229,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 </main>
 
 <div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+<div class="evt" id="evt" hidden><div class="ep" id="evtP" role="region" aria-live="polite" aria-labelledby="eT"></div></div>
 <div class="ov" id="det" hidden><div class="pn" id="detP" role="dialog" aria-modal="true" aria-labelledby="dT"></div></div>
 <div class="ov" id="qrOv" hidden><div class="pn qrbox" role="dialog" aria-modal="true" aria-labelledby="qT">
  <button class="x" type="button" data-x aria-label="Fermer">✕</button>
@@ -560,20 +620,221 @@ function unpackPizza(o, seed = 1) {
  } else cfg.pieces = deco(forme, base, cfg.ks.map(k => [k, Math.min(ING[k].n, 8)]), seed).pieces;
  return cfg;
 }
+/* ---------- la classe en direct : séance, sondages, grève d’Axelle, mini-jeu ---------- */
+// un 2e fil ntfy.sh à côté de celui des commandes : le site client n’écoute que lui (un seul flux par téléphone)
+const LIVE = TOPIC + '-live';
+const RE_ID = /^[0-9A-Za-z]{4,16}$/;
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B62[b % 62]).join('');
+// hachage FNV-1a : le même nombre sur tous les écrans pour la même clé (lot du ticket, égalité d’un vote, plan du mini-jeu)
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const euros = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+// les sondages de la classe ; d : durée du vote en secondes
+const SONDAGES = {
+ rush: {titre: 'Le rush du samedi soir', q: 'Trop de commandes d’un coup : Axelle est débordée ! Que fait Esma ?', d: 60, opts: [
+  {l: 'A', nom: 'Acheter un 2e four', cout: 4000, quand: 'une seule fois', fac: 'capital'},
+  {l: 'B', nom: 'Embaucher une 2e pizzaïola', cout: 2000, quand: 'par mois', fac: 'travail'}
+ ]},
+ axelle: {titre: 'Le salaire d’Axelle', q: 'Axelle menace de faire grève : elle veut une augmentation. Vous lui donnez combien de plus par mois ?', d: 60, opts: [
+  {l: 'A', nom: '+ 0 €', plus: 0}, {l: 'B', nom: '+ 100 €', plus: 100}, {l: 'C', nom: '+ 300 €', plus: 300}
+ ]}
+};
+const RUSH_AT = 10;           // le sondage du rush se lance tout seul à la 10e commande de la séance
+const GREVE = 60;             // « + 0 € » gagne : Axelle fait grève 60 s, plus personne ne peut commander
+const PIZZAS_MOIS = 500;      // pour traduire une augmentation en prix : environ 500 pizzas vendues par mois
+const JEU = {prep: 5, d: 30}; // mini-jeu : 5 s de compte à rebours, puis 30 s de jeu
+// ticket à gratter : le lot dépend de la clé de la commande, alors l’écran pro sait aussi qui a gagné quoi
+const LOTS = {
+ dessert: {nom: 'Un tiramisu offert !', court: 'tiramisu offert', cout: 4.5},
+ reduc: {nom: '1 € de réduction sur ta prochaine commande !', court: '1 € de réduction', cout: 1},
+ bisou: {nom: 'Un bisou de la mama !', court: 'bisou de la mama', cout: 0},
+ rien: {nom: 'Perdu… retente ta chance à ta prochaine commande !', court: 'perdu', cout: 0}
+};
+const REMISE = 1;
+// 1 chance sur 10 : un tiramisu ; 2 sur 10 : 1 € ; 2 sur 10 : un bisou ; 5 sur 10 : perdu
+const lotDe = key => { const n = hash('lot:' + key) % 20; return n < 2 ? 'dessert' : n < 6 ? 'reduc' : n < 10 ? 'bisou' : 'rien'; };
 
+// tout ce qui se passe dans le fil LIVE depuis la dernière « nouvelle séance », rejoué dans l’ordre du fil :
+// chaque écran (téléphones, projecteur, admin) en tire exactement les mêmes votes, résultats, grève et scores
+function makeFil() {
+ const F = {sid: '', t: 0, polls: [], games: [], seen: new Set()};
+ const pollOf = i => F.polls.find(p => p.i === i), gameOf = i => F.games.find(g => g.i === i);
+ F.add = ev => {
+  const id = String(ev.id);
+  if (F.seen.has(id)) return false;
+  F.seen.add(id);
+  let m;
+  try { m = JSON.parse(ev.message); } catch (_) { return false; }
+  if (!m || m.v !== 1 || typeof m.e !== 'string') return false;
+  const t = +ev.time || 0, i = typeof m.i === 'string' && RE_ID.test(m.i) ? m.i : '', u = typeof m.u === 'string' && RE_ID.test(m.u) ? m.u : '';
+  if (!i) return false;
+  // s : nouvelle séance ; on repart de zéro
+  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; return true; }
+  // p : un sondage commence ; un seul à la fois (deux écrans qui le lancent en même temps : le 2e est ignoré)
+  if (m.e === 'p') {
+   const S = SONDAGES[m.k], cur = F.polls[F.polls.length - 1];
+   if (!S || pollOf(i) || (cur && t < cur.end)) return false;
+   F.polls.push({i, k: m.k, t0: t, end: t + S.d, fin: Infinity, votes: new Map()});
+   return true;
+  }
+  const p = pollOf(i), g = gameOf(i);
+  // x : vote clôturé avant la fin du temps ; f : grève arrêtée par l’admin
+  if (m.e === 'x') { if (!p || t >= p.end) return false; p.end = t; return true; }
+  if (m.e === 'f') { if (!p || t >= p.fin) return false; p.fin = t; return true; }
+  // b : un vote ; un seul par téléphone (u), et seulement avant la fin
+  if (m.e === 'b') {
+   if (!p || !u || t > p.end || p.votes.has(u) || !Number.isInteger(m.c) || m.c < 0 || m.c >= SONDAGES[p.k].opts.length) return false;
+   p.votes.set(u, m.c);
+   return true;
+  }
+  // g : le mini-jeu est lancé ; q : arrêté ; r : un score (le meilleur de chaque joueur)
+  if (m.e === 'g') {
+   // une seule partie à la fois : un 2e lancement pendant une partie (double appui) est ignoré
+   const cur = F.games[F.games.length - 1];
+   if (g || (cur && t < Math.min(cur.t0 + JEU.prep + JEU.d, cur.stop))) return false;
+   F.games.push({i, t0: t, stop: Infinity, scores: new Map()});
+   return true;
+  }
+  if (m.e === 'q') { if (!g || t >= g.stop) return false; g.stop = t; return true; }
+  if (m.e === 'r') {
+   if (!g || !u || t > g.t0 + JEU.prep + JEU.d + 120) return false;
+   const s = clampI(m.s, 0, 99), old = g.scores.get(u);
+   if (old && old.s >= s) return false;
+   g.scores.set(u, {n: (typeof m.n === 'string' ? m.n.trim().slice(0, 20) : '') || 'Anonyme', s, t});
+   return true;
+  }
+  return false;
+ };
+ // résultat d’un vote ; égalité (ou personne n’a voté) : Esma tire au sort, le même tirage sur tous les écrans
+ F.res = p => {
+  const n = SONDAGES[p.k].opts.map(() => 0);
+  for (const c of p.votes.values()) n[c]++;
+  const max = Math.max(...n), top = n.map((v, k) => v === max ? k : -1).filter(k => k >= 0);
+  return {n, tot: p.votes.size, win: top[hash('egalite:' + p.i) % top.length], tie: top.length > 1};
+ };
+ F.cur = () => F.polls[F.polls.length - 1] || null;
+ F.open = now => { const p = F.cur(); return p && now < p.end ? p : null; };
+ F.last = (k, now) => { for (let j = F.polls.length - 1; j >= 0; j--) { const p = F.polls[j]; if (p.k === k && now >= p.end) return p; } return null; };
+ // grève : le vote sur le salaire d’Axelle est fini et « + 0 € » a gagné
+ F.greve = now => {
+  const p = F.last('axelle', now);
+  if (!p || F.res(p).win !== 0) return null;
+  const until = Math.min(p.end + GREVE, p.fin);
+  return now < until ? {p, until} : null;
+ };
+ // combinaison productive : 1 pizzaïola + 1 four au départ ; le rush ajoute un four (capital) ou une pizzaïola (travail)
+ F.combo = now => {
+  const p = F.last('rush', now), w = p ? F.res(p).win : -1;
+  return {w, fours: w === 0 ? 2 : 1, pizzaiolas: w === 1 ? 2 : 1, min: w < 0 ? 4 : 2.5};
+ };
+ F.game = now => {
+  const g = F.games[F.games.length - 1];
+  if (!g) return null;
+  const end = Math.min(g.t0 + JEU.prep + JEU.d, g.stop);
+  return {g, end, phase: now < Math.min(g.t0 + JEU.prep, g.stop) ? 'prep' : now < end ? 'play' : 'end'};
+ };
+ F.top = g => [...g.scores.entries()].map(([u, x]) => ({u, ...x})).sort((a, b) => b.s - a.s || a.t - b.t);
+ return F;
+}
 
-/* ---------- écran pro : état ---------- */
-// vue, prête, retirée, écran vidé : tout ça vient du fil ntfy.sh, le même pour tous les écrans (voir « synchronisation »)
-// cet appareil ne garde que son réglage du son
-const LSK = 'esmama-pro:' + TOPIC;
-const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), clear: 0, sound: true, max: 0};
-try { S.sound = JSON.parse(localStorage.getItem(LSK) || '{}').sound !== false; } catch (_) {}
-const save = () => { try { localStorage.setItem(LSK, JSON.stringify({sound: S.sound})); } catch (_) {} };
-const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
-const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+// écoute un ou plusieurs fils ntfy.sh en direct, dans une seule connexion : ntfy.sh limite les connexions par adresse IP,
+// et toute la classe sur le Wi-Fi du lycée partage la même ; si le direct ne passe pas, un relevé de temps en temps
+// every : secondes entre deux relevés quand le direct est coupé ; safe : relevé de sécurité même quand il marche (0 : aucun)
+function ecoute(topics, onEv, {onState = () => {}, every = 50, safe = 0, first = false} = {}) {
+ const url = `${NTFY}/${topics.join(',')}`, T = {skew: 0, ok: false, synced: false};
+ let es = null, tries = 0, rt = 0, pt = 0, lastT = 0, lastSSE = 0, lastPoll = 0, polling = false;
+ T.now = () => Date.now() / 1000 + T.skew;
+ // ntfy.sh donne l’heure à la seconde près : la vraie heure est quelque part dans cette seconde, on vise le milieu
+ const clock = d => { if (d && d.time) T.skew = d.time + .5 - Date.now() / 1000; };
+ const take = ev => { if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return; if (+ev.time > lastT) lastT = +ev.time; onEv(ev); };
+ const alive = () => !!es && es.readyState === 1 && Date.now() - lastSSE < 60000;
+ const state = () => { const ok = alive() || Date.now() - (T.polled || 0) < (every + 30) * 1000; if (ok !== T.ok) { T.ok = ok; onState(); } };
+ function sched() { clearTimeout(pt); const w = alive() ? safe : every; pt = w ? setTimeout(poll, (w + Math.random() * w / 4) * 1000) : 0; }
+ function connect() {
+  clearTimeout(rt);
+  if (es) es.close();
+  lastSSE = 0;
+  es = new EventSource(`${url}/sse?since=${lastT ? lastT - 60 : 'all'}`);
+  // à la connexion, ntfy.sh envoie « open » avec son heure : de quoi caler les comptes à rebours sur tous les appareils
+  es.addEventListener('open', e => {
+   if (!e.data) return;
+   try { clock(JSON.parse(e.data)); } catch (_) {}
+   lastSSE = Date.now();
+   tries = 0;
+   setTimeout(() => { if (!T.synced) { T.synced = true; onState(); } }, 2500);
+   sched();
+   state();
+  });
+  es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { clock(JSON.parse(e.data)); } catch (_) {} });
+  es.onmessage = e => { lastSSE = Date.now(); try { take(JSON.parse(e.data)); } catch (_) {} };
+  es.onerror = () => {
+   if (es.readyState === 2) rt = setTimeout(connect, Math.min(120000, 4000 * 2 ** tries++));
+   state();
+   if (Date.now() - lastPoll > 15000) poll(); else sched();
+  };
+ }
+ async function poll() {
+  if (polling) return;
+  polling = true;
+  clearTimeout(pt);
+  lastPoll = Date.now();
+  try {
+   const r = await fetch(`${url}/json?poll=1&since=${lastT ? lastT - 60 : 'all'}`, {cache: 'no-store'});
+   if (r.ok) {
+    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { take(JSON.parse(line)); } catch (_) {} }
+    T.polled = Date.now();
+    T.synced = true;
+   }
+  } catch (_) {}
+  polling = false;
+  state();
+  onState();
+  sched();
+ }
+ // flux ouvert mais muet (téléphone verrouillé, Wi-Fi changé) : on se reconnecte
+ setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); state(); }, 15000);
+ addEventListener('online', () => { tries = 0; connect(); poll(); });
+ // retour sur la page après un moment : on rattrape tout de suite ce qui s’est passé
+ document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastSSE > 50000) { tries = 0; connect(); poll(); } });
+ connect();
+ if (first) poll();
+ return T;
+}
 
-/* ---------- lire une commande reçue ---------- */
-function parse(ev) {
+// messages à envoyer : ils partent dans l’ordre et réessaient tout seuls ; gardés sur l’appareil si on recharge la page
+function boite(key, topic, onChange = () => {}) {
+ let q = [], busy = false, wake = null;
+ try { const j = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(j)) q = j.filter(x => typeof x === 'string').slice(-50); } catch (_) {}
+ const save = () => { try { localStorage.setItem(key, JSON.stringify(q)); } catch (_) {} };
+ const B = {err: false, items: () => q.slice()};
+ async function flush() {
+  if (busy) { if (wake) wake(); return; }
+  busy = true;
+  for (let n = 0; q.length;) {
+   let st = 0;
+   const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
+   try { st = (await fetch(`${NTFY}/${topic}`, {method: 'POST', body: q[0], signal: c.signal})).status; } catch (_) {}
+   clearTimeout(tm);
+   // envoyé, ou refusé pour de bon (message invalide) : au suivant
+   if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) { q.shift(); save(); n = 0; B.err = false; onChange(); continue; }
+   B.err = true;
+   onChange();
+   await new Promise(r => { wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
+   wake = null;
+  }
+  busy = false;
+  B.err = false;
+  onChange();
+ }
+ B.push = o => { q.push(JSON.stringify(o)); save(); onChange(); flush(); };
+ B.flush = flush;
+ addEventListener('online', () => { if (wake) wake(); else flush(); });
+ if (q.length) setTimeout(flush, 400);
+ return B;
+}
+
+// une commande reçue de ntfy.sh, vérifiée et recalculée (écran pro et admin) ; r : bon de réduction gagné au ticket à gratter
+function parseOrder(ev) {
  let o;
  try { o = JSON.parse(ev.message); } catch (_) { return null; }
  if (!o || o.v !== 1 || typeof o.p !== 'string') return null;
@@ -587,18 +848,46 @@ function parse(ev) {
   return p && {t: a[0], p, q: clampI(a[2], 1, 99)};
  }).filter(Boolean);
  if (!pizzas.length && !extras.length) return null;
- const fee = mode === 'livraison' ? FEE : 0;
+ const fee = mode === 'livraison' ? FEE : 0, key = typeof o.k === 'string' && RE_ID.test(o.k) ? o.k : '';
+ const brut = pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee;
+ const bon = typeof o.r === 'string' && RE_ID.test(o.r) && o.r !== key && lotDe(o.r) === 'reduc' ? o.r : '';
  return {
-  id, num, mode, fee, pizzas, extras,
-  key: typeof o.k === 'string' && /^[0-9A-Za-z]{4,16}$/.test(o.k) ? o.k : '',
+  id, num, mode, fee, pizzas, extras, key, bon, brut,
+  lot: key ? lotDe(key) : 'rien',
   time: +ev.time || 0,
   prenom: o.p.trim().slice(0, 24) || 'Sans prénom',
   lieu: adresse(o.q),
   h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : '',
   pay: o.y === 'l' ? 'ligne' : 'place',
-  total: pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee
+  total: Math.max(0, brut - (bon ? REMISE : 0))
  };
 }
+// un bon ne sert qu’une fois : la 1re commande du fil qui l’utilise a la réduction, pas les suivantes
+function useBon(o, used) {
+ if (!o.bon) return;
+ if (used.has(o.bon)) { o.bon = ''; o.total = o.brut; } else used.add(o.bon);
+}
+// ce que coûtent les tickets à gratter à Esma : les tiramisus offerts et les bons de réduction utilisés
+function coutTickets(orders) {
+ const r = {dessert: 0, reduc: 0, bisou: 0, cout: 0};
+ for (const o of orders) {
+  if (o.lot === 'dessert' || o.lot === 'bisou') r[o.lot]++;
+  if (o.bon) r.reduc++;
+ }
+ r.cout = r.dessert * LOTS.dessert.cout + r.reduc * REMISE;
+ return r;
+}
+
+
+/* ---------- écran pro : état ---------- */
+// vue, prête, retirée, écran vidé : tout ça vient du fil ntfy.sh, le même pour tous les écrans (voir « synchronisation »)
+// cet appareil ne garde que son réglage du son
+const LSK = 'esmama-pro:' + TOPIC;
+const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), clear: 0, sound: true, max: 0};
+try { S.sound = JSON.parse(localStorage.getItem(LSK) || '{}').sound !== false; } catch (_) {}
+const save = () => { try { localStorage.setItem(LSK, JSON.stringify({sound: S.sound})); } catch (_) {} };
+const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
+const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /* ---------- affichage ---------- */
 const visible = () => [...S.orders.values()].filter(o => o.seq > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
@@ -618,6 +907,7 @@ function draw() {
  $('#ca').textContent = eur(list.reduce((s, o) => s + o.total, 0));
  const fresh = list.filter(o => !S.seen.has(o.id)).length;
  document.title = `${fresh ? `(${fresh}) ` : ''}Commandes · Pizzeria della Esma’Ma`;
+ drawLive();
  if (had) { const c = $(`.card[data-id="${CSS.escape(had)}"]`); if (c) c.focus({preventScroll: true}); }
  if (curId && !$('#det').hidden) {
   const o = S.orders.get(curId);
@@ -639,10 +929,11 @@ function detail(o) {
  const when = o.h ? ` · ${o.mode === 'livraison' ? 'livrée' : 'prête'} vers ${o.h}` : '';
  return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
 <div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
-<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.lieu)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
+<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.lieu)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}${o.lot !== 'rien' ? `<li class="lot ${o.lot}">Ticket à gratter : ${LOTS[o.lot].court}${o.lot === 'dessert' ? ', à donner avec la commande' : ''}</li>` : ''}</ul>
 ${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div>${p.cfg.ec ? '<span class="ec">Esma’s Choice</span>' : ''}<h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
 ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
+${o.bon ? `<p class="fee"><span>Bon gagné au ticket à gratter</span><b>− ${eur(REMISE)}</b></p>` : ''}
 <p class="ttl"><span>Total</span><span>${eur(o.total)}</span></p>
 <div class="ft"><button class="b ${rd ? '' : 'red'}" type="button" data-ready>${rd ? 'Remettre en préparation' : 'Marquer comme prête'}</button><button class="lnk" type="button" data-hide>Retirer de l’écran</button></div>`;
 }
@@ -679,6 +970,106 @@ function notify(arr) {
  for (const x of arr) { const c = $(`.card[data-id="${CSS.escape(x.id)}"]`); if (c) c.classList.add('pulse'); }
  ding();
 }
+
+/* ---------- la classe en direct : attente, sondages, grève d’Axelle, mini-jeu (fil LIVE) ---------- */
+const F = makeFil();
+let skew = 0, synced = false, rushSid = null, hideKey = '', evtKey = '', evtHTML = '', bilHTML0 = '';
+const now = () => Date.now() / 1000 + skew;
+const liveOut = boite(LSK + ':live', LIVE, () => setSt());
+const PANCARTE = `<svg class="pc" viewBox="0 0 120 120" aria-hidden="true"><path d="M56 58h8v56h-8z" fill="#B07A3E" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><g transform="rotate(-5 60 36)"><rect x="8" y="8" width="104" height="56" rx="7" fill="#fff" stroke="${K}" stroke-width="4"/><text x="60" y="47" text-anchor="middle" font-family="Hand, cursive" font-size="31" fill="#D7311F">GRÈVE !</text></g></svg>`;
+// les commandes de la séance (depuis la dernière « nouvelle séance » de l’admin)
+const seance = () => [...S.orders.values()].filter(o => o.time >= F.t);
+// attente estimée : 5 min, plus le temps de chaque pizza pas encore prête (4 min avec 1 pizzaïola et 1 four, 2 min 30 après le rush)
+function attente() {
+ const t = now(), c = F.combo(t), pz = visible().filter(o => !S.ready.has(o.id)).reduce((s, o) => s + o.pizzas.length + o.extras.reduce((n, e) => n + (e.p.pizza ? e.q : 0), 0), 0);
+ return {g: F.greve(t), c, pz, min: Math.round(5 + pz * c.min)};
+}
+const cd = until => `<b data-until="${until}"></b>`;
+function bilan() {
+ const t = now(), a = attente(), out = [];
+ if (a.g) out.push(`<span class="chip gv">Grève d’Axelle : cuisine fermée ${cd(a.g.until)}</span>`);
+ else out.push(`<span class="chip ${a.min < 20 ? 'w1' : a.min < 40 ? 'w2' : 'w3'}">Attente : <b>${a.min} min</b></span>`);
+ out.push(`<span class="chip">${a.c.pizzaiolas} pizzaïola${a.c.pizzaiolas > 1 ? 's' : ''} · ${a.c.fours} four${a.c.fours > 1 ? 's' : ''}</span>`);
+ const r = F.last('rush', t), x = F.last('axelle', t), tk = coutTickets(seance());
+ if (r) { const o = SONDAGES.rush.opts[F.res(r).win]; out.push(`<span class="chip cost">${o.l === 'A' ? '2e four' : '2e pizzaïola'} : <b>− ${euros(o.cout)}</b> ${o.quand}</span>`); }
+ if (x) { const o = SONDAGES.axelle.opts[F.res(x).win]; if (o.plus) out.push(`<span class="chip cost">Augmentation d’Axelle : <b>− ${euros(o.plus)}</b> par mois</span>`); }
+ if (tk.cout) out.push(`<span class="chip cost">Tickets à gratter : <b>− ${eur(tk.cout)}</b></span>`);
+ return out.join('');
+}
+// le grand panneau pour la classe : un vote en cours ou son résultat, ou le mini-jeu et son classement
+function evtState() {
+ const t = now(), p = F.cur(), gm = F.game(t);
+ let a = null;
+ if (p && (t < p.end + 40 || (p.k === 'axelle' && F.greve(t)))) a = {k: 'p', p, id: p.i, phase: t < p.end ? 'open' : 'res', t0: p.t0};
+ if (gm && t < gm.end + 120 && (!a || gm.g.t0 >= a.t0)) a = {k: 'g', gm, id: gm.g.i, phase: gm.phase, t0: gm.g.t0};
+ return a;
+}
+function pollHTML(p, open) {
+ const D = SONDAGES[p.k], r = F.res(p);
+ const opts = D.opts.map((o, k) => `<li class="${!open && k === r.win ? 'win' : ''}"><span class="L">${o.l}</span><div class="o"><b>${esc(o.nom)}</b>${o.cout ? `<small>− ${euros(o.cout)}, ${o.quand} · du ${o.fac}</small>` : ''}<span class="gauge"><i style="width:${r.tot ? Math.round(r.n[k] / r.tot * 100) : 0}%"></i></span></div><span class="cnt">${r.n[k]}</span></li>`).join('');
+ const lettres = D.opts.map(o => o.l).join(', ').replace(/, (\w)$/, ' ou $1');
+ return `<button class="x" type="button" data-ex aria-label="Masquer">✕</button>${open ? `<p class="kick">Sondage en direct · fin du vote dans ${cd(p.end)}</p>` : '<p class="kick">Résultat du vote</p>'}<h2 id="eT">${esc(D.titre)}</h2>${open ? `<p class="q">${esc(D.q)}</p>` : ''}<ul class="opts">${opts}</ul>${open ? `<p class="efoot"><b class="tot">${r.tot}</b> <span class="vw">vote${r.tot > 1 ? 's' : ''}</span> · Le sondage est apparu sur vos téléphones : votez ${lettres} !</p>` : resHTML(p, r)}`;
+}
+function resHTML(p, r) {
+ const w = r.win, o = SONDAGES[p.k].opts[w], t = now(), how = !r.tot ? 'Personne n’a voté : Esma a tiré au sort. ' : r.tie ? 'Égalité : Esma a tiré au sort. ' : '';
+ let big, more;
+ if (p.k === 'rush') {
+  big = w === 0 ? `Esma achète un 2e four : <b>− ${euros(o.cout)}</b>, une seule fois.` : `Esma embauche une 2e pizzaïola : <b>− ${euros(o.cout)}</b> par mois.`;
+  more = w === 0
+   ? ['Un four, c’est du capital : la pizzeria devient un peu plus capitalistique.', 'Attente par pizza : 4 min → 2 min 30. Mais Axelle reste seule pour préparer : il faut aussi du travail.', 'Le four se paie une fois et sert des années. Un salaire, lui, se paie tous les mois.']
+   : ['Une pizzaïola, c’est du travail : la pizzeria reste faiblement capitalistique, comme votre concept.', 'Attente par pizza : 4 min → 2 min 30. Mais il n’y a toujours qu’un four pour Maëlle : il faut aussi du capital.', 'Un salaire se paie tous les mois. Un four, lui, se paie une fois et sert des années.'];
+ } else if (w === 0) {
+  const g = F.greve(t);
+  big = `Axelle n’a rien eu : elle fait grève ! ${g ? `Cuisine fermée encore ${cd(g.until)}` : 'La grève est finie.'}`;
+  more = ['Sans pizzaïola, pas de pizzas : plus personne ne peut commander.', 'Esma garde ses profits… mais elle perd des ventes.'];
+ } else {
+  big = `Axelle gagne <b>${euros(o.plus)}</b> de plus par mois.`;
+  more = [`Pour Esma : ${euros(o.plus)} de profit en moins chaque mois… ou une pizza plus chère d’environ ${eur(o.plus / PIZZAS_MOIS)} (pour ${PIZZAS_MOIS} pizzas vendues par mois).`, 'C’est le partage de la valeur ajoutée : plus pour les salaires, moins pour les profits.'];
+ }
+ return `<div class="res">${p.k === 'axelle' && w === 0 ? PANCARTE : ''}<p class="big">${how ? `<span class="how">${how}</span>` : ''}${big}</p>${more.map(m => `<p>${m}</p>`).join('')}</div>`;
+}
+function gameHTML(gm) {
+ const top = F.top(gm.g).slice(0, 10), ph = gm.phase;
+ const head = ph === 'prep' ? `<p class="kick">Mini-jeu · ça commence dans ${cd(Math.min(gm.g.t0 + JEU.prep, gm.end))}</p>` : ph === 'play' ? `<p class="kick">Mini-jeu en cours · encore ${cd(gm.end)}</p>` : '<p class="kick">Mini-jeu terminé</p>';
+ const lst = top.length ? `<ol class="board">${top.map((x, k) => `<li class="${k < 3 ? 'm' + (k + 1) : ''}"><span class="rk">${k + 1}</span><span class="nm">${esc(x.n)}</span><span class="sc">${x.s}</span></li>`).join('')}</ol>` : `<p class="efoot">${ph === 'end' ? 'Les scores arrivent…' : 'Le jeu s’est lancé sur vos téléphones et vos ordis : les scores s’affichent ici à la fin de chaque partie.'}</p>`;
+ return `<button class="x" type="button" data-ex aria-label="Masquer">✕</button>${head}<h2 id="eT">La tournée de Benjamin</h2><p class="q">Livrez un max de pizzas dans Strasbourg en ${JEU.d} secondes !</p>${lst}`;
+}
+// les comptes à rebours se mettent à jour chaque seconde, sans redessiner le reste
+function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t); }
+function drawLive() {
+ const b = bilan();
+ if (b !== bilHTML0) $('#bil').innerHTML = bilHTML0 = b;
+ const a = evtState(), key = a ? `${a.k}:${a.id}:${a.phase}` : '', box = $('#evt');
+ if (!a || key === hideKey) { box.hidden = true; evtKey = key; evtHTML = ''; tickCd(); return; }
+ if (key !== evtKey && a.k === 'p' && a.phase === 'open') ding();
+ const h = a.k === 'p' ? pollHTML(a.p, a.phase === 'open') : gameHTML(a.gm);
+ if (h !== evtHTML) {
+  // pendant le vote, on change juste les chiffres : les jauges glissent au lieu de sauter
+  const li = $$('#evtP .opts li');
+  if (key === evtKey && a.k === 'p' && a.phase === 'open' && li.length) {
+   const r = F.res(a.p);
+   li.forEach((el, k) => { $('.cnt', el).textContent = r.n[k]; $('.gauge i', el).style.width = (r.tot ? Math.round(r.n[k] / r.tot * 100) : 0) + '%'; });
+   $('#evtP .tot').textContent = r.tot;
+   $('#evtP .vw').textContent = r.tot > 1 ? 'votes' : 'vote';
+  } else $('#evtP').innerHTML = h;
+  evtHTML = h;
+ }
+ evtKey = key;
+ box.hidden = false;
+ tickCd();
+}
+// 10e commande de la séance : le sondage du rush part tout seul (une fois par séance, depuis l’écran pro ou l’admin)
+function autoRush() {
+ const t = now(), gm = F.game(t);
+ // pendant une partie du mini-jeu, il attend la fin
+ if (!synced || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
+ if (seance().length < RUSH_AT) return;
+ rushSid = F.sid;
+ liveOut.push({v: 1, e: 'p', k: 'rush', i: rid(8)});
+}
+setInterval(() => { drawLive(); autoRush(); }, 1000);
+// la place prise par le panneau en bas du téléphone : on peut faire défiler les commandes jusqu’au-dessus
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--evtH', $('#evt').hidden ? '0px' : $('#evtP').offsetHeight + 16 + 'px')).observe($('#evtP'));
 
 /* ---------- synchronisation : chaque geste part dans le même fil que les commandes ---------- */
 // tous les écrans ouverts le reçoivent en direct, et le rejouent dans l’ordre quand on recharge la page
@@ -751,19 +1142,22 @@ async function flush() {
 /* ---------- réception : flux en direct de ntfy.sh, avec un relevé de secours ---------- */
 let base = null, news = [], ft = 0, lastT = 0, seq = 0;
 // skip : messages déjà traités (gestes, doublons, messages illisibles), pour ne jamais les rejouer deux fois
-const keys = new Set(), skip = new Set();
-const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } }, 40); };
+const keys = new Set(), skip = new Set(), bons = new Set();
+const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } autoRush(); }, 40); };
 function handle(ev) {
  if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
  const id = String(ev.id);
  if (S.orders.has(id) || skip.has(id)) return;
  if (+ev.time > lastT) lastT = +ev.time;
+ // fil LIVE (sondages, grève, mini-jeu) : arrive dans la même connexion que les commandes
+ if (ev.topic === LIVE) { skip.add(id); if (F.add(ev)) later(); return; }
  const a = parseAct(ev);
  if (a) { skip.add(id); applyAct(a, seq); later(); return; }
- const o = parse(ev);
+ const o = parseOrder(ev);
  if (!o) { skip.add(id); return; }
  // une commande renvoyée par un téléphone (réseau capricieux) garde la même clé : on ne l’affiche qu’une fois
  if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.add(o.key); }
+ useBon(o, bons);
  o.seq = ++seq;
  S.orders.set(id, o);
  const live = base != null && o.time >= base && o.seq > S.clear && !S.hidden.has(id);
@@ -775,7 +1169,7 @@ let es = null, tries = 0, rt = 0, pt = 0, lastSSE = 0, lastPoll = 0, pollOK = fa
 // le flux est « vivant » s’il a parlé depuis moins d’une minute (ntfy.sh envoie un keepalive toutes les 45 s)
 const sseOK = () => es && es.readyState === 1 && Date.now() - lastSSE < 60000;
 function setSt() {
- const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait', w = sendErr && outbox.length > 0;
+ const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait', w = (sendErr && outbox.length > 0) || liveOut.err;
  $('#live').className = 'live ' + (w && k === 'ok' ? 'wait' : k);
  $('#st').textContent = k === 'off' ? 'Hors ligne, nouvel essai…' : w ? 'Envoi en attente…' : k === 'ok' ? 'En direct' : 'Connexion…';
 }
@@ -783,16 +1177,16 @@ function connect() {
  clearTimeout(rt);
  if (es) es.close();
  lastSSE = 0;
- es = new EventSource(`${NTFY}/${TOPIC}/sse?since=all`);
+ es = new EventSource(`${NTFY}/${TOPIC},${LIVE}/sse?since=all`);
  setSt();
  es.onopen = () => {
   tries = 0;
   setSt();
-  setTimeout(() => { if (base == null) base = S.max + 1; }, 3000);
+  setTimeout(() => { if (base == null) base = S.max + 1; synced = true; }, 3000);
  };
  // à la connexion, ntfy.sh envoie « open » avec son heure : tout ce qui arrive après est une nouvelle commande
- es.addEventListener('open', e => { if (!e.data) return; lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (base == null && d.time) base = d.time; } catch (_) {} });
- es.addEventListener('keepalive', () => { lastSSE = Date.now(); });
+ es.addEventListener('open', e => { if (!e.data) return; lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (d.time) skew = d.time + .5 - Date.now() / 1000; if (base == null && d.time) base = d.time; } catch (_) {} });
+ es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (d.time) skew = d.time + .5 - Date.now() / 1000; } catch (_) {} });
  es.onmessage = e => { lastSSE = Date.now(); try { handle(JSON.parse(e.data)); } catch (_) {} };
  es.onerror = () => {
   if (es.readyState === 2) { failed = true; rt = setTimeout(connect, Math.min(30000, 2000 * 2 ** tries++)); }
@@ -809,11 +1203,12 @@ async function poll() {
  lastPoll = Date.now();
  let wait = 8000;
  try {
-  const r = await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=${lastT ? lastT - 120 : 'all'}`, {cache: 'no-store'});
+  const r = await fetch(`${NTFY}/${TOPIC},${LIVE}/json?poll=1&since=${lastT ? lastT - 120 : 'all'}`, {cache: 'no-store'});
   pollOK = r.ok || r.status === 429;
   if (r.ok) {
    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { handle(JSON.parse(line)); } catch (_) {} }
    if (base == null) base = S.max + 1;
+   synced = true;
   } else if (r.status === 429) wait = 20000;
  } catch (_) { pollOK = false; }
  if (!pollOK) failed = true;
@@ -895,6 +1290,7 @@ document.addEventListener('click', e => {
   try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (_) {}
  }
  else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => act({a: 'c'}));
+ else if (t.hasAttribute('data-ex')) { hideKey = evtKey; drawLive(); }
 });
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.ov').some(el => !el.hidden)) closeOv(); });
