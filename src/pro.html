@@ -225,7 +225,7 @@ function parse(ev) {
   key: typeof o.k === 'string' && /^[0-9A-Za-z]{4,16}$/.test(o.k) ? o.k : '',
   time: +ev.time || 0,
   prenom: o.p.trim().slice(0, 24) || 'Sans prénom',
-  quartier: QUARTIERS.includes(o.q) ? o.q : 'quartier inconnu',
+  lieu: adresse(o.q),
   h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : '',
   pay: o.y === 'l' ? 'ligne' : 'place',
   total: pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee
@@ -238,7 +238,7 @@ const items = o => o.pizzas.length + o.extras.reduce((s, e) => s + e.q, 0);
 function card(o) {
  const st = S.ready.has(o.id) ? 'ready' : S.seen.has(o.id) ? '' : 'new', n = items(o);
  const pic = o.pizzas.length ? pizzaSVG(o.pizzas[0].cfg) : prodPic(o.extras[0].t, o.extras[0].p);
- return `<li><button type="button" class="card ${st}" data-id="${esc(o.id)}" aria-label="Commande de ${esc(o.prenom)}, numéro ${o.num}${st === 'new' ? ', nouvelle' : st === 'ready' ? ', prête' : ''}">${st === 'new' ? '<span class="tag n">Nouvelle</span>' : st === 'ready' ? '<span class="tag r">Prête</span>' : ''}<span class="pic">${pic}</span><span class="who">${esc(o.prenom)}</span><span class="meta">n° ${o.num} · ${hm(o.time)}</span><span class="meta2">${o.mode === 'livraison' ? 'Livraison · ' + esc(o.quartier) : 'À emporter'} · ${n} article${n > 1 ? 's' : ''}</span><span class="tot">${eur(o.total)}</span></button></li>`;
+ return `<li><button type="button" class="card ${st}" data-id="${esc(o.id)}" aria-label="Commande de ${esc(o.prenom)}, numéro ${o.num}${st === 'new' ? ', nouvelle' : st === 'ready' ? ', prête' : ''}">${st === 'new' ? '<span class="tag n">Nouvelle</span>' : st === 'ready' ? '<span class="tag r">Prête</span>' : ''}<span class="pic">${pic}</span><span class="who">${esc(o.prenom)}</span><span class="meta">n° ${o.num} · ${hm(o.time)}</span><span class="meta2">${o.mode === 'livraison' ? 'Livraison · ' + esc(o.lieu) : 'À emporter'} · ${n} article${n > 1 ? 's' : ''}</span><span class="tot">${eur(o.total)}</span></button></li>`;
 }
 function draw() {
  const list = visible(), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
@@ -259,7 +259,7 @@ function detail(o) {
  const when = o.h ? ` · ${o.mode === 'livraison' ? 'livrée' : 'prête'} vers ${o.h}` : '';
  return `<button class="x" type="button" data-x aria-label="Fermer">✕</button>
 <div class="dh"><h2 id="dT">${esc(o.prenom)}</h2><span class="num">n° ${o.num}</span></div>
-<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.quartier)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
+<ul class="chips"><li>Reçue à ${hm(o.time)}</li><li>${o.mode === 'livraison' ? `Livraison · ${esc(o.lieu)}` : 'À emporter'}${when}</li><li>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'}</li>${rd ? '<li class="okc">Prête</li>' : ''}</ul>
 ${o.pizzas.map((p, i) => `<section class="dp"><div>${pizzaSVG(p.cfg, {label: `Pizza ${i + 1} de ${o.prenom}, telle qu’elle a été dessinée`})}</div><div>${p.cfg.ec ? '<span class="ec">Esma’s Choice</span>' : ''}<h3>${esc(p.c.lines[0].l)}</h3><ul class="ln">${p.c.lines.slice(1).map(l => `<li><span>${esc(l.l)}</span><span>${lineV(l)}</span></li>`).join('') || '<li><span>Sans garniture</span><span></span></li>'}</ul><p class="pzt">${o.pizzas.length > 1 ? `Pizza ${i + 1} : ` : 'Pizza : '}${eur(p.c.total)}</p></div></section>`).join('')}
 ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)}<span>${e.q} × ${esc(e.p.nom)}</span><b>${eur(e.p.prix * e.q)}</b></li>`).join('')}</ul>` : ''}
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}

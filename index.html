@@ -346,13 +346,15 @@ p{margin:0}
 .trk h3{font-size:30px}
 .trs{margin:6px 0 10px;font-weight:600;min-height:3em}
 .trs b{color:var(--red)}
+.trs b.ok{color:var(--ok)}
 .trm{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#F1DEB8}
 .trm svg{display:block;width:100%;height:auto}
 .trm .ml{font:700 11px var(--ui);fill:var(--ink);stroke:#FFFBF0;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
 .trm .mq{font:700 13px var(--ui);fill:var(--ink);stroke:none}
 .trm .mp{font-family:var(--hand);font-size:44px;fill:#D7311F;stroke:none}
-#trLost{display:none}
-#trLost.on{display:inline;transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,.9,.3,1.3) both}
+.trm .mp.ok{fill:#1E8A3C}
+#trStamp{display:none}
+#trStamp.on{display:inline;transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes stamp{from{transform:scale(2.6);opacity:0}to{transform:scale(1);opacity:1}}
 .trk .btn{margin-top:12px}
 .snt{display:flex;align-items:center;gap:8px;font-weight:600}
@@ -898,7 +900,16 @@ const iconDefs = () => Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}
 
 /* ---------- commandes envoyées à l’écran pro, via ntfy.sh ---------- */
 const NTFY = 'https://ntfy.sh', TOPIC = 'esmama-2sf0rex0nn5bbk';
-const QUARTIERS = ['Centre-ville', 'Krutenau', 'Esplanade', 'Neudorf', 'Gare', 'Orangerie', 'Robertsau', 'Cronenbourg', 'Koenigshoffen', 'Montagne-Verte', 'Meinau', 'Neuhof'];
+// où livrer : une adresse précise (c: 1), Benjamin la trouve tout de suite ; une indication vague (c: 0), il se perd
+const LIEUX = [
+ {n: 'Place Kléber', c: 1}, {n: 'Gare centrale', c: 1}, {n: 'Petite France, place Benjamin-Zix', c: 1}, {n: 'Place des Halles', c: 1},
+ {n: 'Parlement européen', c: 1}, {n: 'Parc de l’Orangerie', c: 1}, {n: 'Campus de l’Esplanade', c: 1}, {n: 'Stade de la Meinau', c: 1},
+ {n: 'Chez moi', c: 0}, {n: 'À côté du tram', c: 0}, {n: 'Derrière l’église', c: 0}, {n: 'En face de la boulangerie', c: 0},
+ {n: 'Près du pont', c: 0}, {n: 'Le grand immeuble gris', c: 0}, {n: 'Quelque part à Neudorf', c: 0}, {n: 'Tu peux pas te tromper', c: 0}
+];
+const lieuDe = n => LIEUX.find(l => l.n === n) || null;
+// une indication vague s’écrit entre guillemets : « Chez moi »
+const adresse = n => { const l = lieuDe(n); return !l ? 'adresse inconnue' : l.c ? l.n : `«\u00a0${l.n}\u00a0»`; };
 const B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const e62 = (n, w) => { let s = ''; for (let i = 0; i < w; i++) { s = B62[n % 62] + s; n = Math.floor(n / 62); } return s; };
 const d62 = s => { let n = 0; for (const c of s) { const v = B62.indexOf(c); if (v < 0) return NaN; n = n * 62 + v; } return n; };
@@ -946,7 +957,7 @@ const MSG = {
 };
 const MAXP = 160;
 const fresh = (forme = 'ronde') => ({forme, pate: 'cl', base: 'tomate', pieces: [], asked: false});
-const CO0 = {s: 'cart', mode: 'emporter', pay: 'ligne', prenom: '', quartier: QUARTIERS[0], heure: 'asap', done: null};
+const CO0 = {s: 'cart', mode: 'emporter', pay: 'ligne', prenom: '', lieu: LIEUX[0].n, heure: 'asap', done: null};
 let pz = fresh(), step = 0, stab = 'spec', hist = [], cart = [], co = {...CO0};
 const pop = new Set();
 const bb = $('#bb'), bw = $('#bw'), ghost = $('#ghost');
@@ -1323,7 +1334,7 @@ function drawDrawer() {
   h = 'Récupération';
   b = `<div class="ch" role="radiogroup" aria-label="Mode de récupération"><label class="op"><input type="radio" name="mode" value="emporter" ${co.mode === 'emporter' ? 'checked' : ''}><span><b>À emporter</b>, gratuit<br><span class="note">Prête en 20 min environ, place de l’Homme-de-Fer</span></span></label><label class="op"><input type="radio" name="mode" value="livraison" ${co.mode === 'livraison' ? 'checked' : ''}><span><b>Livraison</b>, ${eur(FEE)}<br><span class="note">Livrée en 40 min environ</span></span></label></div>
   <div class="fld"><label for="fPrenom">Ton prénom (ou un surnom)</label><input id="fPrenom" autocomplete="given-name" maxlength="20" value="${esc(co.prenom)}"></div>
-  ${co.mode === 'livraison' ? `<div class="fld"><label for="fQ">Quartier de livraison (Strasbourg)</label><select id="fQ">${QUARTIERS.map(q => `<option ${co.quartier === q ? 'selected' : ''}>${q}</option>`).join('')}</select></div>` : `<div class="fld"><label for="fH">Heure de retrait</label><select id="fH">${slots().map(([v, l]) => `<option value="${v}" ${co.heure === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`}
+  ${co.mode === 'livraison' ? `<div class="fld"><label for="fQ">Adresse de livraison (Strasbourg)</label><select id="fQ" aria-describedby="fQn">${[[1, 'Adresses précises'], [0, 'Indications vagues']].map(([c, g]) => `<optgroup label="${g}">${LIEUX.filter(l => l.c === c).map(l => `<option ${co.lieu === l.n ? 'selected' : ''}>${esc(l.n)}</option>`).join('')}</optgroup>`).join('')}</select><span class="note" id="fQn">Adresse précise : Benjamin trouve tout de suite. Indication vague : bonne chance…</span></div>` : `<div class="fld"><label for="fH">Heure de retrait</label><select id="fH">${slots().map(([v, l]) => `<option value="${v}" ${co.heure === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`}
   <p class="note">Démo en classe : ta commande s’affiche sur l’écran de la pizzeria. Mets juste ton prénom ou un surnom.</p>`;
   f = `${totals}<div class="rw2"><button type="button" class="btn alt" data-go="cart">Retour</button><button type="button" class="btn" data-go="pay">Continuer</button></div>`;
  } else if (co.s === 'pay') {
@@ -1334,7 +1345,7 @@ function drawDrawer() {
  } else {
   const o = co.done;
   h = 'Commande validée';
-  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b>${o.mode === 'livraison' ? 'Livrée vers ' : 'Prête vers '}${o.time}</b><br>${o.mode === 'livraison' ? 'Quartier ' + esc(o.quartier) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div>${o.mode === 'livraison' ? `<section class="trk" aria-labelledby="trT"><h3 id="trT">Suis Benjamin en direct</h3><p class="trs" id="trS" aria-live="polite">Benjamin met son casque…</p><div class="trm" id="trMap">${mapSVG(o.quartier)}</div><button type="button" class="btn alt sm" data-go="track" id="trAgain" hidden>Revoir le trajet</button></section>` : ''}<p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
+  b = `<div class="tk"><p>Merci ${esc(o.prenom)} !</p><p>Ta commande</p><p class="num"><small>n°</small>${o.num}</p><p><b id="tkWhen">${o.mode !== 'livraison' ? 'Prête vers ' + o.time : o.dl ? `Livrée à ${o.dl} !` : 'Livrée vers ' + o.time}</b><br>${o.mode === 'livraison' ? 'Adresse : ' + esc(adresse(o.lieu)) : 'Place de l’Homme-de-Fer, Strasbourg'}</p><p>${o.pay === 'ligne' ? 'Payée en ligne (simulation)' : o.mode === 'livraison' ? 'À payer à la livraison' : 'À payer au retrait'} · <b>${eur(o.total)}</b></p><ul>${o.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div id="tkSt" aria-live="polite">${stHTML(o)}</div>${o.mode === 'livraison' ? `<section class="trk" aria-labelledby="trT"><h3 id="trT">Suis Benjamin en direct</h3><p class="trs" id="trS" aria-live="polite">Benjamin met son casque…</p><div class="trm" id="trMap">${mapSVG(o)}</div><button type="button" class="btn alt sm" data-go="track" id="trAgain" hidden>Revoir le trajet</button></section>` : ''}<p class="note">C’est une démo : aucune pizza ne sera vraiment préparée.</p>`;
   f = '<button type="button" class="btn full" data-go="new">Nouvelle commande</button>';
  }
  $('#pn').innerHTML = `<div class="dh"><h2 id="dwT">${h}</h2><button type="button" class="x" data-close aria-label="Fermer le panier">✕</button></div><div class="db">${b}</div>${f ? `<div class="df">${f}</div>` : ''}`;
@@ -1354,7 +1365,7 @@ function confirmOrder() {
  const fee = co.mode === 'livraison' ? FEE : 0;
  let time = co.heure;
  if (co.mode === 'livraison' || co.heure === 'asap') { const t = new Date(Date.now() + (co.mode === 'livraison' ? 40 : 20) * 60000); time = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
- co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, quartier: co.quartier, pay: co.pay, total: sub() + fee, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' (Esma’s Choice)' : ''} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
+ co.done = {key: rid(8), num: 100 + Math.floor(Math.random() * 900), prenom: co.prenom.trim().slice(0, 20), mode: co.mode, lieu: co.lieu, pay: co.pay, total: sub() + fee, time, sent: null, lines: cart.map(x => x.t === 'p' ? `Pizza ${FORMES[x.cfg.forme].dans}${esmaOn(x.cfg) ? ' (Esma’s Choice)' : ''} · ${eur(x.total)}` : `${x.q} × ${unit(x).nom} · ${eur(unit(x).prix * x.q)}`)};
  co.done.body = orderBody(co.done);
  co.s = 'ok';
  drawDrawer();
@@ -1367,7 +1378,7 @@ const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B62[
 function orderBody(o) {
  const pz = cart.filter(x => x.t === 'p'), full = pz.map(() => true);
  const base = {v: 1, k: o.key, n: o.num, p: o.prenom, m: o.mode === 'livraison' ? 'l' : 'e', h: o.time, y: o.pay === 'ligne' ? 'l' : 's', x: cart.filter(x => x.t !== 'p').map(x => [x.t, x.k, x.q])};
- if (o.mode === 'livraison') base.q = o.quartier;
+ if (o.mode === 'livraison') base.q = o.lieu;
  for (;;) {
   const body = JSON.stringify({...base, z: pz.map((x, i) => packPizza(x.cfg, full[i]))});
   let big = -1;
@@ -1429,7 +1440,7 @@ $('#pn').addEventListener('input', e => {
 $('#pn').addEventListener('change', e => {
  const t = e.target;
  if (t.id === 'fH') co.heure = t.value;
- if (t.id === 'fQ') co.quartier = t.value;
+ if (t.id === 'fQ') co.lieu = t.value;
  if (t.name === 'mode' || t.name === 'pay') { co[t.name] = t.value; drawDrawer(); $(`#pn input[name="${t.name}"][value="${t.value}"]`).focus(); }
 });
 function openModal() { $('#md').hidden = false; document.body.classList.add('lock'); $('#mdCart').focus(); }
@@ -1461,26 +1472,43 @@ addEventListener('keydown', e => {
  else if (!$('#dw').hidden) closeDrawer();
 });
 
-/* ---------- suivi de livraison : Benjamin tourne 10 secondes dans Strasbourg… et se perd ---------- */
+/* ---------- suivi de livraison : adresse précise, Benjamin livre ; indication vague, il tourne 10 secondes… et se perd ---------- */
 // petit plan : rues verticales et horizontales ; la pizzeria est au carrefour (2, 1), place de l’Homme-de-Fer, sur la Grande Île
 const TX = [30, 90, 150, 210, 270, 330], TY = [30, 85, 140, 195];
-// où se trouve chaque quartier sur le plan (en gros, par rapport au centre)
-const TQ = {'Centre-ville': [186, 116], Krutenau: [312, 176], Esplanade: [346, 150], Neudorf: [236, 214], Gare: [52, 110], Orangerie: [346, 58], Robertsau: [300, 14], Cronenbourg: [56, 14], Koenigshoffen: [14, 158], 'Montagne-Verte': [60, 216], Meinau: [120, 216], Neuhof: [300, 216]};
+// adresses précises : h, la maison sur le plan ; s, l’endroit de la rue où Benjamin s’arrête ; l, l’étiquette (x, y, alignement, texte)
+const TLIEU = {
+ 'Place Kléber': {h: [180, 112], s: [210, 112], l: [180, 131, 'middle', 'Place Kléber']},
+ 'Gare centrale': {h: [60, 104], s: [60, 85], l: [60, 123, 'middle', 'Gare centrale']},
+ 'Petite France, place Benjamin-Zix': {h: [100, 159], s: [100, 140], l: [88, 163, 'end', 'Petite France']},
+ 'Place des Halles': {h: [60, 49], s: [60, 30], l: [60, 68, 'middle', 'Place des Halles']},
+ 'Parlement européen': {h: [262, 49], s: [262, 30], l: [262, 68, 'middle', 'Parlement européen']},
+ 'Parc de l’Orangerie': {h: [338, 104], s: [338, 85], l: [338, 123, 'end', 'Orangerie']},
+ 'Campus de l’Esplanade': {h: [338, 159], s: [338, 140], l: [338, 178, 'end', 'Esplanade']},
+ 'Stade de la Meinau': {h: [180, 214], s: [180, 195], l: [192, 218, 'start', 'Stade de la Meinau']}
+};
+// indication vague : Benjamin part vers un de ces coins du plan, au hasard
+const TFAUX = [[186, 116], [312, 176], [346, 150], [236, 214], [52, 110], [346, 58], [300, 14], [56, 14], [14, 158], [60, 216], [120, 216], [300, 216]];
 // l’Ill fait le tour de la Grande Île, avec le fossé du Faux-Rempart au nord
 const ILL = 'M-6 208C40 197 80 181 115 166C152 150 248 180 286 160C303 150 295 110 292 82C290 55 322 36 366 20';
 const FOSSE = 'M115 166C109 122 110 82 132 64C160 46 238 50 292 82';
 const TMOVE = 9400, TLOST = 10000;
-const vers = q => q === 'Centre-ville' ? 'le centre-ville' : q === 'Gare' ? 'la gare' : q;
+const ease = f => f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2;
 let trRaf = 0, trIO = null;
-function mapSVG(q) {
- const [dx, dy] = TQ[q] || TQ['Centre-ville'];
+function mapSVG(o) {
+ const D = TLIEU[o.lieu];
  const st = TX.map(x => `M${x} -10V240`).join('') + TY.map(y => `M-10 ${y}H370`).join('');
- const la = dx < 50 ? 'start' : dx > 310 ? 'end' : 'middle', ly = dy > 196 ? dy - 15 : dy + 19;
- return `<svg viewBox="0 0 360 230" role="img" aria-label="Plan de Strasbourg : la pizzeria, la cathédrale et ton quartier, ${esc(q)}"><rect width="360" height="230" fill="#F1DEB8"/><g fill="#BFE0A0"><rect x="154" y="-4" width="52" height="30" rx="5"/><rect x="34" y="144" width="52" height="47" rx="5"/><rect x="334" y="34" width="30" height="47" rx="5"/></g><g fill="none" stroke-linecap="round" stroke="#4E95C4"><path d="${ILL}" stroke-width="18"/><path d="${FOSSE}" stroke-width="14"/></g><g fill="none" stroke-linecap="round" stroke="#8FCDEE"><path d="${ILL}" stroke-width="13"/><path d="${FOSSE}" stroke-width="9"/></g><path d="${st}" fill="none" stroke="#CDB386" stroke-width="11"/><path d="${st}" fill="none" stroke="#FFFBF0" stroke-width="7.5"/><g stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M229 126V107H253V126Z" fill="#E9A196"/><path d="M229 107V96H237V107Z" fill="#E9A196"/><path d="M229 96L233 82L237 96Z" fill="#E9A196"/><circle cx="245" cy="114" r="3.4" fill="#FFF1D0"/><path d="M241 126V121Q245 117 249 121V126" fill="#7A3E1C"/></g><path id="trTrail" fill="none" stroke="#D7311F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><g transform="translate(${dx} ${dy})" stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M-8 3V-5L0 -12L8 -5V3Z" fill="#FFD23F"/><path d="M-2.5 3V-2H2.5V3" fill="#fff"/></g><text x="${dx}" y="${ly}" text-anchor="${la}" class="ml">${esc(q)}</text><g transform="translate(150 85)" stroke="${K}" stroke-width="2.2"><path d="M0 0C-4 -7 -10 -12 -10 -19A10 10 0 0 1 10 -19C10 -12 4 -7 0 0Z" fill="#D7311F"/><circle cy="-19" r="4" fill="#FFD23F"/></g><text x="163" y="74" class="ml">Esma’Ma</text><g id="trSc" transform="translate(150 85)"><g id="trFlip">${scooterSVG(false).replace('<svg ', '<svg x="-21" y="-28" width="42" height="34" ')}</g></g><g id="trQ" style="display:none" stroke="${K}" stroke-width="2"><circle r="9" fill="#fff"/><text y="4.5" text-anchor="middle" class="mq">?</text></g><g id="trLost"><g transform="translate(180 112) rotate(-8)"><rect x="-86" y="-30" width="172" height="60" rx="10" fill="#fff" stroke="#D7311F" stroke-width="5"/><text y="15" text-anchor="middle" class="mp">PERDU !</text></g></g></svg>`;
+ const dest = D ? `<g transform="translate(${D.h[0]} ${D.h[1]})" stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M-8 3V-5L0 -12L8 -5V3Z" fill="#FFD23F"/><path d="M-2.5 3V-2H2.5V3" fill="#fff"/></g><text x="${D.l[0]}" y="${D.l[1]}" text-anchor="${D.l[2]}" class="ml">${esc(D.l[3])}</text>` : '';
+ const lab = D ? `le trajet de Benjamin jusqu’à ${o.lieu}` : `Benjamin cherche ${adresse(o.lieu)}`;
+ return `<svg viewBox="0 0 360 230" role="img" aria-label="Plan de Strasbourg : ${esc(lab)}"><rect width="360" height="230" fill="#F1DEB8"/><g fill="#BFE0A0"><rect x="154" y="-4" width="52" height="30" rx="5"/><rect x="34" y="144" width="52" height="47" rx="5"/><rect x="334" y="34" width="30" height="47" rx="5"/></g><g fill="none" stroke-linecap="round" stroke="#4E95C4"><path d="${ILL}" stroke-width="18"/><path d="${FOSSE}" stroke-width="14"/></g><g fill="none" stroke-linecap="round" stroke="#8FCDEE"><path d="${ILL}" stroke-width="13"/><path d="${FOSSE}" stroke-width="9"/></g><path d="${st}" fill="none" stroke="#CDB386" stroke-width="11"/><path d="${st}" fill="none" stroke="#FFFBF0" stroke-width="7.5"/><g stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M229 126V107H253V126Z" fill="#E9A196"/><path d="M229 107V96H237V107Z" fill="#E9A196"/><path d="M229 96L233 82L237 96Z" fill="#E9A196"/><circle cx="245" cy="114" r="3.4" fill="#FFF1D0"/><path d="M241 126V121Q245 117 249 121V126" fill="#7A3E1C"/></g><path id="trTrail" fill="none" stroke="#D7311F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>${dest}<g transform="translate(150 85)" stroke="${K}" stroke-width="2.2"><path d="M0 0C-4 -7 -10 -12 -10 -19A10 10 0 0 1 10 -19C10 -12 4 -7 0 0Z" fill="#D7311F"/><circle cy="-19" r="4" fill="#FFD23F"/></g><text x="163" y="74" class="ml">Esma’Ma</text><g id="trSc" transform="translate(150 85)"><g id="trFlip">${scooterSVG(false).replace('<svg ', '<svg x="-21" y="-28" width="42" height="34" ')}</g></g>${D ? '' : `<g id="trQ" style="display:none" stroke="${K}" stroke-width="2"><circle r="9" fill="#fff"/><text y="4.5" text-anchor="middle" class="mq">?</text></g>`}<g id="trStamp"><g transform="translate(180 112) rotate(-8)"><rect x="-86" y="-30" width="172" height="60" rx="10" fill="#fff" stroke="${D ? '#1E8A3C' : '#D7311F'}" stroke-width="5"/><text y="15" text-anchor="middle" class="mp${D ? ' ok' : ''}">${D ? 'LIVRÉ !' : 'PERDU !'}</text></g></g></svg>`;
 }
-// le trajet : deux rues dans la bonne direction, le tour de la cathédrale (une fois et quart), puis il repart à l’opposé
-function trRoute(q) {
- const d = TQ[q] || TQ['Centre-ville'];
+// adresse précise : le chemin le plus simple, une rue puis l’autre
+function trDirect(D) {
+ const [sx, sy] = D.s, pts = [[150, 85], TY.includes(sy) ? [150, sy] : [sx, 85], [sx, sy]], out = [];
+ for (const p of pts) if (!out.length || p[0] !== out[out.length - 1][0] || p[1] !== out[out.length - 1][1]) out.push(p);
+ return out;
+}
+// indication vague : 2 rues vers un coin au hasard, le tour de la cathédrale, puis il repart dans le mauvais sens
+function trRoute(d) {
  let i = 2, j = 1;
  const pts = [[i, j]], ph = [];
  const go1 = (a, b) => { const ni = i + a, nj = j + b; if ((!a && !b) || ni < 0 || nj < 0 || ni >= TX.length || nj >= TY.length) return false; i = ni; j = nj; pts.push([i, j]); return true; };
@@ -1513,7 +1541,7 @@ function watchTrack() {
  const m = $('#trMap'), o = co.done;
  if (!m || !o) return;
  if (trIO) { trIO.disconnect(); trIO = null; }
- if (o.trk === 'lost') return startTrack(true);
+ if (o.trk === 'end') return startTrack(true);
  if (!('IntersectionObserver' in window)) return startTrack();
  trIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { trIO.disconnect(); trIO = null; startTrack(); } }, {threshold: 0.6});
  trIO.observe(m);
@@ -1522,14 +1550,16 @@ function startTrack(now) {
  const o = co.done, m = $('#trMap');
  if (!o || !m) return;
  cancelAnimationFrame(trRaf);
- const R = trRoute(o.quartier), P = R.pts, acc = [0];
+ const D = TLIEU[o.lieu], R = D ? {pts: trDirect(D), ph: []} : trRoute(TFAUX[Math.floor(Math.random() * TFAUX.length)]), P = R.pts, acc = [0];
  for (let n = 1; n < P.length; n++) acc.push(acc[n - 1] + Math.abs(P[n][0] - P[n - 1][0]) + Math.abs(P[n][1] - P[n - 1][1]));
- const L = acc[acc.length - 1], A = acc[R.ph[0]], B = acc[R.ph[1]];
- const trail = $('#trTrail'), sc = $('#trSc'), fl = $('#trFlip'), lost = $('#trLost'), q = $('#trQ'), st = $('#trS'), again = $('#trAgain');
+ const L = acc[acc.length - 1], A = D ? 0 : acc[R.ph[0]], B = D ? 0 : acc[R.ph[1]];
+ // quand il sait où il va, il roule tout droit : de 3 à 6 secondes selon la distance
+ const T = D ? 1800 + L * 18 : TMOVE, TEND = D ? T + 300 : TLOST;
+ const trail = $('#trTrail'), sc = $('#trSc'), fl = $('#trFlip'), stamp = $('#trStamp'), q = $('#trQ'), st = $('#trS'), again = $('#trAgain');
  trail.setAttribute('d', 'M' + P.map(p => p.join(' ')).join('L'));
  trail.style.strokeDasharray = `${L} ${L}`;
- lost.classList.remove('on');
- q.style.display = 'none';
+ stamp.classList.remove('on');
+ if (q) q.style.display = 'none';
  again.hidden = true;
  o.trk = 'run';
  let face = 1, said = '';
@@ -1547,24 +1577,32 @@ function startTrack(now) {
  };
  const end = () => {
   const [x, y] = place(L);
-  const top = y < 60, qx = top ? (x > 300 ? x - 32 : x + 30) : Math.min(348, Math.max(12, x + 14)), qy = top ? y - 6 : y - 38;
-  q.setAttribute('transform', `translate(${qx.toFixed(1)} ${qy.toFixed(1)})`);
-  q.style.display = '';
-  // le tampon se met dans l’autre moitié du plan, pour ne pas cacher Benjamin et sa bulle
-  lost.firstElementChild.setAttribute('transform', `translate(180 ${y > 85 ? 46 : 160}) rotate(-8)`);
-  lost.classList.add('on');
-  say('<b>Perdu !</b> Benjamin tourne en rond quelque part dans Strasbourg. La prochaine fois, sois clair dans ton adresse !');
+  if (q) {
+   const top = y < 60, qx = top ? (x > 300 ? x - 32 : x + 30) : Math.min(348, Math.max(12, x + 14)), qy = top ? y - 6 : y - 38;
+   q.setAttribute('transform', `translate(${qx.toFixed(1)} ${qy.toFixed(1)})`);
+   q.style.display = '';
+  }
+  // le tampon se met dans l’autre moitié du plan, pour ne pas cacher Benjamin
+  stamp.firstElementChild.setAttribute('transform', `translate(180 ${y > 85 ? 46 : 166}) rotate(-8)`);
+  stamp.classList.add('on');
+  if (D) {
+   if (!o.dl) { const t = new Date(); o.dl = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
+   const w = $('#tkWhen');
+   if (w) w.textContent = `Livrée à ${o.dl} !`;
+   say(`<b class="ok">Livré !</b> Adresse précise : Benjamin a trouvé du premier coup. Bon appétit, ${esc(o.prenom)} !`);
+  } else say(`<b>Perdu !</b> ${esc(adresse(o.lieu))}, ça ne suffit pas : Benjamin tourne en rond dans Strasbourg. Sois précis dans ton adresse !`);
   again.hidden = false;
-  o.trk = 'lost';
+  o.trk = 'end';
  };
  if (now || reduce) return end();
  const t0 = performance.now();
  const frame = t => {
   if (!m.isConnected || co.done !== o) return;
-  const e = t - t0, d = Math.min(1, e / TMOVE) * L;
+  const e = t - t0, f = Math.min(1, e / T), d = (D ? ease(f) : f) * L;
   place(d);
-  say(d < A ? `Benjamin part de la pizzeria, direction ${esc(vers(o.quartier))}…` : d < B ? 'Hmm… pourquoi il fait le tour de la cathédrale ?' : 'Il repart… dans le mauvais sens.');
-  if (e >= TLOST) return end();
+  if (D) say(f < .6 ? `Benjamin part de la pizzeria. Direction : ${esc(o.lieu)}.` : 'Il connaît le chemin, il fonce…');
+  else say(d < A ? `Benjamin part de la pizzeria. Direction : ${esc(adresse(o.lieu))}… c’est où, ça ?` : d < B ? 'Hmm… pourquoi il fait le tour de la cathédrale ?' : 'Il repart… dans le mauvais sens.');
+  if (e >= TEND) return end();
   trRaf = requestAnimationFrame(frame);
  };
  trRaf = requestAnimationFrame(frame);
