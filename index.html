@@ -158,7 +158,10 @@ p{margin:0}
 .stack{display:grid;gap:22px}
 
 /* rubrique équipe */
-.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px;margin:0;padding:34px 0 26px;list-style:none}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin:0;padding:34px 0 26px;list-style:none}
+.team .mb{flex:0 1 calc((100% - 48px) / 3)}
+@media (max-width:899px){.team .mb{flex-basis:calc((100% - 24px) / 2)}}
+@media (max-width:579px){.team .mb{flex-basis:100%}}
 .mb{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:22px 18px 24px;text-align:center}
 .mb .pic{display:grid;place-items:center;width:156px;height:156px;flex:none;border-radius:50%;background:var(--yel2);border:3px solid var(--ink);margin-bottom:4px}
 .mb .pic svg{display:block;width:124px;height:124px}
@@ -384,7 +387,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
    <img class="logo" data-logo alt="Logo de la Pizzeria della Esma’Ma : une pizza en forme de nuage entre deux rubans" width="760" height="731">
    <div>
     <h1>Compose ta pizza toi-même</h1>
-    <p class="lead">Choisis ta pâte et sa forme, ta base, puis glisse tes ingrédients sur la pizza. Nos pizzaïolas la préparent à la main, place de l’Homme-de-Fer à Strasbourg.</p>
+    <p class="lead">Choisis ta pâte et sa forme, ta base, puis glisse tes ingrédients sur la pizza. Notre pizzaïola la prépare à la main, place de l’Homme-de-Fer à Strasbourg.</p>
     <div class="cta"><a class="btn" href="#pizzas">Composer ma pizza</a><a class="btn alt" href="#boissons">Boissons</a><a class="btn alt" href="#desserts">Desserts</a></div>
     <ul class="facts">
      <li><svg class="gf" viewBox="0 0 24 24" aria-hidden="true"><use href="#u-gf"/></svg>Pâte sans gluten au même prix</li>
@@ -415,14 +418,14 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
  <section class="fm band"><div class="wrap in">
   <div>
    <h2>Fait main, du début à la fin</h2>
-   <p>La pâte est pétrie chaque matin, puis étalée à la main dans la forme que tu as choisie. Nos pizzaïolas la garnissent comme sur ton écran, puis la fournière l’enfourne.</p>
+   <p>La pâte est pétrie chaque matin, puis étalée à la main dans la forme que tu as choisie. Notre pizzaïola la garnit comme sur ton écran, puis la fournière l’enfourne.</p>
    <p>Peu de machines, beaucoup de savoir-faire : c’est une combinaison productive faiblement capitalistique. On utilise surtout du travail humain, et très peu de capital technique.</p>
    <p><a class="btn yel" href="#equipe">Rencontre l’équipe</a></p>
   </div>
   <div class="bars">
    <div class="bar"><div class="lb"><span>Travail de l’équipe</span><span>beaucoup</span></div><div class="tr"><div class="fl" style="width:88%"></div></div></div>
    <div class="bar"><div class="lb"><span>Machines</span><span>peu</span></div><div class="tr"><div class="fl" style="width:16%"></div></div></div>
-   <p><b>À la main :</b> pétrir, étaler, garnir, découper, emballer.</p>
+   <p><b>À la main :</b> pétrir, étaler, garnir, découper, emballer, servir.</p>
    <p><b>À la machine :</b> cuire (le four), commander (la borne du comptoir) et livrer (le scooter).</p>
   </div>
  </div></section>
@@ -469,10 +472,11 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
  <div class="vh"><div class="wrap in"><h1 class="rib">Notre équipe</h1><p>Cinq personnes, un seul four : ici, tout est fait à la main.</p></div></div>
  <div class="wrap">
   <ul class="team">
-   <li class="mb"><div class="pic" data-team="mama"></div><h2>Esma</h2><span class="job">La mama</span><p>C’est la maman, et c’est elle qui fait tous les desserts. Si t’es pas content, elle te casse la gueule.</p></li>
+   <li class="mb"><div class="pic" data-team="mama"></div><h2>Esma</h2><span class="job">La mama</span><p>C’est la mama, et c’est elle qui fait tous les desserts. Si t’es pas content, elle te casse la gueule.</p></li>
    <li class="mb"><div class="pic" data-team="scooter"></div><h2>Benjamin</h2><span class="job">Le livreur</span><p>Jamais sans son scooter. Mais attention : des fois, il peut un peu se perdre. Sois clair dans ton adresse !</p></li>
    <li class="mb"><div class="pic" data-team="four"></div><h2>Maëlle</h2><span class="job">La fournière</span><p>C’est elle qui enfourne les pizzas et qui surveille la cuisson. Le four, c’est son domaine.</p></li>
-   <li class="mb"><div class="pic" data-team="pizza"></div><h2>Emma et Axelle</h2><span class="job">Les pizzaïolas</span><p>Ce sont elles qui font les pizzas : elles étalent la pâte et assemblent ta pizza, ingrédient par ingrédient.</p></li>
+   <li class="mb"><div class="pic" data-team="serveuse"></div><h2>Emma</h2><span class="job">La serveuse</span><p>Elle t’accueille et te sert ta commande, avec sa petite voix aiguë : « Bienvenuuue ! » Un peu chiante, mais au moins, tu sais que t’es arrivé.</p></li>
+   <li class="mb"><div class="pic" data-team="pizza"></div><h2>Axelle</h2><span class="job">La pizzaïola</span><p>C’est elle qui fait les pizzas : elle étale la pâte et assemble ta pizza, ingrédient par ingrédient.</p></li>
   </ul>
   <div class="box dt">
    <h2>Chacun son poste</h2>
@@ -1399,7 +1403,9 @@ const TEAM = {
  scooter: () => `<svg viewBox="12 6 148 120" aria-hidden="true"><ellipse cx="84" cy="119" rx="66" ry="6" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M146 70h10M144 82h12M148 94h8" fill="none" stroke-width="3.5"/><path d="M118 58V50h32v8" fill="none" stroke-width="3.5"/><rect x="114" y="20" width="40" height="32" rx="4" fill="#F3D9A8"/><path d="M114 30h40" stroke-width="3"/><circle cx="134" cy="41" r="7" fill="#D7311F" stroke-width="3"/><path d="M78 98Q78 62 106 60H138Q150 61 150 78V90Q150 98 141 98Z" fill="#D7311F"/><path d="M88 60Q88 49 100 49H126Q133 49 133 56V60Z" fill="#3A2E26"/><path d="M56 98H84" stroke-width="6"/><path d="M60 99Q50 70 60 42L72 44Q64 70 74 99Z" fill="#D7311F"/><path d="M66 44L60 28" stroke-width="5"/><path d="M50 26H72" stroke-width="5"/><circle cx="57" cy="40" r="6" fill="#FFD23F"/><path d="M22 96Q24 76 42 74Q58 74 62 90" fill="#D7311F"/><circle cx="42" cy="102" r="15" fill="#3A2E26"/><circle cx="42" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><circle cx="128" cy="102" r="15" fill="#3A2E26"/><circle cx="128" cy="102" r="5" fill="#C9CDD2" stroke-width="3"/><path d="M98 72Q118 66 138 70" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/><path d="M36 41L45 30L28 36Z" fill="#fff" stroke-width="3.5"/><circle cx="30" cy="25" r="14" fill="#fff" stroke-width="3.5"/><path d="M36 41L42 32" stroke="#fff" stroke-width="4"/></g><text x="30" y="32" text-anchor="middle" font-size="21" font-weight="700" fill="${K}" style="font-family:var(--ui)">?</text></svg>`,
  // Maëlle : le four à bois
  four: () => `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="129" rx="58" ry="6" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M88 16q6-5 0-10M100 16q6-5 0-10" fill="none" stroke-width="3"/><rect x="84" y="22" width="18" height="30" fill="#9C4A26"/><rect x="14" y="98" width="112" height="26" rx="3" fill="#B8532B"/><path d="M14 111H126M42 98V111M70 111V124M98 98V111" fill="none" stroke-width="2.5"/><path d="M18 100Q18 38 70 38Q122 38 122 100Z" fill="#E08A4E"/><path d="M30 76Q40 56 62 50M84 49Q104 54 112 72" fill="none" stroke="#FFF1D0" stroke-width="3" opacity=".6"/><path d="M40 100V84Q40 58 70 58Q100 58 100 84V100" fill="#C9683A"/><path d="M48 100V86Q48 66 70 66Q92 66 92 86V100Z" fill="#2B1A10"/><path d="M56 98Q50 86 59 78Q60 87 65 88Q62 76 71 69Q73 80 79 82Q80 76 85 74Q91 86 85 98Z" fill="#F08A24" stroke="none"/><path d="M61 98Q59 90 65 86Q67 92 71 92Q71 84 77 80Q81 90 80 98Z" fill="#FFD23F" stroke="none"/><rect x="54" y="95" width="32" height="7" rx="3.5" fill="#7A3E1C" stroke-width="3"/></g></svg>`,
- // Emma et Axelle : une pizza bien garnie
+ // Emma : sa bulle « Bienvenuuue ! » (les « uuu » en rouge pour la voix aiguë) et son plateau
+ serveuse: () => `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="131" rx="52" ry="5" fill="${K}" opacity=".18"/><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M22 8H118Q134 8 134 24V36Q134 52 118 52H48L34 66L36 52H22Q6 52 6 36V24Q6 8 22 8Z" fill="#fff"/><ellipse cx="70" cy="114" rx="56" ry="11" fill="#C9CDD2"/><ellipse cx="70" cy="112" rx="44" ry="6" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/><path d="M50 104L64 60" stroke-width="9"/><path d="M50 104L64 60" stroke="#D7311F" stroke-width="3.5"/><path d="M34 70H60L56 110H38Z" fill="#fff" fill-opacity=".85"/><path d="M36 80H58L55.4 108H38.6Z" fill="#4A2414" stroke="none"/><path d="M40 98L41 86" stroke="#fff" stroke-width="2.5" opacity=".5"/><rect x="44" y="84" width="9" height="9" rx="2" fill="#DDF3FF" stroke-width="2"/><path d="M34 70H60L56 110H38Z" fill="none"/><path d="M76 109L122 104L100 76Z" fill="#F3B54A"/><path d="M84 104.5L115 101L99.5 83Z" fill="#FFC94A" stroke="none"/><circle cx="99" cy="95" r="4" fill="#D7311F" stroke-width="2.5"/><circle cx="91" cy="101" r="3.5" fill="#D7311F" stroke-width="2.5"/><circle cx="107" cy="99.5" r="3" fill="#D7311F" stroke-width="2.5"/></g><text x="70" y="36" text-anchor="middle" font-size="17" font-weight="700" fill="${K}" textLength="112" lengthAdjust="spacingAndGlyphs" style="font-family:var(--ui)">Bienven<tspan fill="#D7311F">uuu</tspan>e !</text></svg>`,
+ // Axelle : une pizza bien garnie
  pizza: () => pizzaSVG(deco('ronde', 'tomate', [['mozza', 6], ['tomate', 5], ['olive', 5], ['champignon', 4], ['roquette', 4]], 9))
 };
 
