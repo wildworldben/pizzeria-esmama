@@ -414,6 +414,66 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .gvb b{font-weight:700}
 .gvb .cdv{font-family:var(--hand);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
 .gvb.fin{background:var(--ok)}
+/* fin de l’activité : la carte prend la place de celle du sondage et passe devant le mini-jeu ; d’abord on devine, puis les grands chiffres */
+.lv.fini{z-index:89}
+/* carte de fin fermée : la pastille qui la rouvre reste là longtemps ; elle passe sous le panier et sous les boutons fixes de la page
+   (« Retour / Suivant » du compositeur : elle se pose juste au-dessus, voir pillPos), et le bas de la page lui laisse de la place */
+.lvpill.fini{background:var(--yel);color:var(--ink);animation:none;z-index:4}
+.dw:not([hidden])~.lvpill.fini,.md:not([hidden])~.lvpill.fini{display:none}
+.finp .foot .in{padding-bottom:88px}
+/* petit téléphone : la fiche est plus haute que la carte ; tant qu’il en reste à lire dessous, un fondu et une flèche le disent */
+.lv.plus::after{content:"";position:sticky;bottom:-16px;display:block;height:46px;margin-top:-46px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8l7 7 7-7' fill='none' stroke='%23241A12' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center 22px/22px no-repeat,linear-gradient(rgba(255,253,246,0),var(--paper) 55%)}
+.fnq{margin:12px 0 2px;padding:12px 14px;border:3px dashed var(--ink);border-radius:16px;background:var(--yel2);text-align:center;font-family:var(--hand);font-size:clamp(26px,7vw,32px);line-height:1.1}
+.fnq span{white-space:nowrap}
+.fnq small{display:block;margin-top:8px;font:600 16px/1.3 var(--ui)}
+.fnq small b{font-family:var(--hand);font-weight:400;font-size:30px;line-height:1;vertical-align:-3px;font-variant-numeric:tabular-nums}
+.fnt{list-style:none;margin:8px 0 12px;padding:0;border:3px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
+.fnt li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:7px 12px 8px;border-bottom:2px dashed var(--line)}
+.fnt li:last-child{border-bottom:0}
+.fnt .lb{font-weight:700;line-height:1.25}
+.fnt .gl{grid-column:1;color:var(--muted);font-size:14px;line-height:1.25}
+.fnt li>b{grid-column:2;grid-row:1/3;font-family:var(--hand);font-weight:400;font-size:30px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fnt .t{background:var(--yel);border-top:3px solid var(--ink);margin-top:-2px}
+.fnt .t .gl{color:var(--ink)}
+.fnt .t.neg{background:var(--nobg)}
+.fnt .t.neg>b{color:var(--no)}
+.fnc{font-weight:600;margin:0 0 10px}
+/* la barre va de 0 à 100 % ; le travail a son étiquette au-dessus à gauche, le petit morceau des machines a la sienne au-dessous à droite */
+.fnf{display:grid;gap:4px;margin-bottom:6px;font-weight:600;line-height:1.3}
+.fnf .t{order:1}
+.fnb{order:2;display:block;height:22px;border:3px solid var(--ink);border-radius:8px;background:var(--red);overflow:hidden}
+.fnf .k{order:3;justify-self:end}
+.fnf b{font-variant-numeric:tabular-nums}
+.fnf .t i,.fnf .k i{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);border-radius:4px;vertical-align:-1px}
+.fnf .t i{margin-right:6px;background:var(--yel)}
+.fnf .k i{margin-left:6px;background:var(--red)}
+.fnb i{display:block;height:100%;background:var(--yel);border-right:3px solid var(--ink)}
+.fnf+.note{margin-bottom:10px}
+/* téléphone étroit : l’explication passe sous le montant, sur toute la largeur (une ligne au lieu de deux), et la fiche se resserre */
+@media (max-width:380px){
+.fnt{margin:4px 0 8px}
+.fnt li{padding:4px 12px 5px}
+.fnt li>b{grid-row:1;font-size:28px}
+.fnt .gl{grid-column:1/-1}
+.fnc{margin-bottom:6px}
+.fnf+.note{margin-bottom:6px}
+}
+/* sur un téléphone : le titre tient sur une ligne et les marges se resserrent, pour lire toute la fiche sans faire défiler
+   (réglé sur la largeur, pas sur la hauteur : la carte ne change pas de forme quand la barre du navigateur se replie) */
+@media (max-width:480px){
+.lv.fini{padding:10px 14px 12px}
+.lv.plus::after{bottom:-12px}
+.lv.fini .lvh{margin-bottom:2px}
+.lv.fini h2{font-size:clamp(20px,6.4vw,26px)}
+.lv.fini .q{margin:2px 0 6px}
+.fnt{margin:4px 0 6px}
+.fnt li{padding:3px 10px 4px}
+.fnt li>b{font-size:26px}
+.fnc{margin-bottom:4px}
+.fnf{gap:2px;margin-bottom:4px}
+.fnb{height:16px}
+.fnf+.note{margin-bottom:4px}
+}
 /* livraison terminée : la notification arrive sur le téléphone du client, où qu’il soit sur le site */
 .livn{z-index:86}
 .livn.bas{top:auto;bottom:max(10px,env(safe-area-inset-bottom));animation-name:lvUp}
@@ -1795,7 +1855,7 @@ function itemsHTML() {
 }
 function drawDrawer() {
  const s = sub(), fee = co.mode === 'livraison' ? FEE : 0, bon = cart.length ? bonDispo() : '', tot = s + fee - (bon ? REMISE : 0), gv = LF.greve(now());
- const bonL = bon ? `<div class="tl bon"><span>Bon du ticket à gratter</span><span>−\u00a0${eur(REMISE)}</span></div>` : '', gvL = gv ? `<p class="gvn">Axelle est en grève : la cuisine rouvre dans une minute au plus.</p>` : '';
+ const bonL = bon ? `<div class="tl bon"><span>Bon du ticket à gratter</span><span>−\u00a0${eur(REMISE)}</span></div>` : '', gvL = LF.fin ? `<p class="gvn">${FIN_NON}</p>` : gv ? `<p class="gvn">Axelle est en grève : la cuisine rouvre dans une minute au plus.</p>` : '';
  const totals = `${gvL}<div class="tl"><span>Sous-total</span><span>${eur(s)}</span></div>${fee ? `<div class="tl"><span>Livraison</span><span>${eur(fee)}</span></div>` : ''}${bonL}<div class="tl big"><span>Total</span><span>${eur(tot)}</span></div>`;
  let h, b, f = '';
  if (co.s === 'cart') {
@@ -1835,6 +1895,8 @@ function closeDrawer() {
 }
 function newOrder() { cart = []; co = {...CO0, prenom: co.prenom}; drawCart(); drawProds(); }
 function confirmOrder() {
+ // l’activité s’est terminée pendant le paiement simulé : la commande ne part pas
+ if (LF.fin) { toast(FIN_NON); drawDrawer(); return; }
  const fee = co.mode === 'livraison' ? FEE : 0, bon = bonDispo();
  let time = co.heure;
  if (co.mode === 'livraison' || co.heure === 'asap') { const t = new Date(Date.now() + (co.mode === 'livraison' ? 40 : 20) * 60000); time = `${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`; }
@@ -1893,7 +1955,12 @@ const stHTML = o => {
 };
 function showSt(o) { const el = $('#tkSt'); if (el && co.done === o) { el.innerHTML = stHTML(o); drawGr(o); } }
 function goCo(s) {
- if (['where', 'pay', 'ok'].includes(s)) { const g = LF.greve(now()); if (g) { toast(greveMsg(g)); return; } }
+ if (['where', 'pay', 'ok'].includes(s)) {
+  // activité terminée, ou grève d’Axelle : on ne peut pas commander
+  if (LF.fin) { toast(FIN_NON); return; }
+  const g = LF.greve(now());
+  if (g) { toast(greveMsg(g)); return; }
+ }
  if (s === 'gratte') { if (co.done) reveal(co.done); return; }
  if (s === 'where' && !cart.length) return;
  if (s === 'pay') {
@@ -2147,7 +2214,7 @@ const moi = (() => { let u = store.get('moi', ''); if (typeof u !== 'string' || 
 const envoi = boite('esmama:envoi:' + LIVE, LIVE, () => liveLater());
 const mesVotes = store.get('votes', {});
 const LF = makeFil();
-let lvHTML = '', lvHide = '', lvVibe = '', gvOn = false, gvKey = '', lt = 0;
+let lvHTML = '', lvHide = '', lvVibe = '', gvOn = false, gvKey = '', lt = 0, finOn = false;
 const LV = ecoute([LIVE], ev => { if (LF.add(ev)) liveLater(); }, {onState: () => liveLater()});
 const now = () => LV.now();
 function liveLater() { clearTimeout(lt); lt = setTimeout(drawLive, 50); }
@@ -2172,19 +2239,64 @@ function lvCard(p, open) {
 function resume(p, r) {
  const o = SONDAGES[p.k].opts[r.win], how = !r.tot ? 'Personne n’a voté : Esma a tiré au sort. ' : r.tie ? 'Égalité : Esma a tiré au sort. ' : '';
  if (p.k === 'rush') return how + (r.win === 0 ? `Esma achète un 2e four : <b>− ${euros(o.cout)}</b>, une seule fois (du capital).` : `Esma embauche une 2e pizzaïola : <b>− ${euros(o.cout)}</b> par mois (du travail).`);
- return how + (r.win === 0 ? 'Axelle n’a rien eu : <b>elle fait grève !</b> La cuisine ferme 1 minute.' : `Axelle gagne <b>${euros(o.plus)}</b> de plus par mois : c’est moins de profit pour Esma.`);
+ return how + (r.win === 0 ? 'Axelle n’a rien eu : <b>elle fait grève !</b> La cuisine ferme 1 minute.' : `Axelle gagne <b>${euros(o.plus)}</b> de plus par mois : c’est moins de bénéfice pour Esma.`);
 }
-function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t); }
+/* ---------- fin de l’activité : plus de commandes, et une carte à la place de celle des sondages ---------- */
+const FIN_NON = 'L’activité est terminée : on ne peut plus commander.';
+// un montant négatif s’écrit avec un vrai signe moins
+const eurS = v => v < 0 ? `−\u00a0${eur(-v)}` : eur(v);
+// la carte de fin : pendant DEVINE secondes on devine, puis viennent les grands chiffres envoyés par l’admin (la fiche à retenir)
+function finCarte(z, devine) {
+ const head = `<div class="lvh"><span class="kick">Fin de l’activité</span><span class="cdn"></span><button class="x" type="button" data-lvx aria-label="Fermer la carte de fin">✕</button></div><h2 id="lvT">L’activité est terminée, merci\u00a0!</h2>`, d = z.d;
+ if (devine) return head + `<p class="q">On ne peut plus commander. Regarde le tableau : on fait les comptes de la pizzeria.</p><p class="fnq">À ton avis, combien <span>reste-t-il</span> à Esma\u00a0? <small>Réponse dans <b data-until="${z.t + DEVINE}" data-max="${DEVINE}" aria-live="off"></b></small></p>`;
+ if (!d) return head + '<p class="q">Regarde le tableau : les comptes de la pizzeria y sont affichés.</p>';
+ // aucune pizza : pas de chiffres ; s’il y a eu des boissons ou des desserts, la phrase le dit (« rien commandé » serait faux)
+ if (!d.p) return head + `<p class="q">La classe n’a ${d.n ? 'commandé aucune pizza' : 'rien commandé'} cette fois.</p>`;
+ // une ligne du ticket : à l’écran le libellé, le montant et sa glose ; lue à voix haute, c’est une phrase
+ const li = (lb, v, gl, cls = '', sep = ',') => `<li class="${cls}"><span class="lb">${lb}</span><span class="vhid"> : </span><b>${v}</b><span class="vhid">${sep} </span><span class="gl">${gl}</span></li>`;
+ const tr = Math.round((100 - d.k) * 10) / 10, C = CHOIX[d.w];
+ return head + `<p class="q">La classe a commandé ${d.p} pizza${d.p > 1 ? 's' : ''}.</p><ul class="fnt">${li('Chiffre d’affaires', eur(d.ca), 'tout ce que la classe a payé.')}${li('Valeur ajoutée', eurS(d.va), 'la richesse créée par la pizzeria.')}${d.b < 0 ? li('Perte d’Esma', eurS(d.b), 'La pizzeria a dépensé plus qu’elle n’a gagné.', 't neg', '.') : li('Bénéfice d’Esma', eur(d.b), 'ce qui reste quand tout est payé.', 't')}</ul>${C.nom ? `<p class="fnc">Le choix de la classe : ${C.nom}.</p>` : ''}<p class="fnf"><span class="t"><i></i>Travail de l’équipe <b>${pct(tr)}</b></span><span class="vhid"> · </span><span class="k">Machines <b>${pct(d.k)}</b><i></i></span><span class="fnb" aria-hidden="true"><i style="width:${tr}%"></i></span></p><p class="note">Sur 100 € dépensés en salaires et en machines : ${eur(tr)} pour le travail, ${eur(d.k)} pour les machines.</p><p class="res1">${C.concl}</p>`;
+}
+// la carte affichée en ce moment : la fin de l’activité passe devant un sondage ; ph : dev (on devine), cpt (les comptes), open (vote ouvert), res (résultat)
+function lvNow(t) {
+ const z = LF.fin, p = LF.cur();
+ if (z) { const ph = t < z.t + DEVINE ? 'dev' : 'cpt'; return {z, ph, key: `${z.i}:${ph}${ph === 'cpt' && z.d ? ':d' : ''}`}; }
+ const ph = !p ? '' : t < p.end ? 'open' : t < p.end + 25 ? 'res' : '';
+ return {p, ph, key: ph ? `${p.i}:${ph}` : ''};
+}
+// le panier ouvert apprend la nouvelle tout de suite (sauf le ticket d’une commande validée), sans perdre le champ où on écrit
+function finPanier() {
+ if ($('#dw').hidden || co.s === 'ok') return;
+ const a = document.activeElement, id = a && a.id;
+ drawDrawer();
+ const n = id && $('#pn #' + id);
+ if (n) n.focus({preventScroll: true});
+}
+// data-max : le plus grand temps affiché (l’heure de ntfy.sh est à la seconde près : sans lui, « 0:21 » pendant un instant)
+function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(Math.min(+el.dataset.until - t, +el.dataset.max || Infinity)); }
+// la pastille de la carte de fin ne recouvre jamais « Retour / Suivant » : quand leur barre est collée en bas de l’écran, elle se pose juste au-dessus
+function pillPos() {
+ const pill = $('#lvPill'), nv = finOn && !pill.hidden && !$('#v-pizzas').hidden ? $('#v-pizzas .nav').getBoundingClientRect() : null;
+ pill.style.bottom = nv && nv.top < innerHeight && nv.bottom > innerHeight - 84 ? `${Math.round(innerHeight - nv.top) + 6}px` : '';
+}
+// la fiche de fin plus haute que la carte (petit téléphone) : on signale ce qui reste à lire dessous
+function lvPlus() { const c = $('#lv'); c.classList.toggle('plus', finOn && !c.hidden && c.scrollHeight - c.scrollTop - c.clientHeight > 6); }
+$('#lv').addEventListener('scroll', lvPlus, {passive: true});
+addEventListener('scroll', () => { if (finOn) pillPos(); }, {passive: true});
+addEventListener('hashchange', () => { if (finOn) liveLater(); });
 function drawLive() {
- const t = now(), p = LF.cur(), card = $('#lv'), pill = $('#lvPill');
- const ph = !p ? '' : t < p.end ? 'open' : t < p.end + 25 ? 'res' : '', key = ph ? `${p.i}:${ph}` : '';
+ const t = now(), card = $('#lv'), pill = $('#lvPill'), {z, p, ph, key} = lvNow(t);
+ if (!!z !== finOn) { finOn = !!z; card.classList.toggle('fini', finOn); pill.classList.toggle('fini', finOn); document.documentElement.classList.toggle('finp', finOn); finPanier(); }
  if (!ph || lvHide === key) {
   card.hidden = true;
   lvHTML = '';
-  pill.hidden = !(ph === 'open' && myVote(p) == null);
+  pill.hidden = !(z || (ph === 'open' && myVote(p) == null));
+  // la carte de fin fermée se rouvre d’ici : c’est la fiche à retenir
+  const lab = !z ? 'Sondage en cours : vote !' : ph === 'cpt' && z.d && z.d.p ? 'Les comptes de la pizzeria' : 'Fin de l’activité';
+  if (pill.textContent !== lab) pill.textContent = lab;
  } else {
   pill.hidden = true;
-  const h = lvCard(p, ph === 'open');
+  const h = z ? finCarte(z, ph === 'dev') : lvCard(p, ph === 'open');
   if (h !== lvHTML) card.innerHTML = lvHTML = h;
   if (card.hidden) {
    card.hidden = false;
@@ -2192,7 +2304,16 @@ function drawLive() {
    if (ph === 'open' && lvVibe !== p.i && t - p.t0 < 20 && navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
   }
   if (ph === 'open') lvVibe = p.i;
+  if (z) {
+   // la fin de l’activité fait vibrer aussi, même quand sa carte remplace un sondage encore affiché
+   if (lvVibe !== z.i && t - z.t < 20 && navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
+   lvVibe = z.i;
+   // une livraison annoncée en haut de l’écran laisse la place à la carte de fin
+   if (!$('#livN').hidden) $('#livN').classList.add('bas');
+  }
  }
+ pillPos();
+ lvPlus();
  drawGreve(t);
  checkGame(t);
  if (G && G.sent) drawFin();
@@ -2202,6 +2323,8 @@ setInterval(drawLive, 1000);
 // la grève d’Axelle : un bandeau rouge, et plus personne ne peut commander
 function drawGreve(t) {
  const g = LF.greve(t), el = $('#gvB');
+ // activité terminée : plus de bandeau (ni « tu peux commander » à la fin de la grève)
+ if (LF.fin) { gvOn = false; el.hidden = true; return; }
  if (g) {
   if (gvKey !== g.p.i || !gvOn) el.innerHTML = `<span><b>Axelle est en grève !</b> La cuisine est fermée : impossible de commander.</span><span>Encore <b class="cdv" data-until="${g.until}"></b></span>`;
   el.className = 'gvb';
@@ -2222,8 +2345,8 @@ document.addEventListener('click', e => {
  const t = e.target.closest('[data-vote],[data-lvx],#lvPill');
  if (!t) return;
  if (t.dataset.vote != null) voter(+t.dataset.vote);
- else if ('lvx' in t.dataset) { const p = LF.cur(); lvHide = p ? `${p.i}:${now() < p.end ? 'open' : 'res'}` : ''; drawLive(); }
- else { lvHide = ''; drawLive(); const b = $('#lv [data-vote]'); if (b) b.focus(); }
+ else if ('lvx' in t.dataset) { lvHide = lvNow(now()).key; drawLive(); if (LF.fin) $('#lvPill').focus(); }
+ else { lvHide = ''; drawLive(); const b = $('#lv [data-vote]') || (LF.fin && $('#lv .x')); if (b) b.focus(); }
 });
 
 /* ---------- ticket à gratter : il apparaît quand la commande est bien arrivée en cuisine ---------- */

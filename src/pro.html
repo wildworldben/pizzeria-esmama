@@ -31,6 +31,10 @@ p{margin:0}
 @keyframes blink{50%{opacity:.35}}
 .stats{font-size:18px;text-align:center}
 .stats b{font-family:var(--hand);font-weight:400;font-size:32px;line-height:1}
+/* le chiffre d’affaires est un bouton : il ouvre les comptes de la pizzeria */
+.cab{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin-left:2px;padding:3px 14px 4px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-size:18px;line-height:1.1}
+.cab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.cab small{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-weight:600;font-size:15px;line-height:1.1}
 .b:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -189,6 +193,294 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
  .chip{font-size:14px;padding:3px 10px}
  .chip b{font-size:22px}
 }
+/* écran peu haut (projecteur sans plein écran, 1366 × 650) : le panneau se resserre, pour que le résultat d’un vote à 3 choix tienne sans défiler */
+@media (min-width:641px) and (max-height:720px){
+ .ep{padding:14px clamp(16px,3vw,40px) 16px}
+ .ep .kick{margin-bottom:4px}
+ .ep h2{font-size:clamp(40px,8vh,60px)}
+ .ep .q{margin:4px 0 10px}
+ .opts{gap:8px}
+ .opts li{padding:5px 18px}
+ .L{width:50px;height:50px;font-size:32px}
+ .res{margin-top:8px;padding:8px 18px}
+ .res .pc{width:92px}
+ .res .big{margin-bottom:4px}
+ .res p+p{margin-top:4px}
+}
+
+/* les comptes de la pizzeria : la ligne « Pour Esma » d’une commande, la pastille de fin dans l’en-tête */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pe{padding:8px 0 2px;color:var(--muted);font-weight:600}
+button.chip.term{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--red);text-decoration:underline;text-underline-offset:3px}
+/* la vue « Tout le détail » : un grand panneau qui défile, comme un ticket de caisse, à jour en direct */
+.cp{width:min(1240px,100%)}
+.cp h2{font-size:clamp(38px,4.6vw,58px);padding-right:60px}
+.cp h3{font-family:var(--ui);font-weight:700;font-size:20px;line-height:1.2;margin-bottom:8px}
+.cp .sub{color:var(--muted);font-weight:600}
+.cp .cn{margin-top:8px;font-weight:700;font-size:19px}
+.cp .rev{margin-top:12px}
+.cg{display:grid;gap:22px 34px;align-items:start;margin-top:18px}
+.cs{display:grid;gap:20px}
+.cs p+p,.hy p+p{margin-top:6px}
+.cs .nt{color:var(--muted)}
+.cs .cc{font-weight:700}
+.vide{padding:22px 18px;border:3px dashed var(--ink);border-radius:18px;background:#FFFBEA;font-weight:700;font-size:20px;text-align:center}
+.tk{padding:4px 16px;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.tr{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0 6px;border-top:2px dashed var(--line)}
+.tr:first-child,.tr.sub,.tr.rs+.tr{border-top:0}
+.tl{font-weight:700;font-size:18px;line-height:1.25}
+.tl i{display:inline-block;width:1.1em;font-style:normal}
+.tl small{display:block;padding-left:1.32em;font-weight:500;font-size:15px;color:var(--muted)}
+.tv{flex:none;white-space:nowrap;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.tr.sub{padding:1px 0 3px 24px}
+.tr.sub .tl,.tr.sub .tv{font-weight:500;font-size:16px}
+.tr.sub em{font-style:normal;color:var(--muted)}
+.tr.rs{margin:6px -16px;padding:8px 16px 7px;border:0;border-block:2.5px solid var(--ink);background:var(--yel2)}
+.tr.rs:last-child{margin-bottom:-4px;border-bottom:0;border-radius:0 0 15px 15px}
+.tr.rs .tl{font-size:20px}
+.tr.rs .tv{font-family:var(--hand);font-weight:400;font-size:42px;line-height:1}
+.tr.pos .tv{color:var(--ok)}
+.tr.neg .tl,.tr.neg .tv{color:var(--red)}
+.ftb{width:100%;margin-bottom:12px;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.25}
+.ftb th,.ftb td{padding:8px 10px;border-bottom:2px dashed var(--line);text-align:right;vertical-align:middle}
+.ftb thead th{padding-top:0;font-size:14px;font-weight:600;color:var(--muted);vertical-align:bottom}
+.ftb thead span{display:block;white-space:nowrap}
+.ftb th:first-child{text-align:left}
+.ftb td{white-space:nowrap}
+.ftb .d2 span{display:block}
+.ftb .d2 i{display:none}
+.ftb tr.me>*{background:var(--yel2);border-block:2.5px solid var(--ink);font-weight:700}
+.ftb tr.me>:first-child{border-left:2.5px solid var(--ink);border-radius:12px 0 0 12px}
+.ftb tr.me>:last-child{border-right:2.5px solid var(--ink);border-radius:0 12px 12px 0}
+.tg{display:table;margin-top:2px;padding:0 9px 1px;border:2px solid var(--ink);border-radius:999px;background:var(--red);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.hy{margin-top:20px;padding-top:14px;border-top:2px dashed var(--line)}
+.hy .nt{color:var(--muted);font-size:15px}
+/* projetée au tableau (plus de 900 px de large) : le texte à 20 px ou plus (gloses et en-têtes du tableau à 18 px), le panneau défile ; deux colonnes à partir de 1280 px */
+@media (min-width:901px){
+ .cp{width:min(1500px,100%);font-size:20px}
+ .cp h3{font-size:24px}
+ .cp .cn{font-size:22px}
+ .cp .rev .b{font-size:20px;min-height:48px;padding:8px 18px}
+ .vide{font-size:24px}
+ .tl{font-size:22px}
+ .tl small{font-size:18px}
+ .tv{font-size:23px}
+ .tr.sub .tl,.tr.sub .tv{font-size:20px}
+ .tr.rs .tl{font-size:24px}
+ .tr.rs .tv{font-size:50px}
+ .ftb{font-size:20px}
+ .ftb thead th{font-size:18px}
+ .ftb thead span{white-space:normal}
+ .tg{font-size:18px}
+ .hy .nt{font-size:20px}
+}
+@media (min-width:1280px){.cg{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}}
+@media (max-width:640px){
+ .ftb,.ftb tbody,.ftb tr,.ftb th,.ftb td{display:block}
+ .ftb thead{display:none}
+ .ftb tr{margin-bottom:8px;padding:8px 12px;border:2px solid var(--line);border-radius:12px}
+ .ftb tr.me{border:2.5px solid var(--ink);background:var(--yel2)}
+ .ftb tr>*,.ftb tr.me>*,.ftb tr.me>:first-child,.ftb tr.me>:last-child{padding:2px 0;border:0;border-radius:0;background:none;white-space:normal}
+ .ftb .d2{text-align:right}
+ .ftb td{display:flex;justify-content:space-between;gap:12px}
+ .ftb td::before{content:attr(data-l);text-align:left;font-weight:500;color:var(--muted)}
+ .tr.rs .tv{font-size:34px}
+}
+
+/* la présentation de fin (« Fin de l’activité ») : 3 étapes en plein écran, une idée par étape, sans défilement sur le projecteur */
+.fin{position:fixed;inset:0;z-index:55;overflow:auto;background:#fff}
+.fin:not([hidden])~#cpt{z-index:57}
+.fin .sr{top:0;left:0}
+.fp{--vh:1vh;--vw:1vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.3*var(--vh),14px);max-width:1700px;min-height:100%;margin:0 auto;padding:clamp(10px,2*var(--vh),22px) clamp(16px,3*var(--vw),44px) clamp(8px,1.6*var(--vh),18px);font-size:24px;line-height:1.25}
+.fin .b{font-size:20px;min-height:48px;padding:8px 18px}
+.fh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 18px}
+.fh .kick{grid-area:1/1;justify-self:start;margin:0;padding:4px 18px;font-size:22px}
+.fha{grid-area:1/2;display:flex;gap:10px}
+.fh h2{grid-area:1/1;font-size:clamp(38px,min(8.4*var(--vh),4.6*var(--vw)),66px)}
+.fh.k h2{grid-area:2/1/3/3}
+.fb{display:flex;flex-direction:column;min-height:0}
+.fn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.fn>:first-child{justify-self:start}
+.fn>:last-child{justify-self:end}
+.stp{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.stp button{min-height:44px;padding:4px 16px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;font-size:20px;font-weight:600;line-height:1.1}
+.stp button[aria-current]{background:var(--ink);color:#fff}
+/* étape 1 : devinez */
+.s1{align-items:center;justify-content:space-evenly;gap:6px;text-align:center}
+.fcnt{font-size:clamp(22px,min(4*var(--vh),2.2*var(--vw)),30px);font-weight:600}
+.fca{max-width:100%;padding:0 .14em;background:linear-gradient(transparent 60%,var(--yel) 60%,var(--yel) 92%,transparent 92%);font-family:var(--hand);font-size:calc(clamp(96px,min(30*var(--vh),17*var(--vw)),250px) * var(--k,1));line-height:.9;white-space:nowrap}
+.fcl{font-size:clamp(24px,min(4.4*var(--vh),2.4*var(--vw)),32px)}
+.fq{max-width:100%;padding:.22em .8em .28em;border:4px dashed var(--ink);border-radius:26px;background:#FFFBEA;font-family:var(--hand);font-size:clamp(38px,min(8.6*var(--vh),4.8*var(--vw)),70px);line-height:1.05}
+/* étape 2 : deux soustractions, puis une seule barre pour tout le chiffre d’affaires */
+.s2{justify-content:space-between;gap:8px}
+.eq{--fv:calc(clamp(48px,min(9.4*var(--vh),4.9*var(--vw)),72px) * var(--k,1));display:grid;grid-template-columns:fit-content(270px) auto minmax(0,1fr) auto minmax(0,1fr) auto fit-content(400px);gap:clamp(4px,1.3*var(--vh),14px) 14px;align-items:start}
+.tm{display:flex;flex-direction:column;padding:5px 0;border:3px solid transparent}
+.tm.w{grid-column:span 3}
+.tm .l{font-size:22px;font-weight:700;line-height:25px}
+.tm .v{font-family:var(--hand);font-weight:400;font-size:var(--fv);line-height:1;white-space:nowrap}
+.tm .g{font-size:20px;font-weight:500;line-height:1.15;color:var(--muted)}
+.nb{white-space:nowrap}
+.nz{grid-column:span 4;align-self:center;padding:0 12px;font-size:24px;font-weight:600;line-height:1.2;text-wrap:balance}
+.tm.rs{padding:5px 18px 7px;border-color:var(--ink);border-radius:18px;background:var(--yel2);box-shadow:5px 5px 0 var(--ink)}
+.rs.pos .v{color:var(--ok)}
+.rs.neg .l,.rs.neg .v{color:var(--red)}
+.op{margin-top:33px;font-family:var(--hand);font-style:normal;font-size:var(--fv);line-height:1}
+.fnote{font-size:20px;line-height:1.2;color:var(--muted)}
+.fvide{margin:auto;max-width:900px;text-wrap:balance;padding:.6em 1em;border:4px dashed var(--ink);border-radius:26px;background:#FFFBEA;font-size:clamp(26px,min(5.4*var(--vh),3*var(--vw)),40px);font-weight:700;text-align:center}
+/* une barre d’un seul tenant : chaque morceau porte son nom et sa valeur ; trop étroit, il les porte dessous, au bout d’un trait */
+.br{--n:0}
+.bb{position:relative;display:flex;height:clamp(50px,9*var(--vh),68px);border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.sg{display:flex;flex:none;align-items:center;justify-content:center;min-width:9px;border-left:3px solid var(--ink);overflow:hidden}
+.sg:first-child{border-left:0}
+.sl{position:relative;z-index:1;display:flex;flex:none;flex-direction:column;align-items:center;padding:0 10px;font-size:20px;font-weight:600;line-height:1.1;white-space:nowrap}
+.sl b{font-size:24px}
+.sg.out .sl{visibility:hidden}
+.one .bb{height:clamp(46px,7.6*var(--vh),58px)}
+.one .sl{flex-direction:row;align-items:baseline;gap:.4em}
+.c-ci{background:#EADFC8}
+.c-sa,.c-tr{background:var(--blue);color:#fff}
+.c-ma{background:var(--yel)}
+.c-be{background:var(--ok);color:#fff}
+.lgs{position:relative;height:calc(var(--n) * 30px)}
+.lg,.lg .sw{display:none}
+.lg.on{position:absolute;top:0;display:flex;align-items:flex-end;gap:.3em;height:calc(var(--r) * 30px + 30px);padding:0 8px;border-left:3px solid var(--ink);font-size:20px;font-weight:600;line-height:26px;white-space:nowrap}
+.lg.on.r{border-left:0;border-right:3px solid var(--ink)}
+.ac{position:relative;display:flex;justify-content:flex-end;padding-top:14px;font-size:22px;font-weight:700;line-height:28px}
+.ac span{flex:none;min-width:100%;text-align:center;white-space:nowrap}
+.ac::before{content:"";position:absolute;inset:2px 0 auto;height:10px;border:3px solid var(--ink);border-top:0;border-radius:0 0 12px 12px}
+/* perte : la barre montre les dépenses, un repère montre où s’arrête le chiffre d’affaires */
+.mkl{font-size:20px;font-weight:700;line-height:28px;color:var(--red);text-align:right}
+.mkl span{display:inline-block;padding:0 8px;border-right:4px dashed var(--red)}
+.mkl.l{text-align:left}
+.mkl.l span{border-right:0;border-left:4px dashed var(--red)}
+.mk{position:absolute;top:0;right:0;bottom:0;border-left:4px dashed var(--red);background:repeating-linear-gradient(135deg,rgba(255,255,255,.38) 0 6px,transparent 6px 12px)}
+/* étape 3 : la combinaison productive */
+.s3{justify-content:space-between;gap:8px}
+.pic{display:flex;gap:12px 28px;padding-top:10px}
+.grp{display:flex;align-items:center;gap:6px 18px;padding:6px 18px 4px;border:3px solid var(--ink);border-radius:20px}
+.grp.gt{flex:1.7 1 auto;background:#EAF1FA}
+.grp.gm{flex:1 1 auto;background:#FFFBEA}
+.grp h3{font-family:var(--ui);font-weight:700;font-size:22px;line-height:1.15}
+.grp h3 b{display:block;font-family:var(--hand);font-weight:400;font-size:56px;line-height:1;white-space:nowrap}
+.grp ul{display:flex;flex:1;justify-content:space-evenly;gap:6px 10px;margin:0;padding:0;list-style:none}
+.grp li{position:relative;display:grid;justify-items:center;gap:1px;font-size:20px;font-weight:600;line-height:1.15;white-space:nowrap}
+.pp,.mc{display:grid;place-items:center;width:60px;height:60px;border:3px solid var(--ink)}
+.pp{border-radius:50%;background:var(--blue);color:#fff;font-family:var(--hand);font-size:40px;line-height:1}
+.mc{border-radius:16px;background:var(--yel)}
+.mc svg{display:block;width:46px;height:46px}
+.nv .pp,.nv .mc{box-shadow:4px 4px 0 var(--ink)}
+.nw{position:absolute;top:-15px;left:50%;z-index:1;transform:translateX(-50%) rotate(-4deg);padding:0 9px;border:2.5px solid var(--ink);border-radius:999px;background:var(--red);color:#fff;font-size:20px;font-weight:700;line-height:1.2}
+.cols{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:10px 34px;align-items:center}
+.ctb{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:24px;line-height:1.15}
+.ctb th,.ctb td{padding:3px 14px;text-align:right;white-space:nowrap}
+.ctb thead th{padding-block:0;font-size:20px;font-weight:600;color:var(--muted)}
+.ctb tbody th{text-align:left;font-weight:600}
+.ctb th small{display:block}
+.ctb tbody tr>*{border-block:2px dashed var(--line)}
+.ctb small{font-size:20px;font-weight:500;color:var(--muted)}
+.ctb .bn{font-family:var(--hand);font-size:40px;line-height:1}
+.ctb tr.me .bn{font-size:56px}
+.ctb .bn.neg{color:var(--red)}
+.ctb tr.me>*{background:var(--yel2);border-block:3px solid var(--ink);font-weight:700}
+.ctb tr.me>:first-child{border-left:3px solid var(--ink);border-radius:14px 0 0 14px}
+.ctb tr.me>:last-child{border-right:3px solid var(--ink);border-radius:0 14px 14px 0}
+.fs{margin-top:6px;font-size:clamp(22px,3.7*var(--vh),26px);line-height:1.25;text-wrap:balance}
+.ccl{padding:8px 24px 10px;border:4px dashed var(--ink);border-radius:22px;background:#FFFBEA;text-align:center}
+.ccl .big{font-size:clamp(25px,min(4.5*var(--vh),2.4*var(--vw)),34px);font-weight:700;line-height:1.2;text-wrap:balance}
+.fs.ax{font-weight:700}
+/* si une étape dépasse quand même de l’écran (deux étiquettes sorties sous la barre, écran très bas) : tout se resserre un peu (voir fitFin) */
+.fp.serre{gap:5px;padding-block:8px 6px}
+.serre .fh h2{font-size:clamp(38px,min(7.4*var(--vh),4.6*var(--vw)),66px)}
+.serre .s2,.serre .s3{gap:4px}
+.serre .eq{--fv:calc(56px * var(--k,1));row-gap:3px}
+.serre .tm{padding-block:2px}
+.serre .tm.rs{padding-block:3px 5px}
+.serre .bb{height:52px}
+.serre .sl{line-height:1.05}
+.serre .sl b{font-size:22px}
+.serre .lgs{height:calc(var(--n) * 26px)}
+.serre .lg.on{height:calc(var(--r) * 26px + 26px);line-height:24px}
+.serre .ac{padding-top:12px;line-height:25px}
+.serre .pic{padding-top:8px}
+.serre .grp h3 b{font-size:42px}
+.serre .ctb tr.me .bn{font-size:40px}
+.serre .fs{margin-top:4px;font-size:21px;line-height:1.2}
+/* écran étroit (901 à 1279 px, vieux vidéoprojecteur) : la page est réduite d’un bloc (voir fitFin) ; tant que ça tient, les phrases et les étiquettes des barres gardent leur taille à l’écran : --c compense la réduction */
+.zz .fs{font-size:calc(clamp(22px,3.7*var(--vh),26px) * var(--c))}
+.zz .fcnt{font-size:calc(clamp(22px,min(4*var(--vh),2.2*var(--vw)),30px) * var(--c))}
+.zz .fcl{font-size:calc(clamp(24px,min(4.4*var(--vh),2.4*var(--vw)),32px) * var(--c))}
+.zz .fnote{font-size:calc(20px * var(--c))}
+.zz .sl{font-size:calc(20px * var(--c))}
+.zz .sl b{font-size:calc(24px * var(--c))}
+.zz .br:not(.one) .bb{min-height:calc(49px * var(--c) + 6px)}
+.zz .lgs{height:calc(var(--n) * 30px * var(--c))}
+.zz .lg.on{height:calc((var(--r) * 30px + 30px) * var(--c));font-size:calc(20px * var(--c));line-height:calc(26px * var(--c))}
+.zz .ac{font-size:calc(22px * var(--c));line-height:calc(28px * var(--c))}
+.zz .mkl{font-size:calc(20px * var(--c));line-height:calc(28px * var(--c))}
+/* téléphone, tablette debout : une colonne, on fait défiler */
+@media (max-width:900px){
+ .fp{display:block;padding:12px 14px 20px;font-size:17px}
+ .fin .b{font-size:16px;min-height:44px;padding:8px 12px}
+ .fh{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
+ .fha{order:-1;align-self:flex-end}
+ .fh .kick{font-size:15px;padding:3px 12px}
+ .fh h2{font-size:38px}
+ .fn{grid-template-columns:1fr 1fr;margin-top:18px;gap:12px 8px}
+ .fn .stp{grid-area:1/1/2/3;justify-self:center;gap:6px}
+ .stp button{min-width:44px;padding:4px 10px;font-size:16px}
+ .stp button span{display:none}
+ .s1{gap:14px}
+ .fcnt{font-size:17px}
+ .fca{font-size:calc(clamp(60px,21vw,110px) * var(--k,1))}
+ .fcl{font-size:19px}
+ .fq{padding:.3em .6em;border-width:3px;border-radius:18px;font-size:32px}
+ .s2,.s3{gap:16px}
+ .eq{--fv:calc(36px * var(--k,1));grid-template-columns:26px minmax(0,1fr);gap:0 2px}
+ .tm,.tm.w{grid-column:2;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:0 10px;padding:7px 0;border:0;border-bottom:2px dashed var(--line)}
+ .tm.bis{display:none}
+ .nz{grid-column:2;padding:7px 0;border-bottom:2px dashed var(--line);font-size:16px}
+ .tm .l{font-size:18px}
+ .tm .v{margin-left:auto}
+ .tm .g{flex-basis:100%;font-size:15px}
+ .tm.rs{margin:6px 0;padding:7px 12px;border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
+ .op{grid-column:1;margin-top:9px;font-size:30px}
+ .fnote{font-size:15px}
+ .fvide{font-size:22px}
+ .br{display:flex;flex-direction:column}
+ .bb{height:36px;border-radius:10px}
+ .sl{display:none}
+ .lgs{order:3;display:grid;gap:5px;height:auto;margin-top:10px}
+ .lg,.lg.on,.lg.on.r{position:static;display:flex;align-items:center;gap:8px;height:auto;padding:0;border:0;font-size:16px;font-weight:600;line-height:1.25;white-space:normal}
+ .lg .sw{display:block;flex:none;width:20px;height:20px;border:2px solid var(--ink);border-radius:6px}
+ .ac{font-size:17px;line-height:1.3}
+ .ac span{max-width:calc(100vw - 28px);white-space:normal}
+ .mkl{font-size:16px}
+ .pic{flex-direction:column;padding-top:4px}
+ .grp{flex-direction:column;align-items:flex-start;padding:10px 12px}
+ .grp h3{font-size:17px}
+ .grp h3 b{display:inline;font-size:26px}
+ .grp ul{flex-wrap:wrap;justify-content:flex-start;gap:16px 10px;padding-top:12px}
+ .grp li{font-size:15px}
+ .pp,.mc{width:48px;height:48px}
+ .pp{font-size:32px}
+ .mc svg{width:36px;height:36px}
+ .nw{font-size:13px;top:-13px}
+ .cols{grid-template-columns:minmax(0,1fr);gap:16px}
+ .ctb,.ctb tbody,.ctb tr,.ctb th,.ctb td{display:block}
+ .ctb thead{display:none}
+ .ctb{font-size:17px}
+ .ctb tr{margin-bottom:8px;padding:8px 12px;border:2px solid var(--line);border-radius:12px}
+ .ctb tr.me{border:2.5px solid var(--ink);background:var(--yel2)}
+ .ctb tbody tr>*,.ctb tr.me>*,.ctb tr.me>:first-child,.ctb tr.me>:last-child{padding:2px 0;border:0;border-radius:0;background:none;white-space:normal}
+ .ctb th small{display:inline;font-size:inherit;font-weight:inherit;color:inherit}
+ .ctb td{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+ .ctb td::before{content:attr(data-l);font:500 16px/1.25 var(--ui);text-align:left;color:var(--muted)}
+ .ctb td small{font-size:15px}
+ .ctb .bn,.ctb tr.me .bn{font-size:30px}
+ .fs{font-size:16px}
+ .ccl{padding:10px 14px;border-width:3px;border-radius:16px}
+ .ccl .big{font-size:20px}
+}
 
 /* écran de départ */
 .start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#fff;text-align:center}
@@ -210,7 +502,7 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
  <img class="logo" id="logo" src="__LOGO__" alt="Pizzeria della Esma’Ma" width="760" height="731">
  <div class="bar">
   <p class="live" id="live"><span class="dot"></span><span id="st">Connexion…</span></p>
-  <p class="stats"><b id="nb">0</b> <span id="nbl">commande</span> · <b id="ca">0,00 €</b> de chiffre d’affaires</p>
+  <p class="stats"><b id="nb">0</b> <span id="nbl">commande</span> · <button class="cab" type="button" id="caB" aria-haspopup="dialog"><span><b id="ca">0,00 €</b> de chiffre d’affaires</span><small>Voir les comptes</small></button></p>
   <div class="acts">
    <button class="b yel" type="button" id="qrBtn">QR code</button>
    <button class="b" type="button" id="snd" aria-pressed="true">Son activé</button>
@@ -241,6 +533,8 @@ main{max-width:1600px;margin:0 auto;padding:26px max(16px,3vw) 64px}
 <div class="bns" role="status" aria-live="polite"><div class="banner" id="banner" hidden></div><div class="banner liv" id="livB" hidden></div></div>
 <div class="evt" id="evt" hidden><div class="ep" id="evtP" role="region" aria-live="polite" aria-labelledby="eT"></div></div>
 <div class="ov" id="det" hidden><div class="pn" id="detP" role="dialog" aria-modal="true" aria-labelledby="dT"></div></div>
+<div class="fin" id="fin" hidden><div class="fp" id="finP" role="dialog" aria-modal="true" aria-labelledby="fT"></div><p class="sr" id="finS" role="status"></p></div>
+<div class="ov" id="cpt" hidden><div class="pn cp" id="cptP" role="dialog" aria-modal="true" aria-labelledby="cT"></div></div>
 <div class="ov" id="qrOv" hidden><div class="pn qrbox" role="dialog" aria-modal="true" aria-labelledby="qT">
  <button class="x" type="button" data-x aria-label="Fermer">✕</button>
  <h2 id="qT">Scanne pour commander</h2>
@@ -300,9 +594,11 @@ function draw() {
  $('#empty').hidden = list.length > 0;
  $('#main').classList.toggle('has', list.length > 0);
  $('#list').innerHTML = list.map(card).join('');
- $('#nb').textContent = list.length;
- $('#nbl').textContent = list.length > 1 ? 'commandes' : 'commande';
- $('#ca').textContent = eur(list.reduce((s, o) => s + o.total, 0));
+ // l’en-tête compte la même liste que les comptes (toute la séance, même les commandes retirées de l’écran) : le chiffre cliqué est la 1re ligne des comptes
+ const b = lesComptes();
+ $('#nb').textContent = b.n.cmd;
+ $('#nbl').textContent = b.n.cmd > 1 ? 'commandes' : 'commande';
+ $('#ca').textContent = eur(b.ca);
  const fresh = list.filter(o => !S.seen.has(o.id) && !livree(o)).length;
  document.title = `${fresh ? `(${fresh}) ` : ''}Commandes · Pizzeria della Esma’Ma`;
  drawLive();
@@ -333,6 +629,7 @@ ${o.extras.length ? `<ul class="ex">${o.extras.map(e => `<li>${prodPic(e.t, e.p)
 ${o.fee ? `<p class="fee"><span>Livraison</span><b>${eur(o.fee)}</b></p>` : ''}
 ${o.bon ? `<p class="fee"><span>Bon gagné au ticket à gratter</span><b>− ${eur(REMISE)}</b></p>` : ''}
 <p class="ttl"><span>Total</span><span>${eur(o.total)}</span></p>
+${o.pizzas.length ? `<p class="pe">Pour Esma : payée ${eur(o.total)} · achats ${eur(achats(o).total / 100)} (ingrédients, carton, four…).</p>` : ''}
 <div class="ft"><button class="b ${rd ? '' : 'red'}" type="button" data-ready>${rd ? 'Remettre en préparation' : 'Marquer comme prête'}</button><button class="lnk" type="button" data-hide>Retirer de l’écran</button></div>`;
 }
 
@@ -400,6 +697,7 @@ function attente() {
 const cd = until => `<b data-until="${until}"></b>`;
 function bilan() {
  const t = now(), a = attente(), out = [];
+ if (F.fin) out.push('<button class="chip term" type="button" data-pres>Activité terminée · revoir les comptes</button>');
  if (a.g) out.push(`<span class="chip gv">Grève d’Axelle : cuisine fermée ${cd(a.g.until)}</span>`);
  else out.push(`<span class="chip ${a.min < 20 ? 'w1' : a.min < 40 ? 'w2' : 'w3'}">Attente : <b>${a.min} min</b></span>`);
  out.push(`<span class="chip">${a.c.pizzaiolas} pizzaïola${a.c.pizzaiolas > 1 ? 's' : ''} · ${a.c.fours} four${a.c.fours > 1 ? 's' : ''}</span>`);
@@ -417,6 +715,7 @@ function evtState() {
  if (gm && t < gm.end + 120 && (!a || gm.g.t0 >= a.t0)) a = {k: 'g', gm, id: gm.g.i, phase: gm.phase, t0: gm.g.t0};
  return a;
 }
+const evtCle = a => a ? `${a.k}:${a.id}:${a.phase}` : '';
 function pollHTML(p, open) {
  const D = SONDAGES[p.k], r = F.res(p);
  const opts = D.opts.map((o, k) => `<li class="${!open && k === r.win ? 'win' : ''}"><span class="L">${o.l}</span><div class="o"><b>${esc(o.nom)}</b>${o.cout ? `<small>− ${euros(o.cout)}, ${o.quand} · du ${o.fac}</small>` : ''}<span class="gauge"><i style="width:${r.tot ? Math.round(r.n[k] / r.tot * 100) : 0}%"></i></span></div><span class="cnt">${r.n[k]}</span></li>`).join('');
@@ -429,15 +728,15 @@ function resHTML(p, r) {
  if (p.k === 'rush') {
   big = w === 0 ? `Esma achète un 2e four : <b>− ${euros(o.cout)}</b>, une seule fois.` : `Esma embauche une 2e pizzaïola : <b>− ${euros(o.cout)}</b> par mois.`;
   more = w === 0
-   ? ['Un four, c’est du capital : la pizzeria devient un peu plus capitalistique.', 'Attente par pizza : 4 min → 2 min 30. Mais Axelle reste seule pour préparer : il faut aussi du travail.', 'Le four se paie une fois et sert des années. Un salaire, lui, se paie tous les mois.']
-   : ['Une pizzaïola, c’est du travail : la pizzeria reste faiblement capitalistique, comme votre concept.', 'Attente par pizza : 4 min → 2 min 30. Mais il n’y a toujours qu’un four pour Maëlle : il faut aussi du capital.', 'Un salaire se paie tous les mois. Un four, lui, se paie une fois et sert des années.'];
+   ? ['Un four, c’est du capital : la pizzeria devient un peu plus capitalistique.', 'Attente par pizza : 4 min → 2 min 30. Mais Axelle reste seule pour préparer : il faut aussi du travail.', `Le four se paie une fois et sert ${ANS} ans : c’est comme ${euros(o.cout / MOIS.vie)} par mois. Un salaire, lui, se paie tous les mois.`]
+   : ['Une pizzaïola, c’est du travail : la pizzeria reste faiblement capitalistique, comme dans notre concept.', 'Attente par pizza : 4 min → 2 min 30. Mais il n’y a toujours qu’un four pour Maëlle : il faut aussi du capital.', `Un salaire se paie tous les mois. Un four, lui, se paie une fois et sert ${ANS} ans.`];
  } else if (w === 0) {
   const g = F.greve(t);
   big = `Axelle n’a rien eu : elle fait grève ! ${g ? `Cuisine fermée encore ${cd(g.until)}` : 'La grève est finie.'}`;
-  more = ['Sans pizzaïola, pas de pizzas : plus personne ne peut commander.', 'Esma garde ses profits… mais elle perd des ventes.'];
+  more = ['Sans pizzaïola, pas de pizzas : plus personne ne peut commander.', 'Esma économise l’augmentation… mais sans pizzaïola, pas de ventes : pas de chiffre d’affaires, donc pas de bénéfice.'];
  } else {
   big = `Axelle gagne <b>${euros(o.plus)}</b> de plus par mois.`;
-  more = [`Pour Esma : ${euros(o.plus)} de profit en moins chaque mois… ou une pizza plus chère d’environ ${eur(o.plus / PIZZAS_MOIS)} (pour ${PIZZAS_MOIS} pizzas vendues par mois).`, 'C’est le partage de la valeur ajoutée : plus pour les salaires, moins pour les profits.'];
+  more = [`Pour Esma : ${euros(o.plus)} de bénéfice en moins chaque mois… ou ${centimes(o.plus)} de plus sur chaque pizza (elle en vend ${PIZZAS_MOIS.toLocaleString('fr-FR')} par mois) : là, ce sont les clients qui paient.`, 'À valeur ajoutée égale, plus pour les salaires, c’est moins pour le bénéfice : c’est le partage de la valeur ajoutée.'];
  }
  return `<div class="res">${p.k === 'axelle' && w === 0 ? PANCARTE : ''}<p class="big">${how ? `<span class="how">${how}</span>` : ''}${big}</p>${more.map(m => `<p>${m}</p>`).join('')}</div>`;
 }
@@ -451,9 +750,16 @@ function gameHTML(gm) {
 function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t); }
 function drawLive() {
  const b = bilan();
- if (b !== bilHTML0) $('#bil').innerHTML = bilHTML0 = b;
- const a = evtState(), key = a ? `${a.k}:${a.id}:${a.phase}` : '', box = $('#evt');
- if (!a || key === hideKey) { box.hidden = true; evtKey = key; evtHTML = ''; tickCd(); return; }
+ if (b !== bilHTML0) {
+  const had = $('#bil').contains(document.activeElement);
+  $('#bil').innerHTML = bilHTML0 = b;
+  if (had && $('#bil [data-pres]')) $('#bil [data-pres]').focus({preventScroll: true});
+ }
+ drawFin();
+ drawCpt();
+ const a = evtState(), key = evtCle(a), box = $('#evt');
+ // la présentation de fin passe par-dessus tout : le panneau d’un vote ou du mini-jeu se cache
+ if (!a || key === hideKey || PR.open) { box.hidden = true; evtKey = key; evtHTML = ''; tickCd(); return; }
  if (key !== evtKey && a.k === 'p' && a.phase === 'open') ding();
  const h = a.k === 'p' ? pollHTML(a.p, a.phase === 'open') : gameHTML(a.gm);
  if (h !== evtHTML) {
@@ -474,8 +780,8 @@ function drawLive() {
 // 10e commande de la séance : le sondage du rush part tout seul (une fois par séance, depuis l’écran pro ou l’admin)
 function autoRush() {
  const t = now(), gm = F.game(t);
- // pendant une partie du mini-jeu, il attend la fin
- if (!synced || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
+ // pendant une partie du mini-jeu, il attend la fin ; une fois l’activité terminée, il ne part plus
+ if (!synced || F.fin || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
  if (seance().length < RUSH_AT) return;
  rushSid = F.sid;
  liveOut.push({v: 1, e: 'p', k: 'rush', i: rid(8)});
@@ -483,6 +789,273 @@ function autoRush() {
 setInterval(() => { drawLive(); autoRush(); }, 1000);
 // la place prise par le panneau en bas du téléphone : on peut faire défiler les commandes jusqu’au-dessus
 if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--evtH', $('#evt').hidden ? '0px' : $('#evtP').offsetHeight + 16 + 'px')).observe($('#evtP'));
+
+/* ---------- les comptes de la pizzeria : en-tête, vue « Tout le détail », présentation de fin ---------- */
+// partout la même liste (duBilan : toute la séance, même les commandes retirées de l’écran) et les choix de la classe à cet instant ;
+// une fois l’activité terminée, tout est figé à l’heure de la fin
+const tFin = () => F.fin ? F.fin.t : now();
+const lesComptes = (ch = F.choix(tFin())) => comptes(duBilan([...S.orders.values()], F), ch);
+const ANS = MOIS.vie / 12;
+const pl = (n, mot) => `${n.toLocaleString('fr-FR')} ${mot}${n > 1 ? 's' : ''}`;
+// un montant négatif s’écrit « − 12,40 € »
+const neg = v => v < 0 ? '− ' + eur(-v) : eur(v);
+const centimes = plus => `${Math.round(plus / PIZZAS_MOIS * 100)} centimes`;
+// espaces insécables avant « : ; ? ! % € » et autour de « × ÷ » : dans le texte seulement, pas dans les balises
+const typo = h => h.replace(/>[^<]+/g, m => m.replace(/ ([:;?!%€×÷])/g, ' $1').replace(/([×÷]) /g, '$1 '));
+const fours = w => w === 0 ? 'les 2 fours' : 'le four';
+const axelleMot = plus => plus ? `Axelle : + ${euros(plus)} par mois, soit ${centimes(plus)} par pizza.` : 'Axelle : + 0 €. Elle a fait grève 1 minute.';
+// « 40 commandes · 45 pizzas · 22 boissons · 11 desserts, dont 9 tiramisus · 16 livraisons » : ce qui est à zéro ne s’écrit pas
+function compteurs(n) {
+ const out = [pl(n.cmd, 'commande'), pl(n.pizzas, 'pizza')];
+ if (n.boissons) out.push(pl(n.boissons, 'boisson'));
+ if (n.desserts) out.push(pl(n.desserts, 'dessert') + (n.tiramisus ? `, dont ${pl(n.tiramisus, 'tiramisu')}` : ''));
+ if (n.livraisons) out.push(pl(n.livraisons, 'livraison'));
+ return out.join(' · ');
+}
+
+/* ---------- la vue « Tout le détail » (clic sur le chiffre d’affaires) ---------- */
+// le ticket : du chiffre d’affaires au bénéfice ; des totaux par famille, jamais un prix d’achat à l’unité ; une ligne à zéro ne s’affiche pas
+function ticketHTML(b) {
+ const fois = v => `${pl(b.n.pizzas, 'pizza')} × ${eur(v)}`, c = b.ci, pp = b.parPizza;
+ const L = (cls, op, l, v, g) => `<div class="tr ${cls}"><span class="tl">${op ? `<i>${op} </i>` : ''}${l}${g ? `<small>${g}</small>` : ''}</span><b class="tv">${v}</b></div>`;
+ const sub = (l, v) => v ? L('sub', '', l, eur(v)) : '';
+ return '<div class="tk">'
+  + L('', '', 'Chiffre d’affaires', eur(b.ca), 'tout ce que les clients ont payé')
+  + L('', '−', 'Consommations intermédiaires', eur(b.cit), 'ce que la pizzeria achète à d’autres entreprises pour produire')
+  + sub('Ingrédients des pizzas', c.ing) + sub('Boissons et desserts', c.revente) + sub('Cartons, énergie du four, essence du scooter', c.divers)
+  + sub('Tiramisus offerts (tickets à gratter)', c.offerts) + sub(`Loyer et factures <em>· ${fois(pp.loyer)}</em>`, c.loyer)
+  + L(b.va < 0 ? 'rs neg' : 'rs', '=', 'Valeur ajoutée', neg(b.va), 'la richesse créée par la pizzeria')
+  + L('', '−', 'Salaires', eur(b.salaires))
+  + sub(`Les ${MOIS.salaries} salariés : ${fois(pp.salaires)}`, b.sal.base) + sub(`La 2e pizzaïola : ${fois(pp.piz2)}`, b.sal.piz2) + sub(`L’augmentation d’Axelle : ${fois(pp.axelle)}`, b.sal.axelle)
+  + L('', '−', 'Usure des machines', eur(b.machines), `${fours(b.ch.w)}, la borne et le scooter s’usent : ils durent ${ANS} ans`)
+  + (b.benefice < 0 ? L('rs neg', '=', 'Perte d’Esma', neg(b.benefice), 'La pizzeria a dépensé plus qu’elle n’a gagné.') : L('rs pos', '=', 'Bénéfice d’Esma', eur(b.benefice), 'ce qui reste quand tout est payé'))
+  + '</div>';
+}
+function cptHTML() {
+ const b = lesComptes(), w = b.ch.w, ax = F.last('axelle', tFin()), p = poids(b.f), four = SONDAGES.rush.opts[0].cout, s = n => n > 1 ? 's' : '';
+ const sous = F.fin ? `Séance terminée à ${hm(F.fin.t)}.` : F.sid ? `Depuis le début de la séance (${hm(F.t)}).` : 'Depuis la première commande.';
+ // travail et machines : au départ, avec un 2e four, avec une 2e pizzaïola (sans l’augmentation d’Axelle)
+ const rows = [[-1, 'Au départ'], [0, 'Avec un 2e four'], [1, 'Avec une 2e pizzaïola']].map(([k, nom]) => {
+  const f = facteurs({w: k}), q = poids(f), me = k === w && w >= 0;
+  return `<tr${me ? ' class="me"' : ''}><th scope="row">${nom}${me ? ' <span class="tg">votre choix</span>' : ''}</th><td data-l="Travail (salaires par mois)">${euros(f.travail)}</td><td data-l="Machines (usure par mois)">${euros(f.capital)}</td><td data-l="Sur 100 € dépensés"><span class="d2"><span>${eur(q.t)} de travail</span><i> · </i><span>${eur(q.k)} de machines</span></span></td><td data-l="Machines par personne">${euros(f.parTete)}</td></tr>`;
+ }).join('');
+ const tk = [];
+ if (b.n.offerts) tk.push(`${pl(b.n.offerts, 'tiramisu')} offert${s(b.n.offerts)} (${eur(b.ci.offerts)}, compté${s(b.n.offerts)} dans les achats)`);
+ if (b.n.bons) tk.push(`${pl(b.n.bons, 'bon')} de ${euros(REMISE)} (déjà enlevé${s(b.n.bons)} du chiffre d’affaires)`);
+ return typo(`<button class="x" type="button" data-x aria-label="Fermer">✕</button>
+<h2 id="cT">Les comptes de la pizzeria</h2>
+<p class="sub">${sous}</p>
+${b.n.cmd ? `<p class="cn">${compteurs(b.n)}</p>` : ''}
+${F.fin ? '<p class="rev"><button class="b yel" type="button" data-rev>Revoir la présentation</button></p>' : ''}
+<div class="cg">${b.n.cmd ? ticketHTML(b) : '<p class="vide">Pas encore de commande : les comptes arrivent avec la première pizza.</p>'}
+<div class="cs"><section><h3>Les choix de la classe</h3>
+<p class="cc">Le rush : ${w < 0 ? (F.fin ? 'pas de vote' : 'pas encore de vote') : CHOIX[w].nom}.</p>
+${ax ? `<p class="cc">${axelleMot(b.ch.plus)}</p>` : ''}
+<p>Vos choix sont comptés sur toutes les pizzas de la séance.</p>
+<p class="nt">Le 2e four coûte ${euros(four)} d’un coup, mais il sert ${ANS} ans : c’est un investissement, pas une consommation intermédiaire. On ne compte que son usure : ${euros(four / MOIS.vie)} par mois.</p></section>
+<section><h3>Travail et machines : les facteurs de production</h3>
+<table class="ftb"><thead><tr><td></td><th scope="col">Travail <span>(salaires par mois)</span></th><th scope="col">Machines <span>(usure par mois)</span></th><th scope="col">Sur 100 € dépensés</th><th scope="col">Machines <span>par personne</span></th></tr></thead><tbody>${rows}</tbody></table>
+<p class="cc">Avec vos choix : sur 100 € dépensés en salaires et en machines, ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.</p>
+<p>Machines par personne : ${MOIS.salaries + 1} personnes, Esma comprise (${MOIS.salaries + 2} avec la 2e pizzaïola).</p>
+<p class="cc">${CHOIX[w].concl}</p>
+<p class="nt">La farine disparaît dans la pizza : c’est une consommation intermédiaire. Le four, lui, reste : c’est du capital.</p></section></div></div>
+<div class="hy">${tk.length ? `<p>Tickets à gratter : ${tk.join(' · ')}.</p>` : ''}
+<p class="nt">Pour simplifier : pas de TVA, pas d’impôts. Un salarié coûte ${euros(MOIS.salaire)} par mois à Esma, cotisations comprises. Esma n’a pas de salaire : elle vit du bénéfice. Loyer et factures : ${euros(MOIS.loyer)} par mois. Les machines : le four ${euros(MOIS.machines.four)}, le scooter ${euros(MOIS.machines.scooter)}, la borne ${euros(MOIS.machines.borne)} ; elles durent ${ANS} ans. La pizzeria vend ${PIZZAS_MOIS.toLocaleString('fr-FR')} pizzas par mois : chaque pizza vendue paie sa part des salaires, du loyer et des machines. Les prix d’achat dépendent de ce que chacun a mis sur sa pizza. Chiffres inventés, mais plausibles.</p></div>`);
+}
+// à jour en direct : redessinée à chaque commande ou vote, seulement si quelque chose a changé
+let cptH = '';
+function drawCpt() {
+ if ($('#cpt').hidden) return;
+ const h = cptHTML();
+ if (h === cptH) return;
+ const f = document.activeElement, k = f && $('#cptP').contains(f) ? (f.hasAttribute('data-rev') ? '[data-rev]' : '.x') : '';
+ $('#cptP').innerHTML = cptH = h;
+ if (k) ($('#cptP ' + k) || $('#cptP .x')).focus({preventScroll: true});
+}
+function openCpt() {
+ cptH = '';
+ // ouverte par-dessus la présentation : la présentation, dessous, ne prend plus le clavier
+ $('#finP').inert = PR.open;
+ $('#cpt').hidden = false;
+ document.body.classList.add('lock');
+ drawCpt();
+ $('#cptP').scrollTop = 0;
+ $('#cptP .x').focus();
+}
+
+/* ---------- la présentation de fin : Devinez / Les comptes / Votre choix ---------- */
+// elle s’ouvre toute seule quand l’admin appuie sur « Fin de l’activité » ; chiffres figés : commandes arrivées avant la fin, choix de la classe à la fin
+const PR = {id: '', open: false, step: 1, auto: false, html: '', tm: 0, foc: ''};
+// l’étape à l’écran : sans aucune commande il n’y a rien à deviner, la présentation passe tout de suite à l’étape 2
+const etape = (b = lesComptes()) => PR.step === 1 && PR.auto && !b.n.cmd ? 2 : PR.step;
+const ETAPES = ['Devinez', 'Les comptes', 'Votre choix'];
+const EQUIPE = ['Esma', 'Axelle', 'Maëlle', 'Emma', 'Benjamin'];
+const PICTO = {
+ four: `<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M31 9V3h7v11" fill="#C9854A"/><path d="M5 42V25a19 19 0 0 1 38 0v17Z" fill="#E9A866"/><path d="M15 42V32a9 9 0 0 1 18 0v10Z" fill="${K}"/><path d="M24 41c-4.5-1.5-5-5.5-1.5-9c0 3 3.5 3 2.5 6c1.5-.5 2-2 2-3c2.5 3 1.5 5.5-3 6Z" fill="#FFD23F" stroke="#D7311F" stroke-width="1.5"/><path d="M2 42h44" fill="none"/></g></svg>`,
+ borne: `<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M19 30h10v12H19Z" fill="#B9B2A6"/><rect x="11" y="4" width="26" height="28" rx="4" fill="#fff"/><rect x="15.5" y="8.5" width="17" height="12" rx="1.5" fill="#BFE0F7" stroke-width="2.5"/><path d="M17 26h7M29 26h2M12 43h24" fill="none"/></g></svg>`,
+ scooter: `<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="13" width="14" height="11" rx="2.5" fill="#fff"/><path d="M5 35c0-6 4-9 10-9h7l-2 9Z" fill="#D7311F"/><path d="M20 35h8l6-19" fill="none"/><path d="M29 15h8" fill="none"/><circle cx="11" cy="37" r="6" fill="#fff"/><circle cx="38" cy="37" r="6" fill="#fff"/><path d="M34 16l4 21" fill="none"/></g></svg>`
+};
+// une barre d’un seul tenant ; parts : [{c : la couleur, nom, v : la valeur, t : la valeur écrite}], extra : un repère posé sur la barre
+// chaque morceau porte son nom et sa valeur : dedans s’il est assez large, sinon dessous, au bout d’un trait (voir fitBars)
+function barre(parts, extra = '') {
+ const tot = parts.reduce((s, p) => s + p.v, 0);
+ let x = 0, sg = '', lg = '';
+ for (const p of parts) {
+  const w = p.v / tot * 100, mid = x + w / 2, r = mid > 55;
+  sg += `<span class="sg c-${p.c}" style="width:${w.toFixed(3)}%"><span class="sl"><span>${p.nom}</span> <b>${p.t}</b></span></span>`;
+  lg += `<span class="lg${r ? ' r' : ''}" style="${r ? `right:${(100 - mid).toFixed(3)}` : `left:${mid.toFixed(3)}`}%"><i class="sw c-${p.c}"></i><span>${p.nom} : <b>${p.t}</b></span></span>`;
+  x += w;
+ }
+ return `<div class="bb">${sg}${extra}</div><div class="lgs">${lg}</div>`;
+}
+function fitBars() {
+ for (const br of $$('#finP .br')) {
+  const lg = $$('.lg', br), out = [], bb = $('.bb', br);
+  $$('.sg', br).forEach((el, k) => {
+   const o = $('.sl', el).offsetWidth > el.clientWidth, r = lg[k].classList.contains('r');
+   el.classList.toggle('out', o);
+   lg[k].classList.toggle('on', o);
+   if (!o) return;
+   out.push(lg[k]);
+   // le trait part du milieu du morceau tel qu’il est dessiné (un morceau minuscule est élargi pour rester visible)
+   const x = bb.clientLeft + el.offsetLeft + el.offsetWidth / 2;
+   lg[k].style[r ? 'right' : 'left'] = (r ? bb.offsetWidth - x : x) + 'px';
+  });
+  // une ligne par étiquette sortie, rangées pour qu’aucun trait ne barre un texte : celles de droite, puis celles de gauche en remontant
+  [...out.filter(el => el.classList.contains('r')), ...out.filter(el => !el.classList.contains('r')).reverse()].forEach((el, k) => el.style.setProperty('--r', k));
+  br.style.setProperty('--n', out.length);
+ }
+}
+// des montants énormes (6 chiffres) : les grands chiffres rétrécissent jusqu’à tenir dans leur case
+function fitNums() {
+ for (const el of $$('#finP .eq, #finP .fca')) {
+  el.style.setProperty('--k', 1);
+  for (let k = 1; k > .5 && [el, ...$$('.v', el)].some(v => v.scrollWidth > v.clientWidth + 1);) el.style.setProperty('--k', (k -= .03).toFixed(2));
+ }
+}
+// écran plus étroit que prévu (vieux vidéoprojecteur en 1024 × 768) : la même mise en page, réduite d’un bloc ; sous 900 px, une colonne (voir le CSS)
+// dans la page réduite, --vh et --vw se comptent sur la page (1280 px de large) et --c rend aux phrases leur taille à l’écran (classe zz)
+// et si une étape dépasse quand même en hauteur : d’abord sans --c, puis on la resserre un peu (classe serre)
+function fitFin() {
+ const box = $('#fin'), p = $('#finP'), w = innerWidth, z = w > 900 && w < 1280 ? w / 1280 : 1;
+ if (box.hidden) return;
+ const trop = () => box.scrollHeight > box.clientHeight, pose = () => { fitNums(); fitBars(); };
+ p.style.cssText = z < 1 ? `zoom:${z.toFixed(3)};--vh:${(innerHeight / z / 100).toFixed(3)}px;--vw:12.8px;--c:${Math.min(1 / z, 1.25).toFixed(3)}` : '';
+ p.classList.remove('serre');
+ p.classList.toggle('zz', z < 1);
+ pose();
+ if (z < 1 && trop()) { p.classList.remove('zz'); pose(); }
+ if (w > 900 && trop()) { p.classList.add('serre'); pose(); }
+}
+addEventListener('resize', fitFin);
+function finHTML() {
+ const f = F.fin, b = lesComptes(), n = etape(b), w = b.ch.w, perte = b.benefice < 0, vide = !b.n.cmd;
+ const top = '<div class="fha"><button class="b" type="button" data-cpt>Tout le détail</button><button class="b" type="button" data-fx>Fermer</button></div>';
+ const nav = `<div class="fn">${n > 1 ? '<button class="b" type="button" data-prev>← Retour</button>' : '<span></span>'}<ol class="stp" aria-label="Les 3 étapes">${ETAPES.map((e, k) => `<li><button type="button" data-go="${k + 1}"${k + 1 === n ? ' aria-current="step"' : ''}>${k + 1}<span> · ${e}</span></button></li>`).join('')}</ol>${n === 1 ? `<button class="b red" type="button" data-next>${vide ? 'Suite' : 'Voir la réponse'} →</button>` : n === 2 ? '<button class="b red" type="button" data-next>Suite : votre choix →</button>' : '<span></span>'}</div>`;
+ let head, body;
+ if (n === 1) {
+  // étape 1 : la classe devine ce qui reste à Esma, le temps du compte à rebours
+  head = `<p class="kick">Fin de l’activité${!vide && now() < f.t + DEVINE ? ` · réponse dans ${cd(f.t + DEVINE)}` : ''}</p><h2 id="fT">La pizzeria ferme. On fait les comptes !</h2>`;
+  body = `<p class="fcnt">${compteurs(b.n)}</p><p class="fca">${eur(b.ca)}</p><p class="fcl"><b>Chiffre d’affaires</b> : tout ce que vous avez payé.</p><p class="fq">${vide ? 'Aucune commande pendant cette séance.' : 'À votre avis, combien reste-t-il à Esma à la fin ?'}</p>`;
+ } else if (n === 2 && vide) {
+  head = '<h2 id="fT">Les comptes de la pizzeria</h2>';
+  body = '<p class="fvide">Aucune commande pendant cette séance : pas de comptes à faire.</p>';
+ } else if (n === 2) {
+  // étape 2 : deux soustractions, puis une barre pour tout le chiffre d’affaires, en euros (aucune pizza vendue : une phrase à la place des salaires et des machines à zéro)
+  const pp = b.parPizza, parP = pp.salaires + (w === 1 ? pp.piz2 : 0) + pp.axelle, op = s => `<i class="op">${s}</i>`;
+  const tm = (cls, l, v, g) => `<div class="tm ${cls}"><span class="l">${l}</span><b class="v">${v}</b>${g ? `<span class="g">${g}</span>` : ''}</div>`;
+  const parts = [{c: 'ci', nom: 'Consommations intermédiaires', v: b.cit}, {c: 'sa', nom: 'Salaires', v: b.salaires}, {c: 'ma', nom: 'Usure des machines', v: b.machines}, {c: 'be', nom: 'Bénéfice d’Esma', v: b.benefice}].filter(p => p.v > 0).map(p => ({...p, t: eur(p.v)}));
+  // perte : pas de morceau « bénéfice » ; la barre montre les dépenses, et un repère où s’arrête le chiffre d’affaires
+  const dep = b.cit + b.salaires + b.machines, x = perte ? b.ca / dep * 100 : 0, ci = b.cit / b.ca * 100;
+  head = `<h2 id="fT">Où vont vos ${eur(b.ca)} ?</h2>`;
+  body = `<div class="eq">${tm('', 'Chiffre d’affaires', eur(b.ca), 'tout ce que vous avez payé')}${op('−')}${tm('w', 'Consommations intermédiaires', eur(b.cit), 'ce que la pizzeria achète : ingrédients, boissons, cartons, énergie, essence, loyer')}${op('=')}${tm(b.va < 0 ? 'rs neg' : 'rs', 'Valeur ajoutée', neg(b.va), 'la richesse créée par la pizzeria')}
+${tm('bis', 'Valeur ajoutée', neg(b.va))}${b.n.pizzas ? `${op('−')}${tm('', 'Salaires', eur(b.salaires), `les ${MOIS.salaries + (w === 1 ? 1 : 0)} salariés : <span class="nb">${pl(b.n.pizzas, 'pizza')} × ${eur(parP)}</span>`)}${op('−')}${tm('', 'Usure des machines', eur(b.machines), `${fours(w)}, la borne et le scooter s’usent`)}` : '<p class="nz">Aucune pizza vendue : ni salaires ni usure des machines à compter.</p>'}${op('=')}${perte ? tm('rs neg', 'Perte d’Esma', neg(b.benefice), 'La pizzeria a dépensé plus qu’elle n’a gagné.') : tm('rs pos', 'Bénéfice d’Esma', eur(b.benefice), 'ce qui reste à la patronne')}</div>
+<div class="br">${perte ? `<p class="mkl${x < 40 ? ' l' : ''}" style="padding-${x < 40 ? `left:${x.toFixed(3)}` : `right:${(100 - x).toFixed(3)}`}%"><span>Chiffre d’affaires : ${eur(b.ca)}</span></p>` : ''}${barre(parts, perte ? `<span class="mk" style="left:${x.toFixed(3)}%"></span>` : '')}${!perte && b.va > 0 ? `<p class="ac" style="margin-left:${ci.toFixed(3)}%"><span>Valeur ajoutée : ${eur(b.va)}</span></p>` : ''}</div>
+<p class="fnote">Les salaires se paient au mois. La pizzeria vend ${PIZZAS_MOIS.toLocaleString('fr-FR')} pizzas par mois : chaque pizza paie donc ${Number.isInteger(parP) ? euros(parP) : eur(parP)} de salaires. Pour simplifier : pas de TVA, pas d’impôts. Esma n’a pas de salaire : elle vit du bénéfice. Chiffres inventés, mais plausibles.</p>`;
+ } else {
+  // étape 3 : la combinaison productive ; le + 1 du choix de la classe (un 2e four ou une 6e personne) est « NOUVEAU »
+  const fa = b.f, p = poids(fa), p0 = poids(facteurs()), ax = F.last('axelle', tFin()), four = SONDAGES.rush.opts[0].cout, nw = '<span class="nw">NOUVEAU</span>';
+  const gens = EQUIPE.map(e => `<li><span class="pp" aria-hidden="true">${e[0]}</span>${e}</li>`).join('') + (w === 1 ? `<li class="nv">${nw}<span class="pp" aria-hidden="true">+</span>2e pizzaïola</li>` : '');
+  const mach = [['four', 'Four'], ['borne', 'Borne'], ['scooter', 'Scooter']].map(([k, nom]) => `<li><span class="mc">${PICTO[k]}</span>${nom}</li>`).join('') + (w === 0 ? `<li class="nv">${nw}<span class="mc">${PICTO.four}</span>2e four</li>` : '');
+  // ce que coûte chaque choix par mois, et le bénéfice d’Esma avec l’un ou l’autre, sur les mêmes commandes
+  const cout = k => k === 0 ? `${euros(four / MOIS.vie)} <small>(${euros(four)} ÷ ${ANS} ans)</small>` : euros(SONDAGES.rush.opts[1].cout), avec = k => lesComptes({w: k, plus: b.ch.plus}).benefice;
+  // aucune commande : pas de colonne des bénéfices (ce serait 0,00 € partout)
+  const ligne = (nom, c, v, me) => `<tr${me ? ' class="me"' : ''}><th scope="row">${nom}</th><td data-l="Coût par mois"><span>${c}</span></td>${vide ? '' : `<td class="bn${v < 0 ? ' neg' : ''}" data-l="Bénéfice d’Esma aujourd’hui">${neg(v)}</td>`}</tr>`;
+  const lignes = w < 0 ? (vide ? '' : ligne('Aujourd’hui', '—', b.benefice)) + ligne(`Et si… ${CHOIX[0].nom} ?`, cout(0), avec(0)) + ligne(`Et si… ${CHOIX[1].nom} ?`, cout(1), avec(1))
+   : ligne(`<small>Votre choix :</small> ${CHOIX[w].nom}`, cout(w), b.benefice, true) + ligne(`<small>L’autre choix :</small> ${CHOIX[1 - w].nom}`, cout(1 - w), avec(1 - w));
+  head = `<h2 id="fT">${CHOIX[w].titre}</h2>`;
+  body = `<div class="pic"><div class="grp gt"><h3>Travail de l’équipe : <b>${pl(fa.personnes, 'personne')}</b></h3><ul>${gens}</ul></div><div class="grp gm"><h3>Machines : <b>${fa.machines}</b></h3><ul>${mach}</ul></div></div>
+<div class="cols"><div><table class="ctb"><thead><tr><td></td><th scope="col">Coût par mois</th>${vide ? '' : '<th scope="col">Bénéfice d’Esma<br>aujourd’hui</th>'}</tr></thead><tbody>${lignes}</tbody></table>
+<p class="fs">Les deux font gagner 1 min 30 par pizza. Mais un four ne remplace pas une pizzaïola : il cuit, il ne garnit pas.</p></div>
+<div><div class="br one">${barre([{c: 'tr', nom: 'Travail de l’équipe', v: p.t, t: pct(p.t)}, {c: 'ma', nom: 'Machines (capital)', v: p.k, t: pct(p.k)}])}</div>
+<p class="fs">Sur 100 € dépensés en salaires et en machines : ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.${w >= 0 || b.ch.plus ? ` Au départ : ${eur(p0.t)} et ${eur(p0.k)}.` : ''}</p>${ax ? `<p class="fs ax">${axelleMot(b.ch.plus)}</p>` : ''}</div></div>
+<div class="ccl"><p class="big">${CHOIX[w].concl}</p></div>`;
+ }
+ return typo(`<div class="fh${n === 1 ? ' k' : ''}">${head}${top}</div><div class="fb s${n}">${body}</div>${nav}`);
+}
+// ouvre la présentation : sur « Devinez » pendant les 20 premières secondes, directement sur les comptes ensuite
+function ouvre() {
+ PR.open = true;
+ PR.step = now() < F.fin.t + DEVINE ? 1 : 2;
+ PR.auto = PR.step === 1;
+ PR.foc = '[data-next]';
+}
+function drawFin() {
+ const f = F.fin, box = $('#fin');
+ // « Rouvrir les commandes » ou « Nouvelle séance » : elle se ferme toute seule
+ if (!f) { PR.id = ''; PR.open = false; }
+ else if (PR.id !== f.i && synced) {
+  // une fin toute neuve (une fois le fil relu) : elle s’ouvre toute seule, par-dessus tout
+  PR.id = f.i;
+  if ($$('.ov').some(el => !el.hidden)) closeOv();
+  ouvre();
+ }
+ // 0:00 : la réponse s’affiche toute seule, avec le « ding » (sans commande, l’étape 2 est déjà à l’écran : pas de « ding »)
+ if (PR.open && PR.step === 1 && PR.auto && now() >= f.t + DEVINE) { const deja = etape() === 2; PR.step = 2; PR.auto = false; PR.foc = '[data-next]'; if (!deja) ding(); }
+ const on = PR.open;
+ if (box.hidden === on) {
+  box.hidden = !on;
+  $('.hd').inert = $('#main').inert = on;
+  document.body.classList.toggle('lock', on || $$('.ov').some(el => !el.hidden));
+  if (!on) { PR.html = ''; $('#finP').innerHTML = ''; }
+ }
+ clearTimeout(PR.tm);
+ if (!on) return;
+ const h = finHTML();
+ if (h !== PR.html) {
+  const a = document.activeElement, k = PR.foc || (a && $('#finP').contains(a) ? ['next', 'prev', 'cpt', 'fx'].map(x => a.hasAttribute('data-' + x) ? `[data-${x}]` : '').find(Boolean) || `[data-go="${a.dataset.go}"]` : '');
+  $('#finP').innerHTML = PR.html = h;
+  fitFin();
+  $('#finS').textContent = `Étape ${etape()} sur 3 : ${ETAPES[etape() - 1]}`;
+  // le focus reste sur le même bouton ; sous l’écran de départ, on n’y touche pas
+  if (k && $('#start').hidden) ($('#finP ' + k) || $('#finP [aria-current]')).focus({preventScroll: true});
+ }
+ PR.foc = '';
+ if (PR.step === 1 && PR.auto) PR.tm = setTimeout(drawLive, Math.max(0, f.t + DEVINE - now()) * 1000 + 30);
+}
+function openFin() {
+ if (!F.fin || PR.open) return;
+ ouvre();
+ drawLive();
+}
+function closeFin() {
+ if (!PR.open) return;
+ PR.open = false;
+ // le panneau d’un vote ou du mini-jeu resté dessous ne revient pas par-dessus l’écran des commandes
+ hideKey = evtCle(evtState());
+ drawLive();
+ const c = $('#bil [data-pres]');
+ if (c) c.focus({preventScroll: true});
+}
+function goFin(n) {
+ n = Math.max(1, Math.min(3, n));
+ if (!PR.open || n === etape()) return;
+ PR.step = n;
+ PR.auto = false;
+ drawLive();
+ $('#fin').scrollTop = 0;
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFin);
 
 /* ---------- synchronisation : chaque geste part dans le même fil que les commandes ---------- */
 // tous les écrans ouverts le reçoivent en direct, et le rejouent dans l’ordre quand on recharge la page
@@ -680,11 +1253,14 @@ function openDet(id) {
  $('#detP .x').focus();
 }
 function closeOv() {
- const wasQR = !$('#qrOv').hidden;
+ const wasQR = !$('#qrOv').hidden, wasC = !$('#cpt').hidden;
  for (const el of $$('.ov')) el.hidden = true;
- document.body.classList.remove('lock');
+ // la présentation de fin, dessous, garde l’écran verrouillé
+ document.body.classList.toggle('lock', PR.open);
+ $('#finP').inert = false;
  curId = null;
- const c = !wasQR && backId ? $(`.card[data-id="${CSS.escape(backId)}"]`) : $('#qrBtn');
+ // les comptes : le focus revient au bouton qui les a ouverts
+ const c = wasC ? (PR.open ? $('#finP [data-cpt]') : $('#caB')) : !wasQR && backId ? $(`.card[data-id="${CSS.escape(backId)}"]`) : $('#qrBtn');
  if (c) c.focus({preventScroll: true});
 }
 function arm(btn, label, done) {
@@ -716,6 +1292,14 @@ document.addEventListener('click', e => {
  }
  else if (t.id === 'clr') arm(t, 'Sûr ? Clique encore', () => act({a: 'c'}));
  else if (t.hasAttribute('data-ex')) { hideKey = evtKey; drawLive(); }
+ // les comptes : la vue « Tout le détail » et la présentation de fin
+ else if (t.id === 'caB' || t.hasAttribute('data-cpt')) openCpt();
+ else if (t.hasAttribute('data-pres')) openFin();
+ else if (t.hasAttribute('data-rev')) { closeOv(); openFin(); }
+ else if (t.hasAttribute('data-fx')) closeFin();
+ else if (t.hasAttribute('data-next')) goFin(etape() + 1);
+ else if (t.hasAttribute('data-prev')) goFin(etape() - 1);
+ else if (t.hasAttribute('data-go')) goFin(+t.dataset.go);
 });
 // « Lancer le service » : le code de l’équipe la première fois sur cet appareil, puis plus jamais
 $('#goF').addEventListener('submit', async e => {
@@ -737,7 +1321,14 @@ $('#goF').addEventListener('submit', async e => {
  $('#go').blur();
 });
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.ov').some(el => !el.hidden)) closeOv(); });
+// Échap ferme la fenêtre du dessus, puis la présentation de fin ; les flèches (ou la télécommande : page suivante, page précédente) changent d’étape
+document.addEventListener('keydown', e => {
+ const ov = $$('.ov').some(el => !el.hidden);
+ if (e.key === 'Escape') { if (ov) closeOv(); else if ($('#start').hidden) closeFin(); return; }
+ if (!PR.open || ov || !$('#start').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+ const pas = e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'PageUp' ? -1 : 0;
+ if (pas) { e.preventDefault(); goFin(etape() + pas); }
+});
 
 /* ---------- démarrage ---------- */
 $('#idefs').innerHTML = iconDefs();
