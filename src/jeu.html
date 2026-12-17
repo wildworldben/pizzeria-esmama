@@ -1,12 +1,16 @@
 <div class="gm" id="gm" hidden><div class="gmb" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gmT">
- <div class="gmh"><h2 id="gmT">La tournée de Benjamin</h2><button class="gmq" type="button" id="gmQ">Quitter</button></div>
- <p class="hud"><span>Pizzas livrées : <b id="gmS">0</b></span><span>Temps : <b id="gmTm">0:30</b></span></p>
- <div class="gmc"><canvas id="gmC" aria-label="Plan de Strasbourg : guide le scooter de Benjamin jusqu’aux maisons" role="img"></canvas><div class="gmo" id="gmO" aria-live="polite"></div></div>
+ <div class="gmh"><h2 id="gmT">La tournée de Benjamin</h2><button class="btn alt sm" type="button" id="gmQ">Quitter</button></div>
+ <p class="hud">
+  <span class="hs" id="gmSb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E9A54B" stroke="#241A12" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="#FFD23F"/><g fill="#D7311F"><circle cx="9.2" cy="9.6" r="2"/><circle cx="15" cy="11.4" r="2"/><circle cx="10.8" cy="15.4" r="2"/></g></svg><span class="vhid">Pizzas livrées :</span><b id="gmS">0</b><small aria-hidden="true">livrée</small></span>
+  <span class="hc"><i id="gmJ"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFDF6" stroke="#241A12" stroke-width="2" stroke-linecap="round" d="M10 2h4m-2 0v3m0 9V9.5m8.5 4.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"/></svg><span class="vhid">Temps :</span><b id="gmTm">0:30</b></span>
+ </p>
+ <div class="gmc"><canvas id="gmC" aria-label="Plan de Strasbourg, la nuit : guide le scooter de Benjamin jusqu’à la porte éclairée" role="img"></canvas><div class="gmo" id="gmO" aria-live="polite"></div></div>
+ <div class="gji" id="gmP" aria-hidden="true"></div>
  <div class="pad" aria-label="Diriger le scooter">
-  <button type="button" data-dir="u" aria-label="Haut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 4 16h16z" fill="currentColor"/></svg></button>
-  <button type="button" data-dir="l" aria-label="Gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 16 4v16z" fill="currentColor"/></svg></button>
-  <button type="button" data-dir="d" aria-label="Bas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 4 8h16z" fill="currentColor"/></svg></button>
-  <button type="button" data-dir="r" aria-label="Droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 8 4v16z" fill="currentColor"/></svg></button>
+  <button type="button" data-dir="u" aria-label="Haut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 5 16h14z"/></svg></button>
+  <button type="button" data-dir="l" aria-label="Gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 16 5v14z"/></svg></button>
+  <button type="button" data-dir="d" aria-label="Bas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18 5 8h14z"/></svg></button>
+  <button type="button" data-dir="r" aria-label="Droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12 8 5v14z"/></svg></button>
  </div>
  <p class="note" id="gmHelp">Flèches du clavier (ou ZQSD), glisse ton doigt sur le plan, ou touche les flèches.</p>
 </div></div>
