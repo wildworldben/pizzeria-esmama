@@ -699,7 +699,8 @@ function attente() {
  const t = now(), c = F.combo(t), pz = visible().filter(o => !S.ready.has(o.id)).reduce((s, o) => s + o.pizzas.length + o.extras.reduce((n, e) => n + (e.p.pizza ? e.q : 0), 0), 0);
  return {g: F.greve(t), c, pz, min: Math.round(5 + pz * c.min)};
 }
-const cd = until => `<b data-until="${until}"></b>`;
+// max : le plus grand temps affiché (les horloges des pages ne sont justes qu’à une fraction de seconde près : sans lui, « 0:21 » pendant un instant)
+const cd = (until, max) => `<b data-until="${until}"${max ? ` data-max="${max}"` : ''}></b>`;
 function bilan() {
  const t = now(), a = attente(), out = [];
  if (F.fin) out.push('<button class="chip term" type="button" data-pres>Activité terminée · revoir les comptes</button>');
@@ -753,7 +754,7 @@ function gameHTML(gm) {
  return `<button class="x" type="button" data-ex aria-label="Masquer">✕</button>${head}<h2 id="eT">La tournée de Benjamin</h2><p class="q">Livrez un max de pizzas dans Strasbourg en ${JEU.d} secondes !</p>${lst}`;
 }
 // les comptes à rebours se mettent à jour chaque seconde, sans redessiner le reste
-function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(+el.dataset.until - t); }
+function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(Math.min(+el.dataset.until - t, +el.dataset.max || Infinity)); }
 function drawLive() {
  const b = bilan();
  if (b !== bilHTML0) {
@@ -843,7 +844,7 @@ function cptHTML() {
  // travail et machines : au départ, avec un 2e four, avec une 2e pizzaïola (sans l’augmentation d’Axelle)
  const rows = [[-1, 'Au départ'], [0, 'Avec un 2e four'], [1, 'Avec une 2e pizzaïola']].map(([k, nom]) => {
   const f = facteurs({w: k}), q = poids(f), me = k === w && w >= 0;
-  return `<tr${me ? ' class="me"' : ''}><th scope="row">${nom}${me ? ' <span class="tg">votre choix</span>' : ''}</th><td data-l="Travail (salaires par mois)">${euros(f.travail)}</td><td data-l="Machines (usure par mois)">${euros(f.capital)}</td><td data-l="Sur 100 € dépensés"><span class="d2"><span>${eur(q.t)} de travail</span><i> · </i><span>${eur(q.k)} de machines</span></span></td><td data-l="Machines par personne">${euros(f.parTete)}</td></tr>`;
+  return `<tr${me ? ' class="me"' : ''}><th scope="row">${nom}${me ? ' <span class="tg">votre choix</span>' : ''}</th><td data-l="Travail (salaires par mois)">${euros(f.travail)}</td><td data-l="Machines (usure par mois)">${euros(f.capital)}</td><td data-l="Sur 100 € (salaires et usure)"><span class="d2"><span>${eur(q.t)} de travail</span><i> · </i><span>${eur(q.k)} de machines</span></span></td><td data-l="Machines par personne">${euros(f.parTete)}</td></tr>`;
  }).join('');
  const tk = [];
  if (b.n.offerts) tk.push(`${pl(b.n.offerts, 'tiramisu')} offert${s(b.n.offerts)} (${eur(b.ci.offerts)}, compté${s(b.n.offerts)} dans les achats)`);
@@ -860,8 +861,8 @@ ${ax ? `<p class="cc">${axelleMot(b.ch.plus)}</p>` : ''}
 <p>Vos choix sont comptés sur toutes les pizzas de la séance.</p>
 <p class="nt">Le 2e four coûte ${euros(four)} d’un coup, mais il sert ${ANS} ans : c’est un investissement, pas une consommation intermédiaire. On ne compte que son usure : ${euros(four / MOIS.vie)} par mois.</p></section>
 <section><h3>Travail et machines : les facteurs de production</h3>
-<table class="ftb"><thead><tr><td></td><th scope="col">Travail <span>(salaires par mois)</span></th><th scope="col">Machines <span>(usure par mois)</span></th><th scope="col">Sur 100 € dépensés</th><th scope="col">Machines <span>par personne</span></th></tr></thead><tbody>${rows}</tbody></table>
-<p class="cc">Avec vos choix : sur 100 € dépensés en salaires et en machines, ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.</p>
+<table class="ftb"><thead><tr><td></td><th scope="col">Travail <span>(salaires par mois)</span></th><th scope="col">Machines <span>(usure par mois)</span></th><th scope="col">Sur 100 € <span>(salaires et usure)</span></th><th scope="col">Machines <span>par personne</span></th></tr></thead><tbody>${rows}</tbody></table>
+<p class="cc">Avec vos choix${b.ch.plus ? ', augmentation d’Axelle comprise' : ''} : sur 100 € de salaires et d’usure des machines, ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.</p>
 <p>Machines par personne : ${MOIS.salaries + 1} personnes, Esma comprise (${MOIS.salaries + 2} avec la 2e pizzaïola).</p>
 <p class="cc">${CHOIX[w].concl}</p>
 <p class="nt">La farine disparaît dans la pizza : c’est une consommation intermédiaire. Le four, lui, reste : c’est du capital.</p></section></div></div>
@@ -961,7 +962,7 @@ function finHTML() {
  let head, body;
  if (n === 1) {
   // étape 1 : la classe devine ce qui reste à Esma, le temps du compte à rebours
-  head = `<p class="kick">Fin de l’activité${!vide && now() < f.t + DEVINE ? ` · réponse dans ${cd(f.t + DEVINE)}` : ''}</p><h2 id="fT">La pizzeria ferme. On fait les comptes !</h2>`;
+  head = `<p class="kick">Fin de l’activité${!vide && now() < f.t + DEVINE ? ` · réponse dans ${cd(f.t + DEVINE, DEVINE)}` : ''}</p><h2 id="fT">La pizzeria ferme. On fait les comptes !</h2>`;
   body = `<p class="fcnt">${compteurs(b.n)}</p><p class="fca">${eur(b.ca)}</p><p class="fcl"><b>Chiffre d’affaires</b> : tout ce que vous avez payé.</p><p class="fq">${vide ? 'Aucune commande pendant cette séance.' : 'À votre avis, combien reste-t-il à Esma à la fin ?'}</p>`;
  } else if (n === 2 && vide) {
   head = '<h2 id="fT">Les comptes de la pizzeria</h2>';
@@ -994,7 +995,7 @@ ${tm('bis', 'Valeur ajoutée', neg(b.va))}${b.n.pizzas ? `${op('−')}${tm('', '
 <div class="cols"><div><table class="ctb"><thead><tr><td></td><th scope="col">Coût par mois</th>${vide ? '' : '<th scope="col">Bénéfice d’Esma<br>aujourd’hui</th>'}</tr></thead><tbody>${lignes}</tbody></table>
 <p class="fs">Les deux font gagner 1 min 30 par pizza. Mais un four ne remplace pas une pizzaïola : il cuit, il ne garnit pas.</p></div>
 <div><div class="br one">${barre([{c: 'tr', nom: 'Travail de l’équipe', v: p.t, t: pct(p.t)}, {c: 'ma', nom: 'Machines (capital)', v: p.k, t: pct(p.k)}])}</div>
-<p class="fs">Sur 100 € dépensés en salaires et en machines : ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.${w >= 0 || b.ch.plus ? ` Au départ : ${eur(p0.t)} et ${eur(p0.k)}.` : ''}</p>${ax ? `<p class="fs ax">${axelleMot(b.ch.plus)}</p>` : ''}</div></div>
+<p class="fs">Sur 100 € de salaires et d’usure des machines : ${eur(p.t)} pour le travail, ${eur(p.k)} pour les machines.${w >= 0 || b.ch.plus ? ` Au départ : ${eur(p0.t)} et ${eur(p0.k)}.` : ''}</p>${ax ? `<p class="fs ax">${axelleMot(b.ch.plus)}</p>` : ''}</div></div>
 <div class="ccl"><p class="big">${CHOIX[w].concl}</p></div>`;
  }
  return typo(`<div class="fh${n === 1 ? ' k' : ''}">${head}${top}</div><div class="fb s${n}">${body}</div>${nav}`);

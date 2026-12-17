@@ -64,7 +64,7 @@
 @keyframes gjMonte{from{transform:translateY(60%);opacity:0}}
 .gk .me{outline:3px solid var(--red);outline-offset:2px}
 .gk .me:not(.pd){background:var(--yel2);outline-offset:-3px;border-radius:10px}
-.me::after{content:"toi";order:1;padding:0 6px 1px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;font-weight:700}
+.gk .me::after{content:"toi";order:1;padding:0 6px 1px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;font-weight:700}
 .gk li b:last-child{order:2}
 /* petit plan : la carte de fin se serre */
 .mini .gpz,.mini .gmot,.mini .gin{display:none}
@@ -90,8 +90,8 @@
 .gji canvas{width:100%;height:100%}
 .fini .gji{display:block}
 .fini .pad{visibility:hidden}
-.fini .note{font-size:0}
-.fini .note::after{content:"Benjamin rentre à la pizzeria. Merci pour le coup de main !";font-size:14px}
+.gmb.fini .note{font-size:0}
+.gmb.fini .note::after{content:"Benjamin rentre à la pizzeria. Merci pour le coup de main !";font-size:14px}
 @media (max-height:760px){.gmb .note{display:none}}
 @media (max-height:620px){.gmb{gap:6px;padding-bottom:8px}}
 /* écran large : le plan prend toute la hauteur, le reste se range à sa droite */

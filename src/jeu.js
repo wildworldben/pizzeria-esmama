@@ -7,8 +7,9 @@ function checkGame(t) {
   if (gm.g.stop <= t && gjEnJeu()) stopGame();
   return;
  }
- // on rejoint jusqu’à 20 s après la fin officielle ; ta carte de fin cède la place, sauf à une partie vue en jouant (vu)
- if ((G && (gjEnJeu() ? G.vu = id : G.vu === id)) || store.get('joue', {})[id] != null || gm.g.stop <= t || t > gm.end + 20) return;
+ // on rejoint jusqu’à 20 s après la fin officielle ; ta carte de fin cède la place, sauf à une partie vue en jouant (vu).
+ // L’activité terminée (LF.fin) : on ne rejoint plus de partie (celle qu’on joue déjà sur ce téléphone va au bout, voir plus haut)
+ if ((G && (gjEnJeu() ? G.vu = id : G.vu === id)) || LF.fin || store.get('joue', {})[id] != null || gm.g.stop <= t || t > gm.end + 20) return;
  closeGame();
  startGame(gm, t);
 }

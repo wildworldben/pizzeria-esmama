@@ -1,9 +1,9 @@
-"""Assemble les deux pages du site en fichiers autonomes (polices, logo et code intégrés).
+"""Assemble les trois pages du site en fichiers autonomes (polices, logo et code intégrés).
 
 - template.html -> ../index.html : le site client (composer, panier, commande)
 - pro.html      -> ../pro.html   : l'écran pro qui reçoit les commandes en direct
-- admin.html    -> ../admin.html : la page admin (téléphone) : séance, votes, grève, mini-jeu
-Le code commun (données, dessins, prix, envoi des commandes, direct de la classe) est écrit une seule fois,
+- admin.html    -> ../admin.html : la page admin (téléphone) : séance, votes, grève, mini-jeu, fin de l'activité, test de la connexion
+Le code commun (données, dessins, prix, comptes, envoi des commandes, direct de la classe sur les deux serveurs) est écrit une seule fois,
 dans template.html entre les repères SHARED-START et SHARED-END, et recopié dans pro.html et admin.html.
 Le mini-jeu du site est dans jeu.css, jeu.html, jeu-regles.js et jeu.js.
 """

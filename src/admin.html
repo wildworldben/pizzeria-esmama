@@ -221,11 +221,15 @@ function guette(e, i, n = 0) {
 // dans le fil (le temps qu’une commande partie juste avant arrive) ; page rechargée ou 2e admin : seulement s’ils manquent encore.
 // ks : les clés des commandes comptées ; le tableau s’en sert ensuite (voir duBilan) : une commande passée avant la fin mais arrivée plus tard
 // (téléphone au réseau lent) n’entre dans les comptes de personne, et le tableau dit les mêmes chiffres que les téléphones.
-// Les choix de la classe partent avec (voir F.choix) ; un vote fini juste avant la fin de l’activité peut encore changer pendant 12 s, à l’heure
-// du serveur qui apporte le message (un vote fait avant sa fin et arrivé en retard, ou une clôture, voir « heureDe »). Les chiffres attendent
-// 16 s après la fin du vote, sur l’horloge de cette page : ces 12 s, et 4 s de marge, car l’horloge d’un serveur peut retarder de quelques
-// secondes sur celle du serveur qui règle cette page ; après, il ne change plus. Ils partent ainsi avant la fin des 20 s pendant lesquelles la
-// classe devine (DEVINE)
+// Les choix de la classe partent avec (voir F.choix) ; un vote fini juste avant la fin de l’activité peut encore changer pendant 12 s (RETARD),
+// à l’heure du serveur qui apporte le message (un vote fait avant sa fin et arrivé en retard, ou une clôture, voir « heureDe »).
+// Les chiffres attendent 16 s après la fin du vote (RETARD + 4), sur l’horloge de cette page. Le compte, dans le pire cas : l’heure d’un
+// serveur (ev.time) est arrondie à la seconde inférieure, alors un message peut encore changer le vote jusqu’à presque 13 s après sa fin, à
+// l’heure de ce serveur ; l’horloge de cette page avance de 0,5 s au plus sur celle du serveur qui la règle (hors petit recalage de l’heure
+// de l’appareil, voir « clock ») : il reste 2,5 s pour l’écart entre les deux serveurs. Avec un serveur qui retarde de 2 s sur celui qui
+// règle cette page, la marge n’est plus que de 0,5 s (moins le temps que met le message pour arriver ici) ; s’il retarde de plus de 2,5 s,
+// un vote peut encore changer un résultat après l’envoi des chiffres (les comptes gardent alors les choix envoyés, voir F.choix).
+// Les chiffres partent ainsi avant la fin des 20 s pendant lesquelles la classe devine (DEVINE)
 function autoComptes() {
  const z = F.fin;
  if (!T || !T.synced || !z || z.d) { zVu = ''; return; }

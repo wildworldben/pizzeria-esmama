@@ -1101,21 +1101,29 @@ const repere = () => rid(10);
 // qui l’envoie, calée sur un serveur (voir « ecoute » ; pas encore calée : pas de w). Le même texte part vers les deux serveurs : chaque écran lit
 // la même heure, quel que soit le serveur qui lui apporte le message, et même si une copie arrive en retard (renvoyée à un serveur qui revient
 // d’une panne, elle y porte l’heure de son retour). Toutes les décisions qui comparent des heures (un vote avant la fin du sondage, une commande
-// avant la fin de l’activité, l’écran vidé…) se prennent avec elle : les mêmes sur tous les écrans. Sans w (ancien message, appareil pas encore
-// calé) : l’heure du serveur, comme avant.
+// avant la fin de l’activité, l’écran vidé…) se prennent avec elle : les mêmes sur tous les écrans, sauf quand la borne ci-dessous date les
+// deux copies d’un même message différemment (un vote arrivé dans les dernières secondes des 12 s, voir plus bas). Sans w (ancien message,
+// appareil pas encore calé) : l’heure du serveur, comme avant.
 // w est borné par l’heure du serveur qui apporte la copie (t) : au plus AVANCE s après (un message n’arrive pas avant d’avoir été créé ; les
 // horloges des deux serveurs ont parfois quelques secondes d’écart), et pas trop longtemps avant. La borne est continue : au bord, les deux copies
 // d’un même message ne diffèrent que de l’écart entre leurs heures d’arrivée (pas de saut).
 //  - ce qui décide d’un vote ou d’une partie (COURTS) : un vote (b), un lancement (sondage p, mini-jeu g), une clôture du vote (x), la fin
-//    d’une grève (f) ou d’une partie (q) : au plus RETARD s avant (12 s ; l’arrivée se compte à l’heure du serveur qui apporte la copie).
-//    Un vote fait avant la fin compte partout s’il arrive au plus 12 s après la fin (renvois de la boîte d’envoi, panne d’un serveur : l’autre
-//    l’a apporté à l’heure) ; plus tard, il est daté de son arrivée moins 12 s, il ne compte plus. Une clôture prend l’heure de l’appui de
-//    l’admin, mais jamais plus de 12 s avant son arrivée : arrivée plus de 12 s après la fin du vote (téléphone de l’admin sans réseau, boîte
-//    d’envoi qui réessaie), elle ne change plus rien ; arrivée pendant le vote, elle n’efface pas les votes faits plus de 12 s avant son arrivée.
-//    Ainsi, 12 s après la fin d’un vote (à l’heure de chaque serveur), son résultat ne change plus : la grève commencée reste. L’horloge d’un
-//    serveur peut retarder de quelques secondes : les grands chiffres de l’admin attendent 16 s (voir « autoComptes »). Un lancement en retard
-//    ne passe devant le sondage (ou la partie) en cours, lancé entre-temps, que s’il arrive moins de 12 s après l’ouverture de celui-ci, quel
-//    que soit son propre retard (limite connue : voir le message p dans « makeFil ») ;
+//    d’une grève (f) ou d’une partie (q) : au plus RETARD s avant (12 s ; l’arrivée se compte à l’heure du serveur qui apporte la copie, en
+//    secondes entières : t est arrondi à la seconde inférieure, alors « 12 s » peut aller jusqu’à presque 13 s).
+//    Un vote fait avant la fin compte s’il arrive au plus 12 s après la fin, à l’heure du serveur qui l’apporte (renvois de la boîte d’envoi,
+//    panne d’un serveur : l’autre l’a apporté à l’heure) ; plus tard, il est daté de son arrivée moins 12 s, il ne compte plus. Chaque écran
+//    garde la première copie qui lui arrive (au chargement, celle de la plus petite heure, voir « ecoute ») : quand les horloges des deux
+//    serveurs ont quelques secondes d’écart, un vote arrivé juste avant la limite peut compter sur un écran et pas sur un autre. Avec un
+//    serveur qui avance de 3 s, un vote fait juste avant la fin et arrivé dans une bande de 3 s, entre 9 et 13 s environ après la fin (à
+//    l’heure de l’autre serveur ; le début de la bande dépend de la fraction de seconde de la fin), ne compte que sur les écrans qui ont reçu
+//    d’abord la copie de l’autre serveur ; plus l’écart est grand, plus la bande est longue.
+//    Une clôture prend l’heure de l’appui de l’admin, mais jamais plus de 12 s avant son arrivée : arrivée plus de 12 s après la fin du vote
+//    (téléphone de l’admin sans réseau, boîte d’envoi qui réessaie), elle ne change plus rien ; arrivée pendant le vote, elle n’efface pas les
+//    votes faits plus de 12 s avant son arrivée. Ainsi, 12 s après la fin d’un vote (à l’heure de chaque serveur), son résultat ne change
+//    plus : la grève commencée reste. Les grands chiffres de l’admin attendent 16 s après la fin d’un vote : assez, dans le pire cas, si
+//    l’horloge d’un serveur ne retarde pas de plus de 2,5 s sur celle du serveur qui règle la page admin (voir « autoComptes »).
+//    Un lancement en retard ne passe devant le sondage (ou la partie) en cours, lancé entre-temps, que s’il arrive moins de 12 s après
+//    l’ouverture de celui-ci, quel que soit son propre retard (limite connue : voir le message p dans « makeFil ») ;
 //  - tout le reste (commandes, séance, fin de l’activité, grands chiffres…) : au plus TARD s avant (2 min). Une copie renvoyée à un serveur qui
 //    revient d’une panne de moins de 2 min garde exactement l’heure de l’autre copie : la même sur tous les écrans, même ceux qui ne lisent
 //    que ce serveur-là (« Vider l’écran », commandes de la seconde de la fin…)
@@ -1147,7 +1155,7 @@ const SONDAGES = {
  ]}
 };
 const RUSH_AT = 10;           // le sondage du rush se lance tout seul à la 10e commande de la séance
-// son repère : le même sur tous les écrans qui le lancent (tableau, téléphone de Benjamin, admin), tiré de la séance ; quel que soit l’ordre
+// son repère : le même sur tous les écrans qui le lancent (écran pro, page admin : voir autoRush), tiré de la séance ; quel que soit l’ordre
 // dans lequel les deux serveurs apportent leurs lancements, chaque écran garde le même sondage et compte tous les votes
 const rushId = sid => 'R' + sid.slice(0, 15);
 const GREVE = 60;             // « + 0 € » gagne : Axelle fait grève 60 s, plus personne ne peut commander
@@ -1196,9 +1204,11 @@ function makeFil() {
   // secondes d’un sondage lancé entre-temps (le rush, lancé tout seul par le tableau), ou deux pages admin qui lancent presque en même temps :
   // il remplace sur tous les écrans le sondage en cours, même déjà voté : ce sondage disparaît des téléphones et ses votes ne comptent plus.
   // On ne réduit pas ces 12 s pour les lancements : avec 3 s, un lancement renvoyé 3 s plus tard, ou apporté par un serveur dont l’horloge
-  // avance de 3 s, serait daté autrement selon le serveur qui l’apporte, et la fin du vote ne serait plus la même sur tous les écrans
+  // avance de 3 s, serait daté autrement selon le serveur qui l’apporte, et la fin du vote ne serait plus la même sur tous les écrans.
+  // k : le nom d’un des SONDAGES ; un autre nom est ignoré, même celui que tout objet a déjà (« constructor », « toString »… : un message
+  // fabriqué), qui ferait planter les votes
   if (m.e === 'p') {
-   const S = SONDAGES[m.k], cur = F.polls[F.polls.length - 1];
+   const S = typeof m.k === 'string' && Object.prototype.hasOwnProperty.call(SONDAGES, m.k) ? SONDAGES[m.k] : null, cur = F.polls[F.polls.length - 1];
    if (!S || p) return false;
    if (cur && t < cur.end) {
     if (t > cur.t0 || i > cur.i) return false;
@@ -1214,8 +1224,9 @@ function makeFil() {
   if (m.e === 'x') { if (!p) return garde(x); if (t >= p.end || t < p.t0) return false; p.end = t; return true; }
   if (m.e === 'f') { if (!p) return garde(x); if (t >= p.fin) return false; p.fin = t; return true; }
   // b : un vote ; un seul par téléphone (u), et seulement s’il a été fait avant la fin (son heure d’envoi), même s’il arrive en retard
-  // (au plus 12 s après la fin, voir « heureDe »). Le téléphone ferme le vote à la fin, avec la même horloge que celle qui date son vote :
-  // un vote qu’il accepte et qui part tout de suite compte sur tous les écrans
+  // (au plus 12 s après la fin ; arrivé juste avant cette limite, il peut compter sur un écran et pas sur un autre : voir « heureDe »).
+  // Le téléphone ferme le vote à la fin, avec la même horloge que celle qui date son vote : un vote qu’il accepte et qui arrive dans les
+  // secondes suivantes compte sur tous les écrans
   if (m.e === 'b') {
    if (!u || !Number.isInteger(m.c)) return false;
    if (!p) return garde(x);
@@ -1253,10 +1264,11 @@ function makeFil() {
  }
  // tout l’état, en texte : pour savoir si un message arrivé en retard a changé quelque chose
  const etat = () => JSON.stringify([F.sid, F.t, F.fin && [F.fin.i, F.fin.t, !!F.fin.d], F.polls.map(p => [p.i, p.t0, p.end, p.fin, [...p.votes]]), F.games.map(g => [g.i, g.t0, g.stop, [...g.scores]])]);
- // on rejoue tout dans l’ordre des heures ; on ne garde ensuite que la séance en cours (ce qui est avant la dernière « nouvelle séance » ne compte plus)
+ // on rejoue tout dans l’ordre des heures ; on ne garde ensuite que la séance en cours (ce qui est avant la dernière « nouvelle séance » ne compte plus).
+ // Un message qui ferait planter applique est sauté : il n’empêche pas de rejouer ceux qui le suivent
  const rejoue = () => {
   F.sid = ''; F.t = 0; F.polls = []; F.games = []; F.fin = null; att = new Map();
-  for (const x of L) applique(x);
+  for (const x of L) { try { applique(x); } catch (_) {} }
   const k = L.map(x => x.m.e).lastIndexOf('s');
   if (k > 0) L = L.slice(k);
  };
@@ -1351,7 +1363,8 @@ function dedoublonne() {
 // T.ok : au moins un serveur répond ; T.srv : l’état de chacun ({ok, ko : il ne répond pas, direct() : son direct est ouvert, releve()}) ; T.now() : l’heure d’un serveur vivant ;
 // T.cale : cette heure vient bien d’un serveur (sinon c’est celle de l’appareil) ; T.recale(s, d) : la réponse rapide d’un envoi au serveur s (voir
 // « recale »), qui donne son heure (d.time) : sans le direct (bloqué par le réseau), c’est elle qui cale l’horloge de la page ; arrivée en
-// retard, elle ne la retarde pas, pas plus qu’un battement en retard, sauf si l’heure de l’appareil a sauté (voir « clock ») ;
+// retard, elle ne retarde l’horloge de la page que d’1,5 s au plus (1,67 s dans le pire cas), comme un battement en retard : plus en retard
+// (une borne plus d’1,5 s sous la plus haute des dernières), elle est ignorée, sauf si l’heure de l’appareil a sauté (voir « clock ») ;
 // T.synced : le fil a été relu ; T.base : l’heure du serveur à la première connexion (ce qui arrive après est nouveau) ; T.releve() : un relevé tout de suite
 // Au chargement, les deux serveurs relisent le fil en même temps : on garde tout jusqu’à ce que le fil soit relu (T.synced), puis on donne chaque
 // message une fois, dans l’ordre de leurs heures (voir « heureDe »), avec sa copie la plus ancienne. Un ancien message sans heure d’envoi :
@@ -1364,7 +1377,8 @@ function ecoute(topics, onEv, {onState = () => {}, onDup = () => {}, every = 50,
  let t1 = 0, maxT = 0, sig = '', ref = -1, dec = 0, baseR = false, vu = 0;
  const t0 = Date.now();
  // l’heure de la page ne recule pas : quand une nouvelle estimation la retarde d’un peu (moins d’1,5 s), elle attend que l’heure la rattrape
- // (deux messages envoyés l’un après l’autre gardent leurs heures dans l’ordre) ; un grand saut (heure de l’appareil changée) passe tel quel
+ // (deux messages envoyés l’un après l’autre gardent leurs heures dans l’ordre) ; un recul d’1,5 s ou plus passe tel quel (heure de l’appareil
+ // changée ; ou, dans le pire cas de « clock », une borne en retard qui retarde l’estimation de 1,5 à 1,67 s)
  T.now = () => { const t = Date.now() / 1000 + T.skew; if (t < vu && vu - t < 1.5) return vu; vu = t; return t; };
  // un serveur qu’on attend encore avant de lâcher le tampon : il relit le fil (son direct s’est ouvert), ou on lui laisse 2,5 s depuis le début
  // de l’écoute pour donner signe de vie. Un serveur seulement lent (2 s) est attendu : après une panne, l’autre n’a que des copies tardives,
@@ -1429,11 +1443,14 @@ function ecoute(topics, onEv, {onState = () => {}, onDup = () => {}, every = 50,
   // (« open ») et chaque réponse à un envoi (voir « recale ») en apporte une nouvelle. Une borne plus haute de plus d’1,5 s (l’heure de
   // l’appareil a reculé) : on repart d’elle seule. Une borne plus basse de plus d’1,5 s est en retard (battement ou réponse retenus par un Wi-Fi
   // chargé, téléphone verrouillé un instant) : on l’ignore, sinon la page retarderait d’autant jusqu’au battement suivant et garderait le vote
-  // ouvert après la fin. Sauf si l’heure de l’appareil a vraiment avancé d’un coup : performance.now() ne saute jamais, alors l’écart
-  // dp = Date.now() − performance.now() a bougé de plus d’1 s depuis la borne d’avant, et on repart d’elle seule. Limite : sur un appareil dont
-  // performance.now() s’arrête pendant la veille, dp bouge aussi au réveil : la première borne après le réveil, même en retard, fait encore
-  // repartir l’horloge d’elle seule (jusqu’au battement suivant). Une petite resynchronisation de l’appareil (moins d’1,5 s) sort des 8 dernières
-  // en quelques battements
+  // ouvert après la fin. Une borne plus basse d’1,5 s au plus compte : la plus haute reste visée, mais n peut grandir de 1 (1 / (n + 1)
+  // baisse alors de 0,17 s au plus) ; et si la plus haute était la plus ancienne des 8, elle en sort, et la nouvelle plus haute peut être
+  // jusqu’à 1,5 s plus basse. Une seule borne en retard (battement ou réponse à un envoi) retarde donc l’heure de la page de 1,67 s au plus
+  // (1,5 + 1/2 − 1/3), jusqu’à la prochaine borne à l’heure. Sauf si l’heure de l’appareil a vraiment avancé d’un coup : performance.now() ne
+  // saute jamais, alors l’écart dp = Date.now() − performance.now() a bougé de plus d’1 s depuis la borne d’avant, et on repart d’elle seule.
+  // Limite : sur un appareil dont performance.now() s’arrête pendant la veille, dp bouge aussi au réveil : la première borne après le réveil,
+  // même en retard, fait encore repartir l’horloge d’elle seule (jusqu’au battement suivant). Une petite resynchronisation de l’appareil (moins
+  // d’1,5 s) sort des 8 dernières en quelques battements
   const clock = d => { if (!d || !+d.time) return; const lo = d.time - Date.now() / 1000, L = X.los || [], m = L.length ? Math.max(...L.map(x => x.lo)) : lo, direct = d.event === 'open' || d.event === 'keepalive', dp = Date.now() - performance.now(), saut = X.dp != null && Math.abs(dp - X.dp) > 1000; X.dp = dp; if (lo < m - 1.5 && !saut) return; if (d.event === 'open') X.nd = (X.nd || 0) + 1; const x = {lo, nd: direct ? X.nd : null}; X.los = Math.abs(lo - m) > 1.5 ? [x] : [...L, x].slice(-8); X.skew = Math.max(...X.los.map(x => x.lo)) + 1 / (new Set(X.los.map(x => x.nd == null ? x : x.nd)).size + 1); maj(); };
   X.clock = clock;
   const take = ev => {
@@ -1574,8 +1591,17 @@ async function dejaRecu(s, topic, j, depuis) {
   return (await r.text()).split('\n').some(l => { try { return JSON.parse(JSON.parse(l).message).j === j; } catch (_) { return false; } });
  } catch (_) { return null; } finally { clearTimeout(tm); }
 }
+// un message resté plus d’1 h (PERIME) dans une boîte d’envoi ne part plus, ni au chargement ni ensuite : il est d’une séance passée. La copie
+// d’une commande qu’un serveur a refusée toute une séance, arrivée le lendemain, serait datée de son arrivée moins 2 min (voir « heureDe »), et
+// l’autre serveur n’aurait plus la commande d’origine (il garde les messages environ 12 h) : elle compterait comme une nouvelle commande.
+// Son âge : son heure d’envoi w, comparée à l’heure de la page, celle d’un serveur dès qu’elle est calée (1 h). Pas encore calée (au
+// chargement), on compare à l’heure de l’appareil, qui peut avancer : on laisse alors 6 h (PERIME_LARGE), assez pour qu’un appareil en avance
+// d’une heure ou deux garde ses envois, et moins que les 12 h où l’autre serveur garde l’original (un écran qui l’a ne compte pas la copie).
+// Sans w, on ne sait pas : il part
+const PERIME = 3600, PERIME_LARGE = 6 * 3600;
+const perime = m => { try { const o = JSON.parse(m), h = heureEnvoi(); return !!o && typeof o.w === 'number' && o.w < (h != null ? h - PERIME : Date.now() / 1000 - PERIME_LARGE); } catch (_) { return false; } };
 function boite(key, topic, onChange = () => {}) {
- const lire = k => { try { const j = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(j) ? j.filter(x => typeof x === 'string').slice(-50) : []; } catch (_) { return []; } };
+ const lire = k => { try { const j = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(j) ? j.filter(x => typeof x === 'string' && !perime(x)).slice(-50) : []; } catch (_) { return []; } };
  const Q = NTFYS.map((_, s) => ({q: lire(key + ':' + s), busy: false, wake: null, tenu: new Set()}));
  const save = () => { try { Q.forEach((f, s) => localStorage.setItem(key + ':' + s, JSON.stringify(f.q))); } catch (_) {} };
  // la file d’avant les deux serveurs (une seule clé, messages sans repère) : reprise sans perte ; chaque message reçoit son repère et part vers les deux
@@ -1616,6 +1642,14 @@ function boite(key, topic, onChange = () => {}) {
    const m = f.q[0];
    // tenu : on attend de savoir si l’envoi déjà en route est passé (B.libere)
    if (f.tenu.has(m)) { await new Promise(r => { f.wake = r; }); f.wake = null; continue; }
+   // périmé pendant que la page restait ouverte (voir « perime ») : on l’oublie
+   if (perime(m)) {
+    f.q.shift();
+    if (!Q.some(g => g.q.includes(m))) { parti.delete(m); rate.delete(m); }
+    save();
+    maj();
+    continue;
+   }
    // tenu avant un rechargement de la page (voir vol) : déjà reçu par ce serveur ? alors il est parti
    const cv = s + ':' + jDe(m), tv = vol[cv];
    if (tv) {
@@ -2647,9 +2681,11 @@ const now = () => LV.now();
 function liveLater() { clearTimeout(lt); lt = setTimeout(drawLive, 50); }
 const myVote = p => p.votes.has(moi) ? p.votes.get(moi) : Number.isInteger(mesVotes[p.i]) ? mesVotes[p.i] : null;
 // t : l’heure (calée sur le serveur) qui décide que le vote est encore ouvert ; le vote la porte (w, arrondie vers le bas) : un vote accepté
-// ici avant la fin compte sur tous les écrans, même s’il arrive en retard (jusqu’à 12 s après la fin, à l’heure du serveur, voir « heureDe »),
-// sauf si l’admin avait clôturé le vote juste avant lui et que sa clôture arrive moins de 12 s après ce vote (elle prend l’heure de l’appui),
-// ou si un lancement en retard remplace ce sondage (voir le message p dans « makeFil »).
+// ici avant la fin compte, même s’il arrive en retard, jusqu’à 12 s après la fin (à l’heure du serveur qui l’apporte, voir « heureDe »).
+// Il compte sur tous les écrans s’il arrive avant les dernières secondes de ce délai ; arrivé juste avant la limite, quand les horloges des
+// deux serveurs ont quelques secondes d’écart, il peut compter sur un écran et pas sur un autre (voir « heureDe »). Il ne compte pas si
+// l’admin avait clôturé le vote juste avant lui et que sa clôture arrive moins de 12 s après ce vote (elle prend l’heure de l’appui), ni si
+// un lancement en retard remplace ce sondage (voir le message p dans « makeFil »).
 // Horloge pas encore calée (le réseau bloque le direct, et ce téléphone n’a encore reçu aucune réponse rapide à un envoi, voir « recale ») :
 // pas de w, c’est l’heure d’arrivée sur le serveur qui décide
 function voter(k) {
@@ -2688,7 +2724,7 @@ function finCarte(z, devine) {
  // une ligne du ticket : à l’écran le libellé, le montant et sa glose ; lue à voix haute, c’est une phrase
  const li = (lb, v, gl, cls = '', sep = ',') => `<li class="${cls}"><span class="lb">${lb}</span><span class="vhid"> : </span><b>${v}</b><span class="vhid">${sep} </span><span class="gl">${gl}</span></li>`;
  const tr = Math.round((100 - d.k) * 10) / 10, C = CHOIX[d.w];
- return head + `<p class="q">La classe a commandé ${d.p} pizza${d.p > 1 ? 's' : ''}.</p><ul class="fnt">${li('Chiffre d’affaires', eur(d.ca), 'tout ce que la classe a payé.')}${li('Valeur ajoutée', eurS(d.va), 'la richesse créée par la pizzeria.')}${d.b < 0 ? li('Perte d’Esma', eurS(d.b), 'La pizzeria a dépensé plus qu’elle n’a gagné.', 't neg', '.') : li('Bénéfice d’Esma', eur(d.b), 'ce qui reste quand tout est payé.', 't')}</ul>${C.nom ? `<p class="fnc">Le choix de la classe : ${C.nom}.</p>` : ''}<p class="fnf"><span class="t"><i></i>Travail de l’équipe <b>${pct(tr)}</b></span><span class="vhid"> · </span><span class="k">Machines <b>${pct(d.k)}</b><i></i></span><span class="fnb" aria-hidden="true"><i style="width:${tr}%"></i></span></p><p class="note">Sur 100 € dépensés en salaires et en machines : ${eur(tr)} pour le travail, ${eur(d.k)} pour les machines.</p><p class="res1">${C.concl}</p>`;
+ return head + `<p class="q">La classe a commandé ${d.p} pizza${d.p > 1 ? 's' : ''}.</p><ul class="fnt">${li('Chiffre d’affaires', eur(d.ca), 'tout ce que la classe a payé.')}${li('Valeur ajoutée', eurS(d.va), 'la richesse créée par la pizzeria.')}${d.b < 0 ? li('Perte d’Esma', eurS(d.b), 'La pizzeria a dépensé plus qu’elle n’a gagné.', 't neg', '.') : li('Bénéfice d’Esma', eur(d.b), 'ce qui reste quand tout est payé.', 't')}</ul>${C.nom ? `<p class="fnc">Le choix de la classe : ${C.nom}.</p>` : ''}<p class="fnf"><span class="t"><i></i>Travail de l’équipe <b>${pct(tr)}</b></span><span class="vhid"> · </span><span class="k">Machines <b>${pct(d.k)}</b><i></i></span><span class="fnb" aria-hidden="true"><i style="width:${tr}%"></i></span></p><p class="note">Sur 100 € de salaires et d’usure des machines : ${eur(tr)} pour le travail, ${eur(d.k)} pour les machines.</p><p class="res1">${C.concl}</p>`;
 }
 // la carte affichée en ce moment : la fin de l’activité passe devant un sondage ; ph : dev (on devine), cpt (les comptes), open (vote ouvert), res (résultat)
 function lvNow(t) {
@@ -2705,7 +2741,7 @@ function finPanier() {
  const n = id && $('#pn #' + id);
  if (n) n.focus({preventScroll: true});
 }
-// data-max : le plus grand temps affiché (l’heure de ntfy.sh est à la seconde près : sans lui, « 0:21 » pendant un instant)
+// data-max : le plus grand temps affiché (les horloges des pages ne sont justes qu’à une fraction de seconde près : sans lui, « 0:21 » pendant un instant)
 function tickCd() { const t = now(); for (const el of $$('[data-until]')) el.textContent = mmss(Math.min(+el.dataset.until - t, +el.dataset.max || Infinity)); }
 // la pastille de la carte de fin ne recouvre jamais « Retour / Suivant » : quand leur barre est collée en bas de l’écran, elle se pose juste au-dessus
 function pillPos() {
