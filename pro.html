@@ -909,10 +909,13 @@ function deco(forme, base, list, seed) {
 }
 const iconDefs = () => Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 100 100"><g stroke="${K}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${v}</g></symbol>`).join('');
 
-/* ---------- commandes envoyées à l’écran pro, via un serveur ntfy ---------- */
+/* ---------- commandes envoyées à l’écran pro, via deux serveurs ntfy en même temps ---------- */
 // ntfy.sh, le serveur officiel, refuse depuis le 16 décembre 2026 tout envoi venant d’une page web (403 « blocked ») :
-// le site passe par ntfy.hostux.net, un serveur public français qui fait tourner le même logiciel (même protocole)
-const NTFY = 'https://ntfy.hostux.net', TOPIC = 'esmama-2sf0rex0nn5bbk';
+// le site passe par deux serveurs publics qui font tourner le même logiciel (même protocole), ntfy.hostux.net et ntfy.adminforge.de.
+// Un seul serveur, c’est tout qui s’arrête s’il tombe ou se met à bloquer pendant le cours ; une bascule de l’un à l’autre laisse des trous
+// (un téléphone qui n’atteint que l’un, un écran qui n’écoute que l’autre). Alors chaque message part vers les deux, chaque écran écoute
+// les deux, et ne garde que le premier exemplaire de chaque message (voir « dedoublonne ») : si l’un tombe, l’autre suffit
+const NTFYS = ['https://ntfy.hostux.net', 'https://ntfy.adminforge.de'], TOPIC = 'esmama-2sf0rex0nn5bbk';
 // où livrer : une adresse précise (c: 1), Benjamin la trouve tout de suite ; une indication vague (c: 0), il se perd
 const LIEUX = [
  {n: 'Place Kléber', c: 1}, {n: 'Gare centrale', c: 1}, {n: 'Petite France, place Benjamin-Zix', c: 1}, {n: 'Place des Halles', c: 1},
@@ -951,10 +954,48 @@ function unpackPizza(o, seed = 1) {
  return cfg;
 }
 /* ---------- la classe en direct : séance, sondages, grève d’Axelle, mini-jeu ---------- */
-// un 2e fil ntfy.sh à côté de celui des commandes : le site client n’écoute que lui (un seul flux par téléphone)
+// un 2e fil ntfy à côté de celui des commandes : le site client n’écoute que lui (un seul flux par serveur et par téléphone)
 const LIVE = TOPIC + '-live';
 const RE_ID = /^[0-9A-Za-z]{4,16}$/;
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B62[b % 62]).join('');
+// le repère j d’un message envoyé : posé une fois quand le message est créé, le même texte exact part vers les deux serveurs,
+// et un renvoi après un échec garde le même repère ; c’est lui qui permet à chaque écran de ne traiter le message qu’une fois
+const repere = () => rid(10);
+// l’heure d’un message : w, son heure d’envoi, posée elle aussi une fois quand il est créé (en secondes, à 0,1 s près), avec l’horloge de l’appareil
+// qui l’envoie, calée sur un serveur (voir « ecoute » ; pas encore calée : pas de w). Le même texte part vers les deux serveurs : chaque écran lit
+// la même heure, quel que soit le serveur qui lui apporte le message, et même si une copie arrive en retard (renvoyée à un serveur qui revient
+// d’une panne, elle y porte l’heure de son retour). Toutes les décisions qui comparent des heures (un vote avant la fin du sondage, une commande
+// avant la fin de l’activité, l’écran vidé…) se prennent avec elle : les mêmes sur tous les écrans. Sans w (ancien message, appareil pas encore
+// calé) : l’heure du serveur, comme avant.
+// w est borné par l’heure du serveur qui apporte la copie (t) : au plus AVANCE s après (un message n’arrive pas avant d’avoir été créé ; les
+// horloges des deux serveurs ont parfois quelques secondes d’écart), et pas trop longtemps avant. La borne est continue : au bord, les deux copies
+// d’un même message ne diffèrent que de l’écart entre leurs heures d’arrivée (pas de saut).
+//  - ce qui décide d’un vote ou d’une partie (COURTS) : un vote (b), un lancement (sondage p, mini-jeu g), une clôture du vote (x), la fin
+//    d’une grève (f) ou d’une partie (q) : au plus RETARD s avant (12 s ; l’arrivée se compte à l’heure du serveur qui apporte la copie).
+//    Un vote fait avant la fin compte partout s’il arrive au plus 12 s après la fin (renvois de la boîte d’envoi, panne d’un serveur : l’autre
+//    l’a apporté à l’heure) ; plus tard, il est daté de son arrivée moins 12 s, il ne compte plus. Une clôture prend l’heure de l’appui de
+//    l’admin, mais jamais plus de 12 s avant son arrivée : arrivée plus de 12 s après la fin du vote (téléphone de l’admin sans réseau, boîte
+//    d’envoi qui réessaie), elle ne change plus rien ; arrivée pendant le vote, elle n’efface pas les votes faits plus de 12 s avant son arrivée.
+//    Ainsi, 12 s après la fin d’un vote (à l’heure de chaque serveur), son résultat ne change plus : la grève commencée reste. L’horloge d’un
+//    serveur peut retarder de quelques secondes : les grands chiffres de l’admin attendent 16 s (voir « autoComptes »). Un lancement en retard
+//    ne passe devant le sondage (ou la partie) en cours, lancé entre-temps, que s’il arrive moins de 12 s après l’ouverture de celui-ci, quel
+//    que soit son propre retard (limite connue : voir le message p dans « makeFil ») ;
+//  - tout le reste (commandes, séance, fin de l’activité, grands chiffres…) : au plus TARD s avant (2 min). Une copie renvoyée à un serveur qui
+//    revient d’une panne de moins de 2 min garde exactement l’heure de l’autre copie : la même sur tous les écrans, même ceux qui ne lisent
+//    que ce serveur-là (« Vider l’écran », commandes de la seconde de la fin…)
+const AVANCE = 5, RETARD = 12, TARD = 120, COURTS = new Set(['b', 'p', 'g', 'x', 'f', 'q']);
+const heureDe = (ev, m) => { const t = +ev.time || 0, w = m && typeof m === 'object' ? m.w : null, L = m && COURTS.has(m.e) ? RETARD : TARD; return typeof w === 'number' && Number.isFinite(w) ? Math.min(t + AVANCE, Math.max(w, t - L)) : t; };
+// l’heure d’envoi : celle de l’écoute de la page, dès qu’elle est calée sur un serveur (T.cale : son direct, ou la réponse rapide à un envoi de
+// la page, voir « recale ») ;
+// arrondie vers le bas au dixième de seconde, pour qu’un vote accepté par le téléphone avant la fin porte une heure avant la fin (le vote prend
+// l’heure même qui a décidé que le bouton était encore ouvert : voir « voter »). Pas encore calée (le réseau bloque le direct et la page n’a encore
+// reçu aucune réponse rapide à un envoi) : pas de w (undefined), le message prend l’heure du serveur ; jamais l’heure brute de l’appareil, qui
+// peut être fausse d’une minute
+const ECOUTES = [];
+const dixieme = t => Math.floor(t * 10) / 10;
+const heureEnvoi = () => { const T = ECOUTES.find(x => x.cale); return T ? dixieme(T.now()) : undefined; };
+// le nom d’un serveur, pour l’affichage : « Serveur 1 (ntfy.hostux.net) »
+const nomServeur = s => `Serveur ${s + 1} (${NTFYS[s].replace(/^\w+:\/\//, '')})`;
 // hachage FNV-1a : le même nombre sur tous les écrans pour la même clé (lot du ticket, égalité d’un vote, plan du mini-jeu)
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -970,6 +1011,9 @@ const SONDAGES = {
  ]}
 };
 const RUSH_AT = 10;           // le sondage du rush se lance tout seul à la 10e commande de la séance
+// son repère : le même sur tous les écrans qui le lancent (tableau, téléphone de Benjamin, admin), tiré de la séance ; quel que soit l’ordre
+// dans lequel les deux serveurs apportent leurs lancements, chaque écran garde le même sondage et compte tous les votes
+const rushId = sid => 'R' + sid.slice(0, 15);
 const GREVE = 60;             // « + 0 € » gagne : Axelle fait grève 60 s, plus personne ne peut commander
 const PIZZAS_MOIS = 2000;     // la pizzeria vend environ 2 000 pizzas par mois : de quoi rapporter les salaires et les machines à une pizza
 const JEU = {prep: 5, d: 30}; // mini-jeu : 5 s de compte à rebours, puis 30 s de jeu
@@ -984,61 +1028,123 @@ const REMISE = 1;
 // 1 chance sur 10 : un tiramisu ; 2 sur 10 : 1 € ; 2 sur 10 : un bisou ; 5 sur 10 : perdu
 const lotDe = key => { const n = hash('lot:' + key) % 20; return n < 2 ? 'dessert' : n < 6 ? 'reduc' : n < 10 ? 'bisou' : 'rien'; };
 
-// tout ce qui se passe dans le fil LIVE depuis la dernière « nouvelle séance », rejoué dans l’ordre du fil :
-// chaque écran (téléphones, projecteur, admin) en tire exactement les mêmes votes, résultats, grève et scores
+// tout ce qui se passe dans le fil LIVE depuis la dernière « nouvelle séance », rejoué dans l’ordre des heures (voir « heureDe ») :
+// chaque écran (téléphones, projecteur, admin) en tire exactement les mêmes votes, résultats, grève et scores, dans quelque ordre que les
+// deux serveurs lui apportent les messages. D’ordinaire un message arrive après ceux d’avant (il s’ajoute au bout) ; s’il arrive en retard,
+// l’écran rejoue la séance dans l’ordre des heures (quelques centaines de messages au plus : c’est instantané)
 function makeFil() {
  const F = {sid: '', t: 0, polls: [], games: [], fin: null, seen: new Set()};
  const pollOf = i => F.polls.find(p => p.i === i), gameOf = i => F.games.find(g => g.i === i);
- F.add = ev => {
-  const id = String(ev.id);
-  if (F.seen.has(id)) return false;
-  F.seen.add(id);
-  let m;
-  try { m = JSON.parse(ev.message); } catch (_) { return false; }
-  if (!m || m.v !== 1 || typeof m.e !== 'string') return false;
-  const t = +ev.time || 0, i = typeof m.i === 'string' && RE_ID.test(m.i) ? m.i : '', u = typeof m.u === 'string' && RE_ID.test(m.u) ? m.u : '';
-  if (!i) return false;
+ // L : les messages de la séance, rangés par heure (à heure égale, dans l’ordre d’arrivée) ; debut : l’heure de la dernière « nouvelle séance »
+ // att : les messages qui visent un sondage, une partie ou une fin pas encore arrivés (l’horloge du téléphone qui a voté peut avoir une seconde
+ // d’écart avec celle de l’admin qui a lancé le vote, et l’autre serveur peut l’apporter plus tard) : ils attendent leur sondage, puis comptent
+ let L = [], n = 0, debut = -Infinity, att = new Map();
+ const garde = x => { const a = att.get(x.i) || []; a.push(x); att.set(x.i, a); return false; };
+ const reprend = i => { const a = att.get(i); if (!a) return; att.delete(i); for (const x of a) applique(x); };
+ function applique(x) {
+  const {m, t, i, u} = x, p = pollOf(i), g = gameOf(i);
   // s : nouvelle séance ; on repart de zéro
-  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; F.fin = null; return true; }
+  if (m.e === 's') { F.sid = i; F.t = t; F.polls = []; F.games = []; F.fin = null; att = new Map(); return true; }
   // z : fin de l’activité (plus de commandes, les comptes s’affichent partout) ; o : l’admin rouvre les commandes (appui par erreur)
   // y : les grands chiffres des comptes, envoyés par l’admin juste après z, pour les téléphones (ils n’ont pas la liste des commandes)
-  if (m.e === 'z') { if (F.fin) return false; F.fin = {i, t, d: null}; return true; }
-  if (m.e === 'y') { const d = lireResume(m.d); if (!F.fin || F.fin.i !== i || F.fin.d || !d) return false; F.fin.d = d; return true; }
-  if (m.e === 'o') { if (!F.fin || F.fin.i !== i) return false; F.fin = null; return true; }
-  // p : un sondage commence ; un seul à la fois (deux écrans qui le lancent en même temps : le 2e est ignoré)
+  if (m.e === 'z') { if (F.fin) return false; F.fin = {i, t, d: null}; reprend(i); return true; }
+  if (m.e === 'y') { const d = lireResume(m.d); if (!d) return false; if (!F.fin || F.fin.i !== i) return garde(x); if (F.fin.d) return false; F.fin.d = d; return true; }
+  if (m.e === 'o') { if (!F.fin || F.fin.i !== i) return garde(x); F.fin = null; return true; }
+  // p : un sondage commence ; un seul à la fois : un lancement pendant un vote est ignoré. Le rush automatique, lancé en même temps par
+  // plusieurs écrans, porte le même repère partout (voir autoRush) : les lancements suivants sont ignorés. Deux lancements de la même heure
+  // (au dixième de seconde) : le plus petit repère, sur tous les écrans. Un lancement arrivé en retard mais créé avant le sondage en cours le
+  // remplace s’il reste daté d’avant son ouverture ; il est daté au plus 12 s avant son arrivée (voir « heureDe ») : il le remplace donc s’il
+  // arrive moins de 12 s après cette ouverture, quel que soit son propre retard. Arrivé plus tard, il est ignoré, sauf s’il arrive plus de 12 s
+  // après la fin du sondage en cours : il s’ouvre alors, daté de son arrivée moins 12 s (12 s de vote en moins).
+  // Limite connue : un lancement resté dans la boîte d’envoi de l’admin (réseau perdu une minute) qui n’arrive que dans les 12 premières
+  // secondes d’un sondage lancé entre-temps (le rush, lancé tout seul par le tableau), ou deux pages admin qui lancent presque en même temps :
+  // il remplace sur tous les écrans le sondage en cours, même déjà voté : ce sondage disparaît des téléphones et ses votes ne comptent plus.
+  // On ne réduit pas ces 12 s pour les lancements : avec 3 s, un lancement renvoyé 3 s plus tard, ou apporté par un serveur dont l’horloge
+  // avance de 3 s, serait daté autrement selon le serveur qui l’apporte, et la fin du vote ne serait plus la même sur tous les écrans
   if (m.e === 'p') {
    const S = SONDAGES[m.k], cur = F.polls[F.polls.length - 1];
-   if (!S || pollOf(i) || (cur && t < cur.end)) return false;
+   if (!S || p) return false;
+   if (cur && t < cur.end) {
+    if (t > cur.t0 || i > cur.i) return false;
+    F.polls.pop();
+   }
    F.polls.push({i, k: m.k, t0: t, end: t + S.d, fin: Infinity, votes: new Map()});
+   reprend(i);
    return true;
   }
-  const p = pollOf(i), g = gameOf(i);
-  // x : vote clôturé avant la fin du temps ; f : grève arrêtée par l’admin
-  if (m.e === 'x') { if (!p || t >= p.end) return false; p.end = t; return true; }
-  if (m.e === 'f') { if (!p || t >= p.fin) return false; p.fin = t; return true; }
-  // b : un vote ; un seul par téléphone (u), et seulement avant la fin
+  // x : vote clôturé avant la fin du temps ; f : grève arrêtée par l’admin. Datés comme un vote (voir « heureDe ») : une clôture arrivée plus
+  // de 12 s après la fin du vote ne change plus rien, et ne revient jamais plus de 12 s en arrière. Une clôture datée d’avant l’ouverture du
+  // sondage (fabriquée, ou d’une horloge mal calée) est ignorée : elle n’efface pas tous les votes d’un sondage en cours
+  if (m.e === 'x') { if (!p) return garde(x); if (t >= p.end || t < p.t0) return false; p.end = t; return true; }
+  if (m.e === 'f') { if (!p) return garde(x); if (t >= p.fin) return false; p.fin = t; return true; }
+  // b : un vote ; un seul par téléphone (u), et seulement s’il a été fait avant la fin (son heure d’envoi), même s’il arrive en retard
+  // (au plus 12 s après la fin, voir « heureDe »). Le téléphone ferme le vote à la fin, avec la même horloge que celle qui date son vote :
+  // un vote qu’il accepte et qui part tout de suite compte sur tous les écrans
   if (m.e === 'b') {
-   if (!p || !u || t > p.end || p.votes.has(u) || !Number.isInteger(m.c) || m.c < 0 || m.c >= SONDAGES[p.k].opts.length) return false;
+   if (!u || !Number.isInteger(m.c)) return false;
+   if (!p) return garde(x);
+   if (t > p.end || p.votes.has(u) || m.c < 0 || m.c >= SONDAGES[p.k].opts.length) return false;
    p.votes.set(u, m.c);
    return true;
   }
   // g : le mini-jeu est lancé ; q : arrêté ; r : un score (le meilleur de chaque joueur)
   if (m.e === 'g') {
-   // une seule partie à la fois : un 2e lancement pendant une partie (double appui) est ignoré
+   // une seule partie à la fois : un 2e lancement pendant une partie (double appui) est ignoré ; deux de la même heure : le plus petit repère.
+   // Un lancement créé avant la partie en cours la remplace s’il arrive moins de 12 s après son ouverture, quel que soit son propre retard
+   // (même règle et même limite qu’un sondage, voir p)
    const cur = F.games[F.games.length - 1];
-   if (g || (cur && t < Math.min(cur.t0 + JEU.prep + JEU.d, cur.stop))) return false;
+   if (g) return false;
+   if (cur && t < Math.min(cur.t0 + JEU.prep + JEU.d, cur.stop)) {
+    if (t > cur.t0 || i > cur.i) return false;
+    F.games.pop();
+   }
    F.games.push({i, t0: t, stop: Infinity, scores: new Map()});
+   reprend(i);
    return true;
   }
-  if (m.e === 'q') { if (!g || t >= g.stop) return false; g.stop = t; return true; }
+  if (m.e === 'q') { if (!g) return garde(x); if (t >= g.stop) return false; g.stop = t; return true; }
+  // un score compte s’il a été envoyé au plus 2 min après la fin de la partie (son heure d’envoi)
   if (m.e === 'r') {
-   if (!g || !u || t > g.t0 + JEU.prep + JEU.d + 120) return false;
+   if (!u) return false;
+   if (!g) return garde(x);
+   if (t > g.t0 + JEU.prep + JEU.d + 120) return false;
    const s = clampI(m.s, 0, 99), old = g.scores.get(u);
    if (old && old.s >= s) return false;
    g.scores.set(u, {n: (typeof m.n === 'string' ? m.n.trim().slice(0, 20) : '') || 'Anonyme', s, t});
    return true;
   }
   return false;
+ }
+ // tout l’état, en texte : pour savoir si un message arrivé en retard a changé quelque chose
+ const etat = () => JSON.stringify([F.sid, F.t, F.fin && [F.fin.i, F.fin.t, !!F.fin.d], F.polls.map(p => [p.i, p.t0, p.end, p.fin, [...p.votes]]), F.games.map(g => [g.i, g.t0, g.stop, [...g.scores]])]);
+ // on rejoue tout dans l’ordre des heures ; on ne garde ensuite que la séance en cours (ce qui est avant la dernière « nouvelle séance » ne compte plus)
+ const rejoue = () => {
+  F.sid = ''; F.t = 0; F.polls = []; F.games = []; F.fin = null; att = new Map();
+  for (const x of L) applique(x);
+  const k = L.map(x => x.m.e).lastIndexOf('s');
+  if (k > 0) L = L.slice(k);
+ };
+ F.add = ev => {
+  const id = String(ev.id);
+  if (F.seen.has(id)) return false;
+  F.seen.add(id);
+  let m;
+  try { m = JSON.parse(ev.message); } catch (_) { return false; }
+  // t : le test de connexion de la page admin ; il ne change rien, sur aucun écran (comme un message inconnu)
+  if (!m || m.v !== 1 || typeof m.e !== 'string' || !'szyopxfbgqr'.includes(m.e) || m.e.length !== 1) return false;
+  const i = typeof m.i === 'string' && RE_ID.test(m.i) ? m.i : '', u = typeof m.u === 'string' && RE_ID.test(m.u) ? m.u : '';
+  if (!i) return false;
+  const x = {m, i, u, t: heureDe(ev, m), n: n++};
+  // d’avant la dernière « nouvelle séance » : effacé par elle, quel que soit le moment où il arrive
+  if (x.t < debut) return false;
+  let k = L.length;
+  while (k > 0 && L[k - 1].t > x.t) k--;
+  L.splice(k, 0, x);
+  if (m.e === 's') debut = Math.max(debut, x.t);
+  if (k === L.length - 1) { const r = applique(x); if (m.e === 's') L = [x]; return r; }
+  const avant = etat();
+  rejoue();
+  return etat() !== avant;
  };
  // résultat d’un vote ; égalité (ou personne n’a voté) : Esma tire au sort, le même tirage sur tous les écrans
  F.res = p => {
@@ -1059,11 +1165,15 @@ function makeFil() {
  };
  // combinaison productive : 1 pizzaïola + 1 four au départ ; le rush ajoute un four (capital) ou une pizzaïola (travail)
  F.combo = now => {
-  const p = F.last('rush', now), w = p ? F.res(p).win : -1;
+  const w = F.choix(now).w;
   return {w, fours: w === 0 ? 2 : 1, pizzaiolas: w === 1 ? 2 : 1, min: w < 0 ? 4 : 2.5};
  };
- // les choix de la classe : w = le vote du rush (-1 pas encore voté, 0 le 2e four, 1 la 2e pizzaïola), plus = l’augmentation d’Axelle par mois
+ // les choix de la classe : w = le vote du rush (-1 pas encore voté, 0 le 2e four, 1 la 2e pizzaïola), plus = l’augmentation d’Axelle par mois.
+ // Une fois l’activité terminée et les grands chiffres arrivés (y), ce sont ceux que l’admin y a mis, figés : les comptes du tableau prennent les
+ // mêmes choix que les chiffres des téléphones, même si un vote arrivé en retard change ensuite un résultat (voir « heureDe »)
  F.choix = now => {
+  const d = F.fin && F.fin.d;
+  if (d && d.a != null && now >= F.fin.t) return {w: d.w, plus: d.a};
   const r = F.last('rush', now), x = F.last('axelle', now);
   return {w: r ? F.res(r).win : -1, plus: x ? SONDAGES.axelle.opts[F.res(x).win].plus : 0};
  };
@@ -1077,108 +1187,389 @@ function makeFil() {
  return F;
 }
 
-// écoute un ou plusieurs fils ntfy.sh en direct, dans une seule connexion : ntfy.sh limite les connexions par adresse IP,
-// et toute la classe sur le Wi-Fi du lycée partage la même ; si le direct ne passe pas, un relevé de temps en temps
-// every : secondes entre deux relevés quand le direct est coupé ; safe : relevé de sécurité même quand il marche (0 : aucun)
-function ecoute(topics, onEv, {onState = () => {}, every = 50, safe = 0, first = false} = {}) {
- const url = `${NTFY}/${topics.join(',')}`, T = {skew: 0, ok: false, synced: false};
- let es = null, tries = 0, rt = 0, pt = 0, lastT = 0, lastSSE = 0, lastPoll = 0, polling = false;
- T.now = () => Date.now() / 1000 + T.skew;
- // ntfy.sh donne l’heure à la seconde près : la vraie heure est quelque part dans cette seconde, on vise le milieu
- const clock = d => { if (d && d.time) T.skew = d.time + .5 - Date.now() / 1000; };
- const take = ev => { if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return; if (+ev.time > lastT) lastT = +ev.time; onEv(ev); };
- const alive = () => !!es && es.readyState === 1 && Date.now() - lastSSE < 60000;
- const state = () => { const ok = alive() || Date.now() - (T.polled || 0) < (every + 30) * 1000; if (ok !== T.ok) { T.ok = ok; onState(); } };
- function sched() { clearTimeout(pt); const w = alive() ? safe : every; pt = w ? setTimeout(poll, (w + Math.random() * w / 4) * 1000) : 0; }
- function connect() {
-  clearTimeout(rt);
-  if (es) es.close();
-  lastSSE = 0;
-  es = new EventSource(`${url}/sse?since=${lastT ? lastT - 60 : 'all'}`);
-  // à la connexion, ntfy.sh envoie « open » avec son heure : de quoi caler les comptes à rebours sur tous les appareils
-  es.addEventListener('open', e => {
-   if (!e.data) return;
-   try { clock(JSON.parse(e.data)); } catch (_) {}
-   lastSSE = Date.now();
-   tries = 0;
-   setTimeout(() => { if (!T.synced) { T.synced = true; onState(); } }, 2500);
-   sched();
-   state();
-  });
-  es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { clock(JSON.parse(e.data)); } catch (_) {} });
-  es.onmessage = e => { lastSSE = Date.now(); try { take(JSON.parse(e.data)); } catch (_) {} };
-  es.onerror = () => {
-   if (es.readyState === 2) rt = setTimeout(connect, Math.min(120000, 4000 * 2 ** tries++));
-   state();
-   if (Date.now() - lastPoll > 15000) poll(); else sched();
-  };
- }
- async function poll() {
-  if (polling) return;
-  polling = true;
-  clearTimeout(pt);
-  lastPoll = Date.now();
-  try {
-   const r = await fetch(`${url}/json?poll=1&since=${lastT ? lastT - 60 : 'all'}`, {cache: 'no-store'});
-   if (r.ok) {
-    for (const line of (await r.text()).split('\n')) if (line.trim()) { try { take(JSON.parse(line)); } catch (_) {} }
-    T.polled = Date.now();
-    T.synced = true;
-   }
-  } catch (_) {}
-  polling = false;
-  state();
-  onState();
-  sched();
- }
- // flux ouvert mais muet (téléphone verrouillé, Wi-Fi changé) : on se reconnecte
- setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); state(); }, 15000);
- addEventListener('online', () => { tries = 0; connect(); poll(); });
- // retour sur la page après un moment : on rattrape tout de suite ce qui s’est passé
- document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastSSE > 50000) { tries = 0; connect(); poll(); } });
- connect();
- if (first) poll();
- return T;
+// un même message arrive par les deux serveurs, et parfois deux fois par le même (direct, relevé, reconnexion) : on ne le traite qu’une fois,
+// quel que soit le serveur qui le redonne. La clé : son repère j ; un ancien message sans repère (envoyé avant les deux serveurs) :
+// le numéro du serveur et l’identifiant que ce serveur lui a donné
+const cleMsg = (ev, s) => {
+ let j = '';
+ try { const m = JSON.parse(ev.message); if (m && typeof m.j === 'string' && RE_ID.test(m.j)) j = m.j; } catch (_) {}
+ return j ? 'j:' + j : s + ':' + ev.id;
+};
+function dedoublonne() {
+ const vu = new Set();
+ return (ev, s) => {
+  const k = cleMsg(ev, s);
+  if (vu.has(k)) return false;
+  vu.add(k);
+  return true;
+ };
 }
 
-// messages à envoyer : ils partent dans l’ordre et réessaient tout seuls ; gardés sur l’appareil si on recharge la page
-function boite(key, topic, onChange = () => {}) {
- let q = [], busy = false, wake = null;
- try { const j = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(j)) q = j.filter(x => typeof x === 'string').slice(-50); } catch (_) {}
- const save = () => { try { localStorage.setItem(key, JSON.stringify(q)); } catch (_) {} };
- const B = {err: false, items: () => q.slice()};
- async function flush() {
-  if (busy) { if (wake) wake(); return; }
-  busy = true;
-  for (let n = 0; q.length;) {
-   let st = 0;
-   const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
-   try { st = (await fetch(`${NTFY}/${topic}`, {method: 'POST', body: q[0], signal: c.signal})).status; } catch (_) {}
-   clearTimeout(tm);
-   // envoyé, ou refusé pour de bon (message invalide) : au suivant
-   if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) { q.shift(); save(); n = 0; B.err = false; onChange(); continue; }
-   B.err = true;
-   onChange();
-   await new Promise(r => { wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
-   wake = null;
+// écoute un ou plusieurs fils en direct, sur les deux serveurs : une seule connexion par serveur pour tous les fils (chaque serveur limite
+// les connexions par adresse IP, et toute la classe sur le Wi-Fi du lycée partage la même) ; si le direct ne passe pas, un relevé de temps en temps.
+// Les deux écouteurs sont fusionnés : chaque message n’est donné qu’une fois à onEv(ev, s), s étant le serveur qui l’a apporté en premier ;
+// onDup(ev, s) reçoit les autres copies (l’écran pro y apprend le numéro que chaque serveur a donné à une commande)
+// every : secondes entre deux relevés quand le direct est coupé ; safe : relevé de sécurité même quand il marche (0 : aucun)
+// reco, recoMax : secondes avant de rouvrir un direct coupé (le double à chaque échec, au plus recoMax) ; vite : un relevé tout de suite après une coupure,
+// sauf s’il y en a eu un depuis moins de vite secondes
+// T.ok : au moins un serveur répond ; T.srv : l’état de chacun ({ok, ko : il ne répond pas, direct() : son direct est ouvert, releve()}) ; T.now() : l’heure d’un serveur vivant ;
+// T.cale : cette heure vient bien d’un serveur (sinon c’est celle de l’appareil) ; T.recale(s, d) : la réponse rapide d’un envoi au serveur s (voir
+// « recale »), qui donne son heure (d.time) : sans le direct (bloqué par le réseau), c’est elle qui cale l’horloge de la page ; arrivée en
+// retard, elle ne la retarde pas, pas plus qu’un battement en retard, sauf si l’heure de l’appareil a sauté (voir « clock ») ;
+// T.synced : le fil a été relu ; T.base : l’heure du serveur à la première connexion (ce qui arrive après est nouveau) ; T.releve() : un relevé tout de suite
+// Au chargement, les deux serveurs relisent le fil en même temps : on garde tout jusqu’à ce que le fil soit relu (T.synced), puis on donne chaque
+// message une fois, dans l’ordre de leurs heures (voir « heureDe »), avec sa copie la plus ancienne. Un ancien message sans heure d’envoi :
+// une copie renvoyée plus tard à un serveur qui était en panne y porte l’heure de son arrivée ; on garde celle de l’autre serveur.
+// La première écoute de la page donne aussi l’heure d’envoi des messages de la page (voir « heureEnvoi »)
+function ecoute(topics, onEv, {onState = () => {}, onDup = () => {}, every = 50, safe = 0, first = false, reco = 4, recoMax = 120, vite = 15} = {}) {
+ const T = {skew: 0, cale: false, ok: false, synced: false, base: null, polled: 0, srv: []}, neuf = dedoublonne(), path = '/' + topics.join(',');
+ ECOUTES.push(T);
+ // ref : le serveur qui donne l’heure, dec : l’écart gardé quand il change (voir maj) ; baseR : T.base vient d’un relevé, pas du direct
+ let t1 = 0, maxT = 0, sig = '', ref = -1, dec = 0, baseR = false, vu = 0;
+ const t0 = Date.now();
+ // l’heure de la page ne recule pas : quand une nouvelle estimation la retarde d’un peu (moins d’1,5 s), elle attend que l’heure la rattrape
+ // (deux messages envoyés l’un après l’autre gardent leurs heures dans l’ordre) ; un grand saut (heure de l’appareil changée) passe tel quel
+ T.now = () => { const t = Date.now() / 1000 + T.skew; if (t < vu && vu - t < 1.5) return vu; vu = t; return t; };
+ // un serveur qu’on attend encore avant de lâcher le tampon : il relit le fil (son direct s’est ouvert), ou on lui laisse 2,5 s depuis le début
+ // de l’écoute pour donner signe de vie. Un serveur seulement lent (2 s) est attendu : après une panne, l’autre n’a que des copies tardives,
+ // parfois dans le désordre (un vote avant son sondage) ; un serveur qui « pend » (rien ouvert, rien répondu) ne retarde plus l’affichage de ce
+ // que l’autre a apporté au-delà de ces 2,5 s
+ const attend = X => !X.synced && !X.ko && (X.skew != null || Date.now() - t0 < 2500);
+ // l’état de l’ensemble : vivant si au moins un serveur l’est ; relu quand aucun serveur n’est plus attendu (au plus 8 s après le premier relu) :
+ // un message qui n’est que sur l’un n’est pas oublié.
+ // L’heure vient du premier serveur vivant ; leurs horloges sont justes à la seconde près : quand ce serveur change en cours de route (il tombe,
+ // il revient), on garde l’écart entre l’ancien et le nouveau (s’il ne dépasse pas 1,5 s), et le compte à rebours ne saute pas ; il suit ensuite
+ // le nouveau. Au chargement (fil pas encore relu, rien d’affiché), on prend simplement l’heure du premier serveur, comme les autres écrans
+ const maj = () => {
+  const vivants = T.srv.filter(x => x.ok), h = vivants.find(x => x.skew != null);
+  if (h) {
+   const s = T.srv.indexOf(h);
+   if (s !== ref) { dec = T.synced && ref >= 0 && Math.abs(T.skew - h.skew) <= 1.5 ? T.skew - h.skew : 0; ref = s; }
+   T.skew = h.skew + dec;
+   T.cale = true;
   }
-  busy = false;
-  B.err = false;
-  onChange();
+  T.ok = vivants.length > 0;
+  T.polled = Math.max(0, ...T.srv.map(x => x.polled));
+  if (!T.synced && t1 && (!T.srv.some(attend) || Date.now() - t1 > 8000)) { T.synced = true; lache(); }
+  const k = T.srv.map(x => `${+x.ok}${+x.ko}`).join() + +T.synced;
+  if (k !== sig) { sig = k; onState(); }
+ };
+ // tampon : ce qui arrive avant que le fil soit relu ; pour chaque message, la copie de la plus petite heure (voir « heureDe » ; à égalité, celle
+ // que son serveur a reçue le plus tôt, puis la première arrivée), les autres à onDup
+ let tampon = [];
+ const lache = () => {
+  const L = tampon, m = new Map();
+  tampon = null;
+  // sans le direct, « nouveau » commence après tout ce que les relevés des deux serveurs ont apporté (pas seulement le premier qui a répondu).
+  // Le choix fait ici (à relire si l’on y touche) : une vraie nouvelle commande arrivée pendant ces 2 à 3 s d’attente du chargement n’a pas de
+  // « ding » ni de bandeau (elle s’affiche quand même, marquée « Nouvelle ») ; sans ce relèvement, une commande déjà ancienne, que seul le serveur
+  // lent avait, sonnait comme nouvelle à chaque chargement. Le moins gênant pour la classe : la personne qui vient d’ouvrir l’écran le regarde,
+  // une carte qui apparaît se voit, alors qu’un faux « Nouvelle commande » fait chercher une commande qui n’existe pas. Avec le direct (le cas
+  // normal), rien de tout cela : « nouveau » commence à l’heure de sa première connexion
+  if (baseR) T.base = Math.max(T.base, maxT + 1);
+  L.forEach(([ev, s], n) => {
+   let o = null;
+   try { o = JSON.parse(ev.message); } catch (_) {}
+   const k = cleMsg(ev, s), h = heureDe(ev, o), b = m.get(k);
+   if (!b) m.set(k, {ev, s, n, h, dup: []});
+   else if (h < b.h || (h === b.h && +ev.time < +b.ev.time)) { b.dup.push([b.ev, b.s]); b.ev = ev; b.s = s; b.h = h; }
+   else b.dup.push([ev, s]);
+  });
+  for (const b of [...m.values()].sort((a, b) => a.h - b.h || a.n - b.n)) {
+   if (neuf(b.ev, b.s)) { try { onEv(b.ev, b.s); } catch (_) {} }
+   for (const [ev, s] of b.dup) { try { onDup(ev, s); } catch (_) {} }
+  }
+ };
+ const relu = X => { if (X.synced) return; X.synced = true; if (!t1) { t1 = Date.now(); setTimeout(maj, 8100); } maj(); };
+ // un écouteur par serveur : direct, relevé de secours, reprise là où il s’était arrêté (since=), reconnexion
+ const serveur = s => {
+  const url = NTFYS[s] + path, X = {ok: false, ko: false, synced: false, skew: null, polled: 0};
+  let es = null, tries = 0, rt = 0, pt = 0, lastT = 0, lastSSE = 0, lastPoll = 0, polling = false;
+  // le serveur donne l’heure à la seconde près (arrondie en dessous), et elle arrive un peu après : d.time − maintenant est une borne basse sûre
+  // de l’écart entre le serveur et l’appareil (lo). On garde les 8 dernières (los) et on vise la plus haute, plus 1 / (n + 1) s : ce qui manque en
+  // moyenne à la plus haute de n bornes prises à des fractions de seconde au hasard (n = 1 : + 0,5 s, le milieu de la seconde ; 8 : + 0,11 s).
+  // n ne compte que les fractions différentes : les battements d’un même direct partent toutes les 45 s pile après son ouverture, tous à la même
+  // fraction de seconde (à quelques millisecondes près), ils ne comptent qu’une fois (nd : le numéro du direct) ; chaque ouverture du direct
+  // (« open ») et chaque réponse à un envoi (voir « recale ») en apporte une nouvelle. Une borne plus haute de plus d’1,5 s (l’heure de
+  // l’appareil a reculé) : on repart d’elle seule. Une borne plus basse de plus d’1,5 s est en retard (battement ou réponse retenus par un Wi-Fi
+  // chargé, téléphone verrouillé un instant) : on l’ignore, sinon la page retarderait d’autant jusqu’au battement suivant et garderait le vote
+  // ouvert après la fin. Sauf si l’heure de l’appareil a vraiment avancé d’un coup : performance.now() ne saute jamais, alors l’écart
+  // dp = Date.now() − performance.now() a bougé de plus d’1 s depuis la borne d’avant, et on repart d’elle seule. Limite : sur un appareil dont
+  // performance.now() s’arrête pendant la veille, dp bouge aussi au réveil : la première borne après le réveil, même en retard, fait encore
+  // repartir l’horloge d’elle seule (jusqu’au battement suivant). Une petite resynchronisation de l’appareil (moins d’1,5 s) sort des 8 dernières
+  // en quelques battements
+  const clock = d => { if (!d || !+d.time) return; const lo = d.time - Date.now() / 1000, L = X.los || [], m = L.length ? Math.max(...L.map(x => x.lo)) : lo, direct = d.event === 'open' || d.event === 'keepalive', dp = Date.now() - performance.now(), saut = X.dp != null && Math.abs(dp - X.dp) > 1000; X.dp = dp; if (lo < m - 1.5 && !saut) return; if (d.event === 'open') X.nd = (X.nd || 0) + 1; const x = {lo, nd: direct ? X.nd : null}; X.los = Math.abs(lo - m) > 1.5 ? [x] : [...L, x].slice(-8); X.skew = Math.max(...X.los.map(x => x.lo)) + 1 / (new Set(X.los.map(x => x.nd == null ? x : x.nd)).size + 1); maj(); };
+  X.clock = clock;
+  const take = ev => {
+   if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
+   if (+ev.time > lastT) lastT = +ev.time;
+   if (+ev.time > maxT) maxT = +ev.time;
+   if (tampon) tampon.push([ev, s]);
+   else if (neuf(ev, s)) onEv(ev, s);
+   else onDup(ev, s);
+  };
+  const alive = () => !!es && es.readyState === 1 && Date.now() - lastSSE < 60000;
+  // X.direct() : le direct de ce serveur est ouvert en ce moment (un envoi sans réponse vers un serveur qu’on lit en direct : il bloque les pages
+  // web, comme ntfy.sh ; voir « Tester la connexion » sur la page admin)
+  X.direct = alive;
+  // le serveur répond de nouveau : les messages qui l’attendaient dans les boîtes d’envoi repartent tout de suite, sans finir leur pause,
+  // et un envoi raté pendant sa panne ne compte plus comme un refus (voir « reveille » ; le prochain envoi dira s’il refuse vraiment)
+  const state = () => {
+   const avant = X.ok;
+   X.ok = alive() || (X.polled > 0 && Date.now() - X.polled < (every + 30) * 1000);
+   if (X.ok) { X.ko = false; if (!avant) for (const b of BOITES) b.reveille(s, true); }
+   maj();
+  };
+  function sched(w = alive() ? safe : every) { clearTimeout(pt); pt = w ? setTimeout(poll, (w + Math.random() * w / 4) * 1000) : 0; }
+  function connect() {
+   clearTimeout(rt);
+   if (es) es.close();
+   lastSSE = 0;
+   es = new EventSource(`${url}/sse?since=${lastT ? lastT - 60 : 'all'}`);
+   // à la connexion, le serveur envoie « open » avec son heure : de quoi caler les comptes à rebours sur tous les appareils
+   es.addEventListener('open', e => {
+    if (!e.data) return;
+    let d = null;
+    try { d = JSON.parse(e.data); } catch (_) {}
+    clock(d);
+    // « nouveau » (le ding de l’écran pro) : ce qui arrive après la première connexion au direct. Le relevé du départ répond souvent avant le
+    // direct (T.base relevé, baseR) : tant que le fil n’est pas relu, l’heure du direct le remplace, sinon une vraie nouvelle commande arrivée
+    // pendant les 2 à 3 s du chargement ne sonnerait pas (voir « lache »)
+    if (d && d.time && (T.base == null || (baseR && tampon))) { T.base = d.time; baseR = false; }
+    lastSSE = Date.now();
+    tries = 0;
+    setTimeout(() => relu(X), 2500);
+    sched();
+    state();
+   });
+   es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { clock(JSON.parse(e.data)); } catch (_) {} });
+   es.onmessage = e => { lastSSE = Date.now(); try { take(JSON.parse(e.data)); } catch (_) {} };
+   es.onerror = () => {
+    if (es.readyState === 2) { X.ko = true; rt = setTimeout(connect, Math.min(recoMax, reco * 2 ** tries++) * 1000); }
+    state();
+    if (Date.now() - lastPoll > vite * 1000) poll(); else sched();
+   };
+  }
+  async function poll() {
+   if (polling) return;
+   polling = true;
+   clearTimeout(pt);
+   lastPoll = Date.now();
+   let w;
+   try {
+    const r = await fetch(`${url}/json?poll=1&since=${lastT ? lastT - 60 : 'all'}`, {cache: 'no-store'});
+    if (r.ok) {
+     for (const line of (await r.text()).split('\n')) if (line.trim()) { try { take(JSON.parse(line)); } catch (_) {} }
+     X.polled = Date.now();
+     if (T.base == null) { T.base = maxT + 1; baseR = true; }
+     relu(X);
+    } else if (r.status === 429) {
+     // trop de demandes depuis cette adresse IP : le serveur répond, mais on attend un peu plus avant le prochain relevé
+     X.polled = Date.now();
+     if (!alive()) w = Math.max(every, 20);
+    } else { X.polled = 0; X.ko = true; }
+   } catch (_) { X.polled = 0; X.ko = true; }
+   polling = false;
+   state();
+   onState();
+   sched(w);
+  }
+  // flux ouvert mais muet (téléphone verrouillé, Wi-Fi changé) : on se reconnecte
+  setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); state(); }, 15000);
+  // réseau revenu, ou retour sur la page après un moment : on rouvre le direct, qui rattrape ce qui a été manqué (since=) ; un relevé seulement
+  // s’il ne s’est pas ouvert 4 s plus tard (l’erreur d’un direct refusé en lance déjà un). Toute la classe qui rallume son téléphone pour un vote :
+  // une demande par serveur et par téléphone, pas deux (ntfy.adminforge.de n’en accepte que 60 d’un coup depuis le Wi-Fi du lycée)
+  const reprend = () => {
+   const t = Date.now();
+   tries = 0;
+   connect();
+   setTimeout(() => { if (!alive() && lastPoll < t) poll(); }, 4000);
+  };
+  addEventListener('online', reprend);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastSSE > 50000) reprend(); });
+  X.releve = poll;
+  T.srv.push(X);
+  connect();
+  if (first) poll();
+ };
+ NTFYS.forEach((_, s) => serveur(s));
+ // fin des 2,5 s laissées à un serveur muet (voir attend)
+ setTimeout(maj, 2550);
+ T.releve = () => { for (const X of T.srv) X.releve(); };
+ T.recale = (s, d) => { if (T.srv[s]) T.srv[s].clock(d); };
+ return T;
+}
+// l’état de la connexion, en clair, pour l’écran pro et l’admin : « En direct · 2 serveurs sur 2 », « En direct · 1 serveur sur 2 »…
+// boites : les boîtes d’envoi de la page (et tout objet {err, dernier}) ; un serveur n’est « en direct » que si on le lit ET que le dernier envoi
+// de la page vers lui est passé : un serveur qui bloque les pages web (comme ntfy.sh) se lit encore, mais ne reçoit plus rien.
+// w : un message n’est encore arrivé sur aucun serveur ; k : la couleur du point (ok vert, wait orange, off rouge) ; detail : serveur par serveur
+function etatConnexion(T, boites = []) {
+ const w = boites.some(b => b && b.err), srv = T ? T.srv : [];
+ const refus = NTFYS.map((_, s) => { let d = null; for (const b of boites) { const x = b && b.dernier && b.dernier[s]; if (x && (!d || x.t >= d.t)) d = x; } return !!d && !d.ok; });
+ const lus = srv.filter(x => x.ok).length, n = srv.filter((x, s) => x.ok && !refus[s]).length, off = navigator.onLine === false || (!!T && !lus && srv.every(x => x.ko));
+ return {
+  k: off ? 'off' : n && !w ? 'ok' : 'wait',
+  txt: off ? 'Hors ligne, nouvel essai…' : w ? 'Envoi en attente…' : n ? `En direct · ${n} serveur${n > 1 ? 's' : ''} sur ${NTFYS.length}` : lus ? 'En direct · envois refusés' : 'Connexion…',
+  detail: srv.map((x, s) => `${nomServeur(s)} : ${x.ok ? (refus[s] ? 'reçoit, mais refuse les envois' : 'en direct') : x.ko ? 'ne répond pas' : 'connexion…'}`).join('\n')
+ };
+}
+
+// messages à envoyer : chacun reçoit son repère j et son heure d’envoi w (voir « heureDe ») et part vers les deux serveurs (le même texte exact) ;
+// ils partent dans l’ordre et réessaient tout seuls, une file par serveur : un serveur en panne ne retarde jamais l’autre. Gardés sur l’appareil
+// si on recharge la page. B.err : un message n’est encore arrivé sur aucun serveur, et chaque serveur où il attend a déjà échoué une fois (un serveur
+// qui refuse tout de suite pendant que l’autre n’a pas encore répondu n’affiche rien) ; B.items() : les messages pas encore
+// partis partout ; B.attente() : ceux qu’aucun serveur n’a encore acceptés ; B.push(o, ou, tenu) : ou, la liste des serveurs où l’envoyer quand
+// les autres l’ont déjà ; tenu : gardé sur l’appareil mais pas encore envoyé (un envoi de ce message vers ce serveur est déjà en route) jusqu’à
+// B.libere(m, s, fait, nonRecu) ; B.dernier[s] : le dernier envoi vers le serveur s, {ok : accepté, t : quand} (pour l’état de la connexion)
+// toutes les boîtes de la page (et tout objet {dernier, reveille}) : quand un serveur répond de nouveau, l’écoute les réveille (voir « ecoute »)
+const BOITES = [];
+// la réponse d’un serveur à un envoi accepté donne son heure (le message tel qu’il l’a gardé, avec time) : de quoi caler l’horloge de la page
+// même quand le réseau bloque le direct (voir « ecoute » et « heureEnvoi »). t0 : performance.now() au départ de l’envoi ; une réponse qui a mis
+// plus d’1 s à revenir (Wi-Fi du lycée chargé, toute la classe vote en même temps) est ignorée : l’heure qu’elle donne est déjà vieille
+const recale = (s, r, t0) => { r.json().then(d => { if (performance.now() - t0 < 1000) for (const T of ECOUTES) T.recale(s, d); }).catch(() => {}); };
+// un message reçu par le serveur s ? (relevé des « depuis » dernières secondes de ce fil, 10 s au plus) ; null : on ne sait pas.
+// « depuis » est une durée (since=41s) : le serveur la compte avec sa propre horloge, l’heure de l’appareil (pas encore calée juste après
+// un rechargement) n’y joue aucun rôle
+async function dejaRecu(s, topic, j, depuis) {
+ const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
+ try {
+  const r = await fetch(`${NTFYS[s]}/${topic}/json?poll=1&since=${Math.max(1, Math.ceil(depuis))}s`, {cache: 'no-store', signal: c.signal});
+  if (!r.ok) return null;
+  return (await r.text()).split('\n').some(l => { try { return JSON.parse(JSON.parse(l).message).j === j; } catch (_) { return false; } });
+ } catch (_) { return null; } finally { clearTimeout(tm); }
+}
+function boite(key, topic, onChange = () => {}) {
+ const lire = k => { try { const j = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(j) ? j.filter(x => typeof x === 'string').slice(-50) : []; } catch (_) { return []; } };
+ const Q = NTFYS.map((_, s) => ({q: lire(key + ':' + s), busy: false, wake: null, tenu: new Set()}));
+ const save = () => { try { Q.forEach((f, s) => localStorage.setItem(key + ':' + s, JSON.stringify(f.q))); } catch (_) {} };
+ // la file d’avant les deux serveurs (une seule clé, messages sans repère) : reprise sans perte ; chaque message reçoit son repère et part vers les deux
+ const vieux = lire(key);
+ if (vieux.length) {
+  for (const m of vieux) {
+   let o = null;
+   try { o = JSON.parse(m); } catch (_) {}
+   const t = o && typeof o === 'object' && !Array.isArray(o) && !o.j ? JSON.stringify({...o, j: repere()}) : m;
+   for (const f of Q) if (!f.q.includes(t)) f.q.push(t);
+  }
+  save();
+  try { localStorage.removeItem(key); } catch (_) {}
  }
- B.push = o => { q.push(JSON.stringify(o)); save(); onChange(); flush(); };
- B.flush = flush;
- addEventListener('online', () => { if (wake) wake(); else flush(); });
- if (q.length) setTimeout(flush, 400);
+ // parti : accepté par au moins un serveur (au chargement : absent de la file d’un serveur, il y est déjà) ; rate : les serveurs où un essai a échoué
+ const parti = new Set(), rate = new Map();
+ for (const f of Q) for (const m of f.q) if (Q.some(g => !g.q.includes(m))) parti.add(m);
+ const B = {err: false, dernier: NTFYS.map(() => null)};
+ // vol : les copies « tenues » (un envoi vers ce serveur était déjà en route), gardées sur l’appareil avec l’heure où elles ont été tenues, par
+ // « serveur:repère ». Page rechargée pendant cet envoi (le navigateur le coupe, mais le serveur a pu le recevoir en entier), ou envoi qui n’a pas
+ // dit « passé » : avant de renvoyer la copie, on attend que l’envoi ait fini (11 s après, il est passé ou abandonné), puis on regarde si le serveur
+ // l’a : sinon la commande y serait deux fois (rien ne se verrait à l’écran, grâce au repère, mais un message de plus compterait dans les limites
+ // du serveur). Si on ne peut pas savoir (relevé raté), on renvoie
+ const VOL = key + ':vol';
+ let vol = {};
+ try { const v = JSON.parse(localStorage.getItem(VOL) || '{}'); if (v && typeof v === 'object') for (const [k, t] of Object.entries(v)) if (typeof t === 'number' && Math.abs(Date.now() - t) < 120000) vol[k] = t; } catch (_) {}
+ const saveVol = () => { try { if (Object.keys(vol).length) localStorage.setItem(VOL, JSON.stringify(vol)); else localStorage.removeItem(VOL); } catch (_) {} };
+ const jDe = m => { try { const o = JSON.parse(m); return o && typeof o.j === 'string' ? o.j : ''; } catch (_) { return ''; } };
+ // tous les messages en attente quelque part, dans l’ordre où ils ont été créés
+ B.items = () => { const out = []; for (const f of Q) { let at = 0; for (const m of f.q) { const i = out.indexOf(m); if (i >= 0) at = i + 1; else out.splice(at++, 0, m); } } return out; };
+ B.attente = () => B.items().filter(m => !parti.has(m));
+ const maj = () => { B.err = B.items().some(m => { const r = rate.get(m); return !parti.has(m) && !!r && Q.every((f, s) => !f.q.includes(m) || r.has(s)); }); onChange(); };
+ async function envoie(s) {
+  const f = Q[s];
+  if (f.busy) { if (f.wake) f.wake(); return; }
+  f.busy = true;
+  for (let n = 0; f.q.length;) {
+   const m = f.q[0];
+   // tenu : on attend de savoir si l’envoi déjà en route est passé (B.libere)
+   if (f.tenu.has(m)) { await new Promise(r => { f.wake = r; }); f.wake = null; continue; }
+   // tenu avant un rechargement de la page (voir vol) : déjà reçu par ce serveur ? alors il est parti
+   const cv = s + ':' + jDe(m), tv = vol[cv];
+   if (tv) {
+    // (11 s au plus, même si l’heure de l’appareil a sauté entre-temps)
+    await new Promise(r => setTimeout(r, Math.min(11000, Math.max(0, tv + 11000 - Date.now()))));
+    const deja = await dejaRecu(s, topic, jDe(m), (Date.now() - tv) / 1000 + 60);
+    delete vol[cv];
+    saveVol();
+    if (deja && f.q[0] === m) {
+     parti.add(m);
+     f.q.shift();
+     if (!Q.some(g => g.q.includes(m))) { parti.delete(m); rate.delete(m); }
+     save();
+     maj();
+    }
+    continue;
+   }
+   let st = 0;
+   const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000), t0 = performance.now();
+   try { const r = await fetch(`${NTFYS[s]}/${topic}`, {method: 'POST', body: m, signal: c.signal}); st = r.status; if (r.ok) recale(s, r, t0); } catch (_) {}
+   clearTimeout(tm);
+   B.dernier[s] = {ok: st >= 200 && st < 300, t: Date.now()};
+   // envoyé, ou refusé pour de bon par ce serveur (message invalide) : au suivant ; parti de partout : on l’oublie
+   if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) {
+    if (st < 300) parti.add(m);
+    f.q.shift();
+    if (!Q.some(g => g.q.includes(m))) { parti.delete(m); rate.delete(m); }
+    n = 0;
+    save();
+    maj();
+    continue;
+   }
+   if (!rate.has(m)) rate.set(m, new Set());
+   rate.get(m).add(s);
+   maj();
+   await new Promise(r => { f.wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
+   f.wake = null;
+  }
+  f.busy = false;
+  maj();
+ }
+ B.flush = () => Q.forEach((_, s) => envoie(s));
+ // un objet reçoit ici son repère j et son heure d’envoi w (le mini-jeu, les votes, les gestes de l’écran pro…) ; un texte (une commande) les a déjà
+ B.push = (o, ou, tenu = false) => {
+  const m = typeof o === 'string' ? o : JSON.stringify({...o, j: o.j || repere(), w: typeof o.w === 'number' ? o.w : heureEnvoi()});
+  Q.forEach((f, s) => { if (!ou || ou.includes(s)) { if (tenu) { f.tenu.add(m); vol[s + ':' + jDe(m)] = Date.now(); } f.q.push(m); } });
+  if (ou && ou.length < NTFYS.length) parti.add(m);
+  save();
+  if (tenu) saveVol();
+  onChange();
+  B.flush();
+ };
+ // l’envoi qui était en route vers s est fini : passé (ou refusé pour de bon), le message sort de la file ; sinon, la file l’envoie
+ // Pas passé : son heure reste dans vol, la file regardera d’abord si le serveur l’a reçu malgré tout (un envoi coupé par le rechargement de la
+ // page, ou trop long, a pu arriver en entier) ; passé, ou pas reçu à coup sûr (nonRecu : le serveur a répondu 429, « trop de messages ») : on l’oublie
+ B.libere = (m, s, fait, nonRecu) => {
+  const f = Q[s];
+  f.tenu.delete(m);
+  if (fait || nonRecu) { delete vol[s + ':' + jDe(m)]; saveVol(); }
+  if (fait) {
+   const k = f.q.indexOf(m);
+   if (k >= 0) f.q.splice(k, 1);
+   if (!Q.some(g => g.q.includes(m))) { parti.delete(m); rate.delete(m); }
+   save();
+   maj();
+  }
+  B.reveille(s);
+ };
+ // repart tout de suite vers s (sans finir la pause entre deux essais) ; revenu : l’écoute voit le serveur s répondre de nouveau, un envoi raté
+ // vers lui (pendant sa panne) n’est plus compté comme un refus : le prochain envoi dira s’il refuse vraiment (comme ntfy.sh)
+ B.reveille = (s, revenu) => {
+  if (revenu && B.dernier[s] && !B.dernier[s].ok) B.dernier[s] = null;
+  const f = Q[s];
+  if (f.wake) f.wake(); else if (f.q.length) envoie(s);
+ };
+ addEventListener('online', () => Q.forEach((_, s) => B.reveille(s)));
+ if (Q.some(f => f.q.length)) setTimeout(B.flush, 400);
+ BOITES.push(B);
  return B;
 }
 
-// une commande reçue de ntfy.sh, vérifiée et recalculée (écran pro et admin) ; r : bon de réduction gagné au ticket à gratter
+// une commande reçue d’un serveur, vérifiée et recalculée (écran pro et admin) ; r : bon de réduction gagné au ticket à gratter
+// id : la clé k de la commande, la même sur les deux serveurs (chacun donne son propre identifiant à son exemplaire) : les gestes « prête, vue, retirée »
+// désignent la même commande sur tous les écrans, quel que soit le serveur qui la leur a apportée en premier ; sans clé valide, l’identifiant du serveur
+// time : son heure d’envoi (voir « heureDe »), la même sur tous les écrans : ordre des cartes, séance, fin de l’activité, écran vidé
 function parseOrder(ev) {
  let o;
  try { o = JSON.parse(ev.message); } catch (_) { return null; }
  if (!o || o.v !== 1 || typeof o.p !== 'string') return null;
- const id = String(ev.id), num = clampI(o.n, 0, 9999), mode = o.m === 'l' ? 'livraison' : 'emporter';
+ const key = typeof o.k === 'string' && RE_ID.test(o.k) ? o.k : '', id = key || String(ev.id), num = clampI(o.n, 0, 9999), mode = o.m === 'l' ? 'livraison' : 'emporter';
  const pizzas = (Array.isArray(o.z) ? o.z.slice(0, 30) : []).map((z, i) => {
   const cfg = unpackPizza(z, num * 31 + i + 1);
   return cfg && {cfg, c: calc(cfg, cfg.ks)};
@@ -1188,13 +1579,13 @@ function parseOrder(ev) {
   return p && {t: a[0], p, q: clampI(a[2], 1, 99)};
  }).filter(Boolean);
  if (!pizzas.length && !extras.length) return null;
- const fee = mode === 'livraison' ? FEE : 0, key = typeof o.k === 'string' && RE_ID.test(o.k) ? o.k : '';
+ const fee = mode === 'livraison' ? FEE : 0;
  const brut = pizzas.reduce((s, p) => s + p.c.total, 0) + extras.reduce((s, e) => s + e.p.prix * e.q, 0) + fee;
  const bon = typeof o.r === 'string' && RE_ID.test(o.r) && o.r !== key && lotDe(o.r) === 'reduc' ? o.r : '';
  return {
   id, num, mode, fee, pizzas, extras, key, bon, brut,
   lot: key ? lotDe(key) : 'rien',
-  time: +ev.time || 0,
+  time: heureDe(ev, o),
   prenom: o.p.trim().slice(0, 24) || 'Sans prénom',
   lieu: adresse(o.q),
   h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : '',
@@ -1202,17 +1593,38 @@ function parseOrder(ev) {
   total: Math.max(0, brut - (bon ? REMISE : 0))
  };
 }
-// un bon ne sert qu’une fois : la 1re commande du fil qui l’utilise a la réduction, pas les suivantes
-function useBon(o, used) {
- if (!o.bon) return;
- if (used.has(o.bon)) { o.bon = ''; o.total = o.brut; } else used.add(o.bon);
+// un bon ne sert qu’une fois : parmi les commandes qui l’utilisent (deux onglets, une ancienne page), celle de la plus petite heure d’envoi
+// (voir « heureDe »), puis de la plus petite clé, a la réduction ; pas la première arrivée, qui n’est pas la même sur tous les écrans (deux
+// serveurs) ni après un rechargement. bon0 : le bon que la commande a demandé ; bon : le bon qu’elle a vraiment (rien si une autre l’a pris)
+const bonDe = o => o.bon0 || o.bon || '';
+function bonsValides(orders) {
+ const p = new Map();
+ for (const o of orders) {
+  const b = bonDe(o), q = b && p.get(b);
+  if (b && (!q || o.time < q.time || (o.time === q.time && String(o.id) < String(q.id)))) p.set(b, o);
+ }
+ return new Set(p.values());
 }
+// à l’écran (cartes, détail) : used, les commandes reçues pour chaque bon (une Map) ; chaque nouvelle commande refait le choix de son bon
+function useBon(o, used) {
+ const b = bonDe(o);
+ if (!b) return;
+ o.bon0 = b;
+ const l = used.get(b) || [];
+ if (!l.includes(o)) l.push(o);
+ used.set(b, l);
+ const v = bonsValides(l);
+ for (const x of l) { x.bon = v.has(x) ? b : ''; x.total = v.has(x) ? Math.max(0, x.brut - REMISE) : x.brut; }
+}
+// ce que la commande a payé, quand v (bonsValides) dit qui a la réduction parmi les commandes comptées : les comptes ne dépendent que de la liste
+// des commandes comptées, la même sur l’admin et au tableau (voir duBilan), pas de celles que l’écran a reçues en plus
+const paye = (o, v) => bonDe(o) && o.brut != null ? (v.has(o) ? Math.max(0, o.brut - REMISE) : o.brut) : o.total;
 // ce que coûtent les tickets à gratter à Esma : les tiramisus offerts et les bons de réduction utilisés
 function coutTickets(orders) {
- const r = {dessert: 0, reduc: 0, bisou: 0, cout: 0};
+ const r = {dessert: 0, reduc: 0, bisou: 0, cout: 0}, v = bonsValides(orders);
  for (const o of orders) {
   if (o.lot === 'dessert' || o.lot === 'bisou') r[o.lot]++;
-  if (o.bon) r.reduc++;
+  if (v.has(o)) r.reduc++;
  }
  r.cout = r.dessert * LOTS.dessert.cout + r.reduc * REMISE;
  return r;
@@ -1248,22 +1660,24 @@ function achats(o) {
  a.total = a.ing + a.revente + a.divers + a.offerts;
  return a;
 }
-// les commandes qui comptent : celles de la séance, et à la fin de l’activité, celles arrivées avant la fin
-const duBilan = (orders, F) => orders.filter(o => o.time >= F.t && (!F.fin || o.time <= F.fin.t));
+// les commandes qui comptent : celles de la séance, et à la fin de l’activité, celles passées avant la fin (leurs heures d’envoi, voir « heureDe »).
+// Une fois les grands chiffres arrivés (y), seules celles que l’admin a comptées (ks : leurs clés) : une commande passée juste avant la fin mais
+// arrivée après le calcul de l’admin (réseau lent) n’est comptée nulle part, et le tableau dit les mêmes chiffres que les téléphones
+const duBilan = (orders, F) => { const ks = F.fin && F.fin.d && F.fin.d.ks; return orders.filter(o => o.time >= F.t && (!F.fin || (o.time <= F.fin.t && (!ks || !o.key || ks.has(o.key))))); };
 // les comptes d’une liste de commandes, avec les choix de la classe (voir F.choix) ; tous les montants sont en euros
 // les salaires, le loyer et les machines se paient au mois : la pizzeria vend PIZZAS_MOIS pizzas par mois, chaque pizza vendue en paie sa part
 function comptes(orders, ch = {}) {
  const n = {cmd: 0, pizzas: 0, boissons: 0, desserts: 0, tiramisus: 0, livraisons: 0, offerts: 0, bons: 0};
- const ci = {ing: 0, revente: 0, divers: 0, offerts: 0, loyer: 0};
+ const ci = {ing: 0, revente: 0, divers: 0, offerts: 0, loyer: 0}, v = bonsValides(orders);
  let ca = 0;
  for (const o of orders) {
   n.cmd++;
   n.pizzas += o.pizzas.length;
-  ca += cts(o.total);
+  ca += cts(paye(o, v));
   for (const e of o.extras) { if (e.t === 'b') n.boissons += e.q; else { n.desserts += e.q; if (!e.p.pizza) n.tiramisus += e.q; } }
   if (o.mode === 'livraison') n.livraisons++;
   if (o.lot === 'dessert') n.offerts++;
-  if (o.bon) n.bons++;
+  if (v.has(o)) n.bons++;
   const a = achats(o);
   for (const k of ['ing', 'revente', 'divers', 'offerts']) ci[k] += a[k];
  }
@@ -1277,7 +1691,8 @@ function comptes(orders, ch = {}) {
   // ce que chaque pizza vendue paie : de quoi écrire « 45 pizzas × 4,00 € »
   parPizza: {salaires: MOIS.salaries * MOIS.salaire / PIZZAS_MOIS, piz2: SONDAGES.rush.opts[1].cout / PIZZAS_MOIS, axelle: c.plus / PIZZAS_MOIS, loyer: MOIS.loyer / PIZZAS_MOIS}};
 }
-// les grands chiffres des comptes, pour les téléphones : commandes, pizzas, chiffre d’affaires, valeur ajoutée, bénéfice, part du capital en %, choix du rush
+// les grands chiffres des comptes, pour les téléphones : commandes, pizzas, chiffre d’affaires, valeur ajoutée, bénéfice, part du capital en %,
+// les choix de la classe (w : le rush, a : l’augmentation d’Axelle par mois ; le tableau compte ensuite avec ces choix-là, voir F.choix)
 // le poids de chaque facteur dans le coût des deux, en % à une décimale : k les machines, t le travail (les deux font toujours 100)
 const poids = f => { const k = Math.round(f.pk * 1000) / 10; return {k, t: Math.round((100 - k) * 10) / 10}; };
 // 97,3 % : un pourcentage à une décimale, à la française
@@ -1288,19 +1703,25 @@ const CHOIX = {
  0: {nom: 'un 2e four', titre: 'Votre choix : un 2e four', concl: 'Avec un 2e four, la pizzeria est un peu plus capitalistique. Mais elle reste faiblement capitalistique.'},
  1: {nom: 'une 2e pizzaïola', titre: 'Votre choix : une 2e pizzaïola', concl: 'Avec une 2e pizzaïola, encore plus de travail et toujours aussi peu de machines : la pizzeria reste faiblement capitalistique.'}
 };
-const resumeComptes = b => ({n: b.n.cmd, p: b.n.pizzas, ca: b.ca, va: b.va, b: b.benefice, k: poids(b.f).k, w: b.ch.w});
+const resumeComptes = b => ({n: b.n.cmd, p: b.n.pizzas, ca: b.ca, va: b.va, b: b.benefice, k: poids(b.f).k, w: b.ch.w, a: b.ch.plus});
+// ks (envoyé par l’admin avec les grands chiffres, voir duBilan) : les clés des commandes comptées ; 250 au plus, pour que le message reste petit
+const KS_MAX = 250;
 function lireResume(d) {
  if (!d || typeof d !== 'object') return null;
  const num = (v, a, z) => Number.isFinite(+v) ? Math.max(a, Math.min(z, Math.round(+v * 100) / 100)) : 0;
- return {n: clampI(d.n, 0, 9999), p: clampI(d.p, 0, 99999), ca: num(d.ca, 0, 1e6), va: num(d.va, -1e6, 1e6), b: num(d.b, -1e6, 1e6), k: num(d.k, 0, 100), w: d.w === 0 || d.w === 1 ? d.w : -1};
+ // a : null pour des chiffres envoyés par une ancienne page admin (sans les choix) ; le tableau garde alors les choix du fil
+ const r = {n: clampI(d.n, 0, 9999), p: clampI(d.p, 0, 99999), ca: num(d.ca, 0, 1e6), va: num(d.va, -1e6, 1e6), b: num(d.b, -1e6, 1e6), k: num(d.k, 0, 100), w: d.w === 0 || d.w === 1 ? d.w : -1,
+  a: SONDAGES.axelle.opts.some(o => o.plus === d.a) ? d.a : null};
+ if (Array.isArray(d.ks) && d.ks.length <= KS_MAX) r.ks = new Set(d.ks.filter(k => typeof k === 'string' && RE_ID.test(k)));
+ return r;
 }
 
 
 /* ---------- écran pro : état ---------- */
-// vue, prête, retirée, écran vidé : tout ça vient du fil ntfy.sh, le même pour tous les écrans (voir « synchronisation »)
-// cet appareil ne garde que son réglage du son
+// vue, prête, retirée, écran vidé : tout ça vient du fil des commandes, le même pour tous les écrans (voir « synchronisation »)
+// cet appareil ne garde que son réglage du son ; une commande est désignée par son id (sa clé k, voir parseOrder)
 const LSK = 'esmama-pro:' + TOPIC;
-const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), liv: new Map(), clear: 0, sound: true, max: 0};
+const S = {orders: new Map(), seen: new Set(), ready: new Set(), hidden: new Set(), vide: new Set(), videT: 0, liv: new Map(), clear: 0, sound: true, max: 0};
 try { S.sound = JSON.parse(localStorage.getItem(LSK) || '{}').sound !== false; } catch (_) {}
 const save = () => { try { localStorage.setItem(LSK, JSON.stringify({sound: S.sound})); } catch (_) {} };
 const hm = t => { const d = new Date(t * 1000); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -1316,7 +1737,9 @@ const MAISON = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22 24 8l
 const BELL = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-8 0-13 6-13 14v8l-4 7h34l-4-7v-8c0-8-5-14-13-14Z" fill="#FFD23F" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 38a5 5 0 0 0 10 0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M38 9q4 4 4 10M10 9q-4 4-4 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /* ---------- affichage ---------- */
-const visible = () => [...S.orders.values()].filter(o => o.seq > S.clear && !S.hidden.has(o.id)).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
+// à l’écran : ni effacée par « Vider l’écran » (S.vide : par sa clé ; S.videT : par son heure ; S.clear : ancien message, par son numéro d’arrivée), ni retirée
+const aLEcran = o => o.seq > S.clear && !S.vide.has(o.id) && !(o.time <= S.videT) && !S.hidden.has(o.id);
+const visible = () => [...S.orders.values()].filter(aLEcran).sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
 const items = o => o.pizzas.length + o.extras.reduce((s, e) => s + e.q, 0);
 const livree = o => (o.key && S.liv.get(o.key)) || '';
 function card(o) {
@@ -1341,7 +1764,7 @@ function draw() {
  if (curId && !$('#det').hidden) {
   const o = S.orders.get(curId);
   // retirée ou effacée depuis un autre écran : on referme le détail
-  if (!o || o.seq <= S.clear || S.hidden.has(curId)) closeOv();
+  if (!o || !aLEcran(o)) closeOv();
   else {
    const h = detail(o);
    if (h !== detH) {
@@ -1418,12 +1841,15 @@ function notifyLiv(arr) {
 
 /* ---------- la classe en direct : attente, sondages, grève d’Axelle, mini-jeu (fil LIVE) ---------- */
 const F = makeFil();
-let skew = 0, synced = false, rushSid = null, hideKey = '', evtKey = '', evtHTML = '', bilHTML0 = '';
-const now = () => Date.now() / 1000 + skew;
+// T : l’écoute des deux serveurs (voir « réception »), lancée avec le service ; l’heure vient d’un serveur vivant
+let T = null, rushSid = null, hideKey = '', evtKey = '', evtHTML = '', bilHTML0 = '';
+const now = () => T ? T.now() : Date.now() / 1000;
 const liveOut = boite(LSK + ':live', LIVE, () => setSt());
 const PANCARTE = `<svg class="pc" viewBox="0 0 120 120" aria-hidden="true"><path d="M56 58h8v56h-8z" fill="#B07A3E" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><g transform="rotate(-5 60 36)"><rect x="8" y="8" width="104" height="56" rx="7" fill="#fff" stroke="${K}" stroke-width="4"/><text x="60" y="47" text-anchor="middle" font-family="Hand, cursive" font-size="31" fill="#D7311F">GRÈVE !</text></g></svg>`;
-// les commandes de la séance (depuis la dernière « nouvelle séance » de l’admin)
+// les commandes de la séance (depuis la dernière « nouvelle séance » de l’admin), pour lancer le rush
 const seance = () => [...S.orders.values()].filter(o => o.time >= F.t);
+// les commandes comptées : la séance, et après la fin de l’activité, la même liste que les comptes et que l’admin (voir duBilan)
+const comptees = () => duBilan([...S.orders.values()], F);
 // attente estimée : 5 min, plus le temps de chaque pizza pas encore prête (4 min avec 1 pizzaïola et 1 four, 2 min 30 après le rush)
 function attente() {
  const t = now(), c = F.combo(t), pz = visible().filter(o => !S.ready.has(o.id)).reduce((s, o) => s + o.pizzas.length + o.extras.reduce((n, e) => n + (e.p.pizza ? e.q : 0), 0), 0);
@@ -1436,9 +1862,10 @@ function bilan() {
  if (a.g) out.push(`<span class="chip gv">Grève d’Axelle : cuisine fermée ${cd(a.g.until)}</span>`);
  else out.push(`<span class="chip ${a.min < 20 ? 'w1' : a.min < 40 ? 'w2' : 'w3'}">Attente : <b>${a.min} min</b></span>`);
  out.push(`<span class="chip">${a.c.pizzaiolas} pizzaïola${a.c.pizzaiolas > 1 ? 's' : ''} · ${a.c.fours} four${a.c.fours > 1 ? 's' : ''}</span>`);
- const r = F.last('rush', t), x = F.last('axelle', t), tk = coutTickets(seance());
- if (r) { const o = SONDAGES.rush.opts[F.res(r).win]; out.push(`<span class="chip cost">${o.l === 'A' ? '2e four' : '2e pizzaïola'} : <b>− ${euros(o.cout)}</b> ${o.quand}</span>`); }
- if (x) { const o = SONDAGES.axelle.opts[F.res(x).win]; if (o.plus) out.push(`<span class="chip cost">Augmentation d’Axelle : <b>− ${euros(o.plus)}</b> par mois</span>`); }
+ // les choix de la classe (après la fin, ceux des grands chiffres envoyés aux téléphones, voir F.choix) ; les tickets : les commandes comptées
+ const ch = F.choix(t), tk = coutTickets(comptees());
+ if (ch.w >= 0) { const o = SONDAGES.rush.opts[ch.w]; out.push(`<span class="chip cost">${o.l === 'A' ? '2e four' : '2e pizzaïola'} : <b>− ${euros(o.cout)}</b> ${o.quand}</span>`); }
+ if (ch.plus) out.push(`<span class="chip cost">Augmentation d’Axelle : <b>− ${euros(ch.plus)}</b> par mois</span>`);
  if (tk.cout) out.push(`<span class="chip cost">Tickets à gratter : <b>− ${eur(tk.cout)}</b></span>`);
  return out.join('');
 }
@@ -1516,10 +1943,10 @@ function drawLive() {
 function autoRush() {
  const t = now(), gm = F.game(t);
  // pendant une partie du mini-jeu, il attend la fin ; une fois l’activité terminée, il ne part plus
- if (!synced || F.fin || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
+ if (!T || !T.synced || F.fin || !F.sid || rushSid === F.sid || F.polls.some(p => p.k === 'rush') || F.open(t) || (gm && gm.phase !== 'end')) return;
  if (seance().length < RUSH_AT) return;
  rushSid = F.sid;
- liveOut.push({v: 1, e: 'p', k: 'rush', i: rid(8)});
+ liveOut.push({v: 1, e: 'p', k: 'rush', i: rushId(F.sid)});
 }
 setInterval(() => { drawLive(); autoRush(); }, 1000);
 // la place prise par le panneau en bas du téléphone : on peut faire défiler les commandes jusqu’au-dessus
@@ -1527,7 +1954,7 @@ if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.sty
 
 /* ---------- les comptes de la pizzeria : en-tête, vue « Tout le détail », présentation de fin ---------- */
 // partout la même liste (duBilan : toute la séance, même les commandes retirées de l’écran) et les choix de la classe à cet instant ;
-// une fois l’activité terminée, tout est figé à l’heure de la fin
+// une fois l’activité terminée, tout est figé à l’heure de la fin, puis sur les commandes et les choix des grands chiffres de l’admin (F.choix)
 const tFin = () => F.fin ? F.fin.t : now();
 const lesComptes = (ch = F.choix(tFin())) => comptes(duBilan([...S.orders.values()], F), ch);
 const ANS = MOIS.vie / 12;
@@ -1739,7 +2166,7 @@ function drawFin() {
  const f = F.fin, box = $('#fin');
  // « Rouvrir les commandes » ou « Nouvelle séance » : elle se ferme toute seule
  if (!f) { PR.id = ''; PR.open = false; }
- else if (PR.id !== f.i && synced) {
+ else if (PR.id !== f.i && T && T.synced) {
   // une fin toute neuve (une fois le fil relu) : elle s’ouvre toute seule, par-dessus tout
   PR.id = f.i;
   if ($$('.ov').some(el => !el.hidden)) closeOv();
@@ -1792,170 +2219,126 @@ function goFin(n) {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFin);
 
-/* ---------- synchronisation : chaque geste part dans le même fil que les commandes ---------- */
-// tous les écrans ouverts le reçoivent en direct, et le rejouent dans l’ordre quand on recharge la page
-// a : r = prête (s: 1) ou remise en préparation (s: 0), v = vue, h = retirée de l’écran, c = écran vidé ; i : la commande
+/* ---------- synchronisation : chaque geste part dans le même fil que les commandes, sur les deux serveurs ---------- */
+// tous les écrans ouverts le reçoivent en direct, et le rejouent quand on recharge la page
+// a : r = prête (s: 1) ou remise en préparation (s: 0), v = vue, h = retirée de l’écran, c = écran vidé ; i : la commande (sa clé k)
 // a : l = livrée, envoyé par le téléphone du client quand Benjamin arrive ; k : la clé de la commande, h : l’heure de livraison
-// « écran vidé » efface la dernière commande que l’écran connaissait au moment du clic (i) et toutes celles arrivées avant elle
-// dans le fil (le fil est dans le même ordre sur tous les écrans) : une commande arrivée pendant que le geste attendait de partir reste affichée
+// « écran vidé » efface les commandes que l’écran avait à l’écran au moment du clic (n, les 80 plus récentes) et la dernière qu’il connaissait (i),
+// sur tous les écrans, désignées par leur clé : avec deux serveurs, deux écrans peuvent recevoir les commandes dans un ordre différent, et une
+// commande que l’écran du clic ne connaissait pas encore reste affichée partout (elle est arrivée après le clic). Plus de 80 commandes à l’écran :
+// d, l’heure de la plus ancienne nommée ; celles d’avant sont effacées par leur heure (l’heure d’envoi de chaque commande, la même sur tous les
+// écrans, voir « heureDe »). Un ancien message sans n (écran d’avant les deux serveurs) : la dernière commande connue (i) et toutes celles
+// arrivées avant elle dans le fil
 function parseAct(ev) {
  let o;
  try { o = JSON.parse(ev.message); } catch (_) { return null; }
  if (!o || o.v !== 1 || typeof o.a !== 'string') return null;
- const i = typeof o.i === 'string' && /^[0-9A-Za-z]{4,24}$/.test(o.i) ? o.i : '';
- if (o.a === 'c') return {a: 'c', i, t: +o.t || 0};
- if (o.a === 'l') return typeof o.k === 'string' && RE_ID.test(o.k) ? {a: 'l', k: o.k, h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : hm(+ev.time || now())} : null;
+ const ok = x => typeof x === 'string' && /^[0-9A-Za-z]{4,24}$/.test(x), i = ok(o.i) ? o.i : '';
+ if (o.a === 'c') return {a: 'c', i, t: +o.t || 0, n: Array.isArray(o.n) ? o.n.filter(ok).slice(0, 100) : null, d: +o.d || 0};
+ if (o.a === 'l') return typeof o.k === 'string' && RE_ID.test(o.k) ? {a: 'l', k: o.k, h: typeof o.h === 'string' && /^\d{1,2}h\d{2}$/.test(o.h) ? o.h : hm(heureDe(ev, o) || now())} : null;
  if (!['r', 'v', 'h'].includes(o.a) || !i) return null;
  return {a: o.a, i, s: o.s === 0 ? 0 : 1};
 }
+// les gestes d’avant les deux serveurs désignaient une commande par l’identifiant que le serveur lui avait donné : alias le relie à sa clé
+const alias = new Map(), cmd = i => alias.get(i) || i;
 // here : nombre de commandes déjà arrivées par le fil quand le geste en arrive (0 pour un geste pas encore parti)
 function applyAct(a, here) {
  if (a.a === 'c') {
-  const r = S.orders.get(a.i);
-  // repère plus gardé par ntfy.sh (plus de 12 h) : on se fie à son heure ; message sans repère : tout ce qui est arrivé avant lui
+  // les commandes nommées, dans quelque ordre qu’elles soient arrivées ici (même plus tard) ; jamais le numéro d’arrivée propre à cet écran
+  if (a.n) {
+   if (a.i) S.vide.add(cmd(a.i));
+   for (const x of a.n) S.vide.add(cmd(x));
+   if (a.d) S.videT = Math.max(S.videT, a.d);
+   return;
+  }
+  // ancien message : repère plus gardé par le serveur (plus de 12 h), on se fie à son heure ; sans repère, tout ce qui est arrivé avant lui
+  const r = S.orders.get(cmd(a.i));
   S.clear = Math.max(S.clear, r ? r.seq : a.t ? Math.max(0, ...[...S.orders.values()].filter(o => o.time <= a.t).map(o => o.seq)) : here);
   return;
  }
  // la 1re livraison qui arrive compte : un message renvoyé par un téléphone ne change pas l’heure
  if (a.a === 'l') { if (!S.liv.has(a.k)) S.liv.set(a.k, a.h); return; }
- S.seen.add(a.i);
- if (a.a === 'r') { if (a.s) S.ready.add(a.i); else S.ready.delete(a.i); }
- else if (a.a === 'h') S.hidden.add(a.i);
+ const i = cmd(a.i);
+ S.seen.add(i);
+ if (a.a === 'r') { if (a.s) S.ready.add(i); else S.ready.delete(i); }
+ else if (a.a === 'h') S.hidden.add(i);
 }
-// le geste s’affiche tout de suite sur cet écran, puis part vers ntfy.sh ; s’il ne passe pas (réseau, trop de messages),
-// il attend dans une file gardée sur l’appareil et repart tout seul
+// le geste s’affiche tout de suite sur cet écran, puis part vers les deux serveurs ; s’il ne passe pas (réseau, trop de messages),
+// il attend dans une file gardée sur l’appareil (une par serveur) et repart tout seul (voir « boite »)
 const OBK = LSK + ':envoi';
-let outbox = [], sending = false, sendErr = false, wake = null;
-try { const j = JSON.parse(localStorage.getItem(OBK) || '[]'); if (Array.isArray(j)) outbox = j.filter(x => typeof x === 'string').slice(-50); } catch (_) {}
-const saveOut = () => { try { localStorage.setItem(OBK, JSON.stringify(outbox)); } catch (_) {} };
+const envoiPro = boite(OBK, TOPIC, () => setSt());
 function act(a) {
  if (a.a === 'c') {
-  if (!visible().length) return;
+  const vis = visible();
+  if (!vis.length) return;
   let r = null;
   for (const o of S.orders.values()) if (!r || o.seq > r.seq) r = o;
   a.i = r.id;
   a.t = r.time;
+  // les commandes à l’écran (les 80 plus récentes) : effacées sur tous les écrans, dans quelque ordre qu’elles y soient arrivées ; au-delà, par leur heure
+  a.n = vis.slice(0, 80).map(o => o.id);
+  if (vis.length > 80) a.d = vis[79].time;
  }
  applyAct(a, 0);
- outbox.push(JSON.stringify({v: 1, ...a}));
- saveOut();
+ envoiPro.push({v: 1, ...a});
  draw();
- flush();
 }
-// gestes pas encore partis : on les remet par-dessus ce qui arrive du fil, pour que cet écran les montre quand même
-function pend() { for (const m of outbox) { const a = parseAct({message: m}); if (a) applyAct(a, 0); } }
-async function flush() {
- if (sending) return;
- sending = true;
- for (let n = 0; outbox.length;) {
-  let st = 0;
-  const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
-  try { st = (await fetch(`${NTFY}/${TOPIC}`, {method: 'POST', body: outbox[0], signal: c.signal})).status; } catch (_) {}
-  clearTimeout(tm);
-  // envoyé, ou refusé pour de bon (message invalide) : au suivant
-  if ((st >= 200 && st < 300) || (st >= 400 && st < 500 && st !== 429)) { outbox.shift(); saveOut(); n = 0; sendErr = false; setSt(); continue; }
-  sendErr = true;
-  setSt();
-  await new Promise(r => { wake = r; setTimeout(r, Math.min(30000, 3000 * 2 ** n++)); });
-  wake = null;
- }
- sending = false;
- sendErr = false;
- setSt();
-}
+// gestes qu’aucun serveur n’a encore acceptés : on les remet par-dessus ce qui arrive du fil, pour que cet écran les montre quand même
+// (un geste accepté par un serveur revient par le fil : le rejouer effacerait un geste plus récent d’un autre écran)
+function pend() { for (const m of envoiPro.attente()) { const a = parseAct({message: m}); if (a) applyAct(a, 0); } }
 
-/* ---------- réception : flux en direct de ntfy.sh, avec un relevé de secours ---------- */
-let base = null, news = [], livNews = [], ft = 0, lastT = 0, seq = 0;
-// skip : messages déjà traités (gestes, doublons, messages illisibles), pour ne jamais les rejouer deux fois
-// keys : la commande de chaque clé (une commande renvoyée garde sa clé ; la livraison la désigne par sa clé)
-const keys = new Map(), skip = new Set(), bons = new Set();
+/* ---------- réception : les deux serveurs en direct, avec un relevé de secours (voir « ecoute ») ---------- */
+// chaque message n’arrive ici qu’une fois, quel que soit le serveur qui l’apporte (repère j, voir « dedoublonne »)
+let news = [], livNews = [], ft = 0, seq = 0;
+// keys : la commande de chaque clé (une commande renvoyée garde sa clé ; la livraison la désigne par sa clé) ; bons : les commandes de chaque bon (voir useBon)
+const keys = new Map(), bons = new Map();
 const later = () => { clearTimeout(ft); ft = setTimeout(() => { pend(); draw(); if (news.length) { notify(news); news = []; } if (livNews.length) { notifyLiv(livNews); livNews = []; } autoRush(); }, 40); };
 function handle(ev) {
- if (!ev || ev.event !== 'message' || typeof ev.message !== 'string') return;
- const id = String(ev.id);
- if (S.orders.has(id) || skip.has(id)) return;
- if (+ev.time > lastT) lastT = +ev.time;
  // fil LIVE (sondages, grève, mini-jeu) : arrive dans la même connexion que les commandes
- if (ev.topic === LIVE) { skip.add(id); if (F.add(ev)) later(); return; }
+ if (ev.topic === LIVE) { if (F.add(ev)) later(); return; }
  const a = parseAct(ev);
  if (a) {
-  skip.add(id);
   // livraison qui arrive en direct (pas en relisant le fil) : bandeau, si la commande est à l’écran
-  const o = a.a === 'l' && !S.liv.has(a.k) && base != null && +ev.time >= base ? keys.get(a.k) : null;
+  const o = a.a === 'l' && !S.liv.has(a.k) && T.base != null && +ev.time >= T.base ? keys.get(a.k) : null;
   applyAct(a, seq);
-  if (o && o.seq > S.clear && !S.hidden.has(o.id)) livNews.push(o);
+  if (o && aLEcran(o)) livNews.push(o);
   later();
   return;
  }
  const o = parseOrder(ev);
- if (!o) { skip.add(id); return; }
- // une commande renvoyée par un téléphone (réseau capricieux) garde la même clé : on ne l’affiche qu’une fois
- if (o.key) { if (keys.has(o.key)) { skip.add(id); return; } keys.set(o.key, o); }
+ if (!o) return;
+ // une commande renvoyée par un téléphone (réseau capricieux, ancien site) garde la même clé : on ne l’affiche qu’une fois
+ const deja = S.orders.get(o.id);
+ alias.set(String(ev.id), o.id);
+ if (deja) return;
+ if (o.key) keys.set(o.key, o);
  useBon(o, bons);
  o.seq = ++seq;
- S.orders.set(id, o);
- const live = base != null && o.time >= base && o.seq > S.clear && !S.hidden.has(id);
+ S.orders.set(o.id, o);
+ // le « ding » : seulement pour une commande arrivée après la 1re connexion (pas en relisant le fil) ; c’est l’heure d’arrivée sur le serveur
+ // (ev.time) qui compte ici, comparée à T.base, l’heure de ce serveur à la connexion : une commande passée juste avant mais arrivée après sonne
+ const live = T.base != null && +ev.time >= T.base && aLEcran(o);
  if (o.time > S.max) S.max = o.time;
  if (live) news.push(o);
  later();
 }
-let es = null, tries = 0, rt = 0, pt = 0, lastSSE = 0, lastPoll = 0, pollOK = false, failed = false;
-// le flux est « vivant » s’il a parlé depuis moins d’une minute (ntfy.sh envoie un keepalive toutes les 45 s)
-const sseOK = () => es && es.readyState === 1 && Date.now() - lastSSE < 60000;
+// l’autre copie d’une commande (l’autre serveur, qui lui a donné son propre numéro) : ce numéro aussi désigne la commande. Un écran resté sur
+// l’ancienne version (un seul serveur) désigne la commande par le numéro de ce serveur, même si cet écran-ci l’a reçue d’abord par l’autre
+function copie(ev) {
+ if (ev.topic === LIVE || parseAct(ev)) return;
+ const o = parseOrder(ev);
+ if (o && o.key) alias.set(String(ev.id), o.id);
+}
+// le point et le texte en haut à gauche : « En direct · 2 serveurs sur 2 » ; au survol, l’état de chaque serveur
+// (un serveur qui refuse les envois de cet écran n’est pas compté, voir etatConnexion)
 function setSt() {
- const k = navigator.onLine === false ? 'off' : (es && es.readyState === 1) || pollOK ? 'ok' : failed ? 'off' : 'wait', w = (sendErr && outbox.length > 0) || liveOut.err;
- $('#live').className = 'live ' + (w && k === 'ok' ? 'wait' : k);
- $('#st').textContent = k === 'off' ? 'Hors ligne, nouvel essai…' : w ? 'Envoi en attente…' : k === 'ok' ? 'En direct' : 'Connexion…';
+ const e = etatConnexion(T, [envoiPro, liveOut]);
+ $('#live').className = 'live ' + e.k;
+ $('#st').textContent = e.txt;
+ $('#live').title = e.detail;
 }
-function connect() {
- clearTimeout(rt);
- if (es) es.close();
- lastSSE = 0;
- es = new EventSource(`${NTFY}/${TOPIC},${LIVE}/sse?since=all`);
- setSt();
- es.onopen = () => {
-  tries = 0;
-  setSt();
-  setTimeout(() => { if (base == null) base = Math.max(S.max, lastT) + 1; synced = true; }, 3000);
- };
- // à la connexion, ntfy.sh envoie « open » avec son heure : tout ce qui arrive après est une nouvelle commande
- es.addEventListener('open', e => { if (!e.data) return; lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (d.time) skew = d.time + .5 - Date.now() / 1000; if (base == null && d.time) base = d.time; } catch (_) {} });
- es.addEventListener('keepalive', e => { lastSSE = Date.now(); try { const d = JSON.parse(e.data); if (d.time) skew = d.time + .5 - Date.now() / 1000; } catch (_) {} });
- es.onmessage = e => { lastSSE = Date.now(); try { handle(JSON.parse(e.data)); } catch (_) {} };
- es.onerror = () => {
-  if (es.readyState === 2) { failed = true; rt = setTimeout(connect, Math.min(30000, 2000 * 2 ** tries++)); }
-  setSt();
-  if (Date.now() - lastPoll > 5000) poll();
- };
-}
-// relevé de secours : toutes les 30 s si le flux en direct marche, toutes les 8 s sinon (certains réseaux bloquent le direct)
-let polling = false;
-async function poll() {
- if (polling) return;
- polling = true;
- clearTimeout(pt);
- lastPoll = Date.now();
- let wait = 8000;
- try {
-  const r = await fetch(`${NTFY}/${TOPIC},${LIVE}/json?poll=1&since=${lastT ? lastT - 120 : 'all'}`, {cache: 'no-store'});
-  pollOK = r.ok || r.status === 429;
-  if (r.ok) {
-   for (const line of (await r.text()).split('\n')) if (line.trim()) { try { handle(JSON.parse(line)); } catch (_) {} }
-   if (base == null) base = Math.max(S.max, lastT) + 1;
-   synced = true;
-  } else if (r.status === 429) wait = 20000;
- } catch (_) { pollOK = false; }
- if (!pollOK) failed = true;
- polling = false;
- setSt();
- clearTimeout(pt);
- pt = setTimeout(poll, sseOK() ? 30000 : wait);
-}
-// flux ouvert mais muet depuis 100 s (PC sorti de veille, Wi-Fi changé) : on se reconnecte
-setInterval(() => { if (es && es.readyState === 1 && lastSSE && Date.now() - lastSSE > 100000) connect(); }, 15000);
-addEventListener('online', () => { if (!entre) return; tries = 0; connect(); poll(); flush(); if (wake) wake(); });
-addEventListener('offline', () => { pollOK = false; failed = true; setSt(); });
-document.addEventListener('visibilitychange', () => { if (entre && !document.hidden && !sseOK()) { tries = 0; connect(); poll(); } });
+addEventListener('online', setSt);
+addEventListener('offline', setSt);
 
 /* ---------- QR code vers le site ---------- */
 const siteURL = new URL('./', location.href).href;
@@ -2073,7 +2456,14 @@ fillQR($('#qrM'), $('#urlM'));
 fillQR($('#qrB'), $('#urlB'));
 setSnd();
 draw();
-function demarre() { connect(); poll(); flush(); }
+// le service démarre : l’écoute des deux serveurs (relevé toutes les 30 s si le direct marche, 8 s sinon ; 20 s après un 429),
+// et les gestes restés dans la boîte d’envoi repartent
+function demarre() {
+ if (T) return;
+ T = ecoute([TOPIC, LIVE], handle, {onState: setSt, onDup: copie, every: 8, safe: 30, first: true, reco: 2, recoMax: 30, vite: 5});
+ setSt();
+ envoiPro.flush();
+}
 if (entre) { $('#go').focus(); demarre(); }
 else { $('#codeB').hidden = false; $('#code').focus(); }
 }
