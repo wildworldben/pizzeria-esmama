@@ -146,8 +146,8 @@ async function porte() {
   history.replaceState(null, '', location.pathname + location.search);
   try { if (await hex(decodeURIComponent(h)) === CLE) { ok = true; garde(); } } catch (_) {}
  }
- if (ok) start();
- else { $('#gate').hidden = false; $('#code').focus(); }
+ // plus de code : la page s’ouvre directement
+ start();
 }
 $('#gateF').addEventListener('submit', async e => {
  e.preventDefault();
